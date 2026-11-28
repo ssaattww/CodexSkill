@@ -70,6 +70,8 @@ At minimum evaluate:
 - report, tracking, and documentation accuracy,
 - regression and maintainability risks.
 
+When reviewing design diagrams with implementation mappings, check the traceability rules for design documents: exact function names in processing blocks, matching processing and function names in the table directly below the diagram, verified definition references, explicit conceptual or unimplemented status, and diagram readability.
+
 For every required criterion, record one of:
 
 - `checked_no_finding`,
