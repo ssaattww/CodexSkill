@@ -189,3 +189,16 @@
   - 比較値・行 SHA-256 と旧レビュー／CIを流用しない境界は `tasks/tasks-status.md` に記録
   - 通常レビュー（必須指摘0件）・自動CIの根拠: `reports/issue-104-pr124-normal-review-20261128154105.md`。対象 `79a1a7bec803942d50e0b71c638bf97a6e211a60`、報告保存後のHEADのCIは未確認
   - 独立最終レビュー・予約は未実施。最終マージは親が扱う
+
+## Phase 18: Issue #119 README記入ガイドの後継候補
+
+- Status: In Progress（通常評価 `pass_with_held`、必須指摘0件。通常報告・追跡の保存とpush待ち）
+- Task: T-014 / Issue #119
+- PR: #127 (Draft; PR #122 の後継)
+- Notes:
+  - 公開実装HEAD `7c05e55d2e6324f279d69471f8dbb805f3b22670` を通常評価。旧指摘 `ISSUE119-NR-001` / `ISSUE119-NR-002` の解消状態を維持
+  - exact-head pull_request CI 46181180973（4標準検査成功）と46181180936（Skill構造・リンク検査、配布ZIP生成／検証成功）を確認。push run 46181147423 は検証工程がskipのため合格検証に数えない
+  - CI由来のZIP build/upload成功とZIPの独立取得を区別する。独立取得は403で未確認
+  - PR #122 の attested HEAD `d5cb665026b2f789458af68d579b872abc1898dd` は変更しない。設計・Skill技術差分、独立レビュー予約、マージ、手動CIは行わない
+  - Phase 16 / T-012 と Phase 17 / T-013 は並行候補に割当済みのため重複させず、本件はT-014 / Phase 18とする
+  - 通常レビュー報告: `reports/issue-119-pr127-normal-review-20261128193352.md`。報告・追跡コミット後に通常pushし、新HEADの自動CIを別途確認する
