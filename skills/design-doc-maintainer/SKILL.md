@@ -62,6 +62,13 @@ Prefer updating existing design documents over creating new ones unless the topi
 
 For a new design document or a substantial revision, use the copyable [design document template](references/design-document-template.md) as the starting point. For a minor addition, preserve the existing document structure and update only the necessary sections. Keep a shared-library design focused on its responsibility boundary, integration points, and inputs/outputs; put product-specific startup paths and operating instructions in a separate document when they need design coverage. Treat README as a short entry point and do not prescribe README placement in the design document. Do not migrate unrelated existing design documents as part of this work.
 
+## Trace processing blocks to implementation
+
+- For each processing block that corresponds to implemented code, show the exact function or method name in the block alongside its human-readable processing name. Use the defining type or module when needed to disambiguate; verify names against the source rather than inferring them from the design.
+- Immediately below each applicable diagram, place a correspondence table with the same processing name and function name as in the diagram and a short description of the responsibility. Link implemented functions to their definition lines at a pinned commit whenever possible; if a pinned definition is not yet available, state that limitation and identify the verified source location instead.
+- Explicitly identify conceptual blocks and unimplemented processing as such; never invent function names for them. A conceptual diagram with no implementation mapping may state that fact directly below it instead of supplying fictitious mappings.
+- Keep diagram labels readable: use short processing names, put function names on their own line when useful, and move explanations and definition links into the table. If necessary, split crowded views rather than shortening exact identifiers or removing the mapping. Keep the diagram, correspondence table, and relevant design text synchronized when they change.
+
 ## Strong rule
 
 If contract or user-visible behavior changes, do not proceed directly to implementation without design reflection.
