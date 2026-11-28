@@ -200,3 +200,12 @@
   - 基点 `7d43d1d8b5b51d01c3598f32e4da6d34dd3cdc71`。旧技術版の配置規則と最新mainの変更を保持し、指定referenceのみ英訳
   - 通常レビュー（必須指摘0件）と検証根拠: `reports/issue-117-pr125-normal-review-20261128180938.md`。対象 `4c530b863d0289c70c04773a5ff239ae064f72fd` の自動CI 46173819146、46173819170 は成功。報告保存後のHEADのCIは記録作成時点で未確認
   - 旧通常・独立レビューを流用しない。独立最終レビュー・予約・マージは未実施
+
+## Phase 18: Issue #119 README記入ガイドの後継候補
+
+- Status: In Progress（本人レビュー対応実装、新規Draft公開・通常／独立レビュー待ち）
+- Task: T-014 / Issue #119
+- Notes:
+  - 最新main `c0b9801abc69da1c86a2fb0e0d7fa53da70154d3` に旧#127の技術差分を適用し、READMEの日本語記入例2件と成果物言語規則のみ追加した。
+  - 実装HEAD `cf55229a66bf2e6c21eff5d8f35a255d627c6893`、実装報告 `reports/issue-119-readme-japanese-examples-implementation-20261128222426.md`。旧Draft #127の公開版および独立証跡を保持し、新候補のレビュー・CI証拠として流用しない。
+  - 同一HEADの自動CI確認、通常・独立レビューを次に行う。手動CI・マージは対象外。

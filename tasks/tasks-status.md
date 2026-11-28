@@ -6,6 +6,17 @@
 
 ## In Progress
 
+- T-014: Issue #119 README記入ガイドの後継候補
+  - Status: 本人レビュー指摘に対応した実装候補。新規Draft公開・自動CI確認、通常／独立レビュー待ち
+  - Phase: Phase 18
+  - Issue: #119
+  - Branch: `docs/issue-119-readme-japanese-examples`（旧Draft #127は凍結保持）
+  - Estimate: S
+  - Depends on: 最新main `c0b9801abc69da1c86a2fb0e0d7fa53da70154d3`（#117取込済み）
+  - Scope: 旧#127のREADME指針を引き継ぎ、2本の記入例の日本語化・成果物言語規則だけ追加する。既存配置ガイダンス、図・スクリーンショット指針、他PRは対象外
+  - Verification: 実装HEAD `cf55229a66bf2e6c21eff5d8f35a255d627c6893`。実装報告: `reports/issue-119-readme-japanese-examples-implementation-20261128222426.md`。旧通常・独立レビュー・CIは流用しない
+  - Exit Criteria: 本人確認、同一HEAD自動CI、通常・独立レビューを通す。マージは利用者判断
+
 - T-012: Issue #117 文書配置ガイダンスを最新main上で英語化する
   - Status: Draft 公開済み。固定HEADの通常レビュー `pass_with_held`（必須指摘0件）・同一HEAD自動CI成功。通常報告の保存後に独立工程の準備
   - Phase: Phase 16
