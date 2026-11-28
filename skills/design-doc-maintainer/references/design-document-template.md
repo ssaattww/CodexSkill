@@ -74,9 +74,15 @@
 
 | 処理名 | 関数名 | 短い説明 |
 | --- | --- | --- |
+| ACTIVE 後の Yellow Vision を取得 | [`WaitForYellowVisionAfterActiveObservationAsync`](https://github.com/ibis-ssl/Duck/blob/a89f4a753a9e84b9df880e1c064178ed180da6fb/Tracker/Tracker.Tests/AspireFullStackAcceptanceTests.cs#L1640) | ACTIVE 観測時刻より新しい Yellow Vision を待つ。取得後に呼び出し元で baseline を記録する。 |
+| 新しい Vision frame を待つ | [`WaitForNewVisionAsync`](https://github.com/ibis-ssl/Duck/blob/a89f4a753a9e84b9df880e1c064178ed180da6fb/Tracker/Tracker.Tests/AspireFullStackAcceptanceTests.cs#L1622) | 最後に受信した時刻より新しい Vision を待つ。 |
+| ACTIVE 中の移動を判定 | [`FindMovementFromFreshVision`](https://github.com/ibis-ssl/Duck/blob/a89f4a753a9e84b9df880e1c064178ed180da6fb/Tracker/Tracker.Tests/AspireFullStackAcceptanceTests.cs#L1368) | ACTIVE 観測後の Vision で同一ロボットの移動を判定する。 |
+| 比較結果の成立を待つ | [`WaitForLiveComparisonAsync`](https://github.com/ibis-ssl/Duck/blob/a89f4a753a9e84b9df880e1c064178ed180da6fb/Tracker/Tracker.Tests/AspireFullStackAcceptanceTests.cs#L1675) | Duck・ER-Force・TIGERs の 3 role／3 pair が Compared になるまで待つ。 |
+| 最終 Referee 状態を検証 | [`ValidateFinalActiveSnapshot`](https://github.com/ibis-ssl/Duck/blob/a89f4a753a9e84b9df880e1c064178ed180da6fb/Tracker/Tracker.Tests/AspireFullStackAcceptanceTests.cs#L1376) | ready な snapshot と ACTIVE の command・counter の一致を検証する。 |
 | RefereeDriver の状態消失を移動待ち・比較・最終確認まで並行監視 | [`WaitForMotionWhileActiveAsync`](https://github.com/ibis-ssl/Duck/blob/a89f4a753a9e84b9df880e1c064178ed180da6fb/Testing/Duck.Testing.RefereeDriver/RefereeDriver.cs#L400) | 移動処理の間、審判状態を並行監視する。 |
+| 残り時間内に ACTIVE へ復帰？ | [`WaitForDirectFreeAfterStopAsync`](https://github.com/ibis-ssl/Duck/blob/a89f4a753a9e84b9df880e1c064178ed180da6fb/Testing/Duck.Testing.RefereeDriver/RefereeDriver.cs#L235)、[`DriveToActiveAsync`](https://github.com/ibis-ssl/Duck/blob/a89f4a753a9e84b9df880e1c064178ed180da6fb/Testing/Duck.Testing.RefereeDriver/RefereeDriver.cs#L141) | direct-free STOP と HALT の場合に、それぞれ既存 lifecycle で復帰する。 |
 
-<この模式図のほかのブロックは判定条件・結果や処理の概念を示し、個別の実装関数との対応は示さない。実際の設計で実装に対応するブロックには上の記入例のように関数名を併記する。>
+<図の時間枠、ACTIVE 観測済みの状態、状態消失時の分岐条件、合否・失敗結果は概念または状態・結果を示すため、独立した関数名を付けない。関数の呼び出し順は[固定コミットの試験処理](https://github.com/ibis-ssl/Duck/blob/a89f4a753a9e84b9df880e1c064178ed180da6fb/Tracker/Tracker.Tests/AspireFullStackAcceptanceTests.cs#L665-L712)、再開処理は[同じ試験の lifecycle 復帰](https://github.com/ibis-ssl/Duck/blob/a89f4a753a9e84b9df880e1c064178ed180da6fb/Tracker/Tracker.Tests/AspireFullStackAcceptanceTests.cs#L798-L807)に基づく。>
 
 <例の条件と結果を図や本文見出しと同じ処理名でたどれる表にする。実装・既存テストで裏付けられない接続、値、結果は仮定またはテスト計画と明記する。>
 
