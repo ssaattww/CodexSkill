@@ -19,16 +19,17 @@
     - 通常レビュー対象 `79a1a7bec803942d50e0b71c638bf97a6e211a60`、報告 `reports/issue-104-pr124-normal-review-20261128154105.md`。必須指摘0件、保留は実際の調査委譲での適用のみ
     - 同一HEADの自動CI 46159352300（構成検査・ZIP生成/検証成功）、46159352183（収集工程スキップ）は success。報告保存後のHEADのCIは未確認
 - T-014: Issue #119 README記入ガイドの後継候補
-  - Status: Draft PR #127。通常評価 `pass_with_held`、必須指摘0件。通常レビュー報告と追跡の保存・push待ち。独立最終レビューの予約／実施は未着手
+  - Status: Draft PR #127。通常評価 `pass_with_held`、必須指摘0件。通常報告・追跡は保存してpush済み。独立最終レビューの予約／実施は未着手
   - Phase: Phase 18
   - Issue / PR: Issue #119、Draft PR #127（旧Draft #122の後継）
   - Scope: AI向けREADME記入ガイドの説明文英語化と、今回の通常評価・検証結果の記録
   - Report/tracking commit non-goals: 旧Draft #122、設計・Skillの技術差分、手動CI、独立最終レビュー／予約、マージ
   - Reviewed implementation HEAD: `7c05e55d2e6324f279d69471f8dbb805f3b22670`（Base `main`: `7d43d1d8b5b51d01c3598f32e4da6d34dd3cdc71`）
   - Normal evidence: `reports/issue-119-pr127-normal-review-20261128193352.md`
-  - Verification: pull_request runs 46181180973 (four standard repository checks, artifact/archive steps success) and 46181180936 (Skill/link check and distribution ZIP build/verification success); push run 46181147423 had verification steps skipped and is not counted as a pass. Independent ZIP retrieval returned 403; CI build/upload success is not an independent artifact inspection.
+  - Verification: reviewed implementation HEAD `7c05e55d2e6324f279d69471f8dbb805f3b22670` のpull_request runs 46181180973 (four standard repository checks, artifact/archive steps success) and 46181180936 (Skill/link check and distribution ZIP build/verification success); push run 46181147423 had verification steps skipped and is not counted as a pass. Report/tracking HEAD `a4fc361aa827142a91257ca6bb580aff18d355e9` のrun 46182484719は成功（build/link validation/ZIP build and verification）、46182484725はoverall successだが検証工程はskip。Independent ZIP retrieval returned 403; CI build/upload success is not an independent artifact inspection.
+  - Report/tracking commit: `a4fc361aa827142a91257ca6bb580aff18d355e9` (parent: reviewed implementation HEAD)
   - Old finding continuity: `ISSUE119-NR-001` and `ISSUE119-NR-002` remain resolved; do not alter PR #122 or its attested HEAD `d5cb665026b2f789458af68d579b872abc1898dd`.
-  - Remaining: persist report/tracking, normal push, and verify automatic CI on the resulting exact HEAD. PR body closes #119. No review result or CI evidence is carried beyond its matching HEAD.
+  - Remaining: Draft PR #127 is open; `pass_with_held` hold details were not supplied. PR body closes #119. No review result or CI evidence is carried beyond its matching HEAD.
 - T-010: Issue #76の設計書テンプレートにコード引用例を追加する
   - Status: 実装と通常差分レビューは完了（必須指摘0件、追加提案0件）。独立最終レビュー待ち
   - Phase: Phase 14
