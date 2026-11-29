@@ -29,6 +29,7 @@ For an independent-final-review report, require:
 - verification report,
 - independent final review report,
 - consolidated report,
+- pre-freeze normal-report correction record,
 - concise PR comment.
 
 ## Evidence rules
@@ -45,6 +46,7 @@ For an independent-final-review report, require:
 - Treat an unexplained downstream severity difference as a discrepancy. Keep historical reports unchanged and emit a current erratum or correction record rather than silently normalizing the value.
 - A concise PR comment summarizes but does not replace the detailed report.
 - A handoff transports state but does not replace the detailed report.
+- For a pre-freeze normal-report correction, use only supplied authoritative evidence and the parent-assigned target, editor authority, section, base version, and freeze-state evidence. Produce a bounded correction record with the finding ID, before/after text or diff, reason, evidence reference, expected saved version, read-back requirements/result, and completed or stopped state. Preserve the source version and keep the technical HEAD, specifications, implementation, verification conditions/results, finding identity/severity/action, verdict, rationale, and coverage unchanged. If any invariant cannot be established, return a stopped record to the parent rather than changing the content or conclusion.
 - Do not claim that a report-attestation commit was reviewed as implementation.
 - Do not include a report-attestation SHA inside the report body when that SHA cannot exist until the report is committed. The caller records that SHA in PR metadata, a PR comment, or another external reference after persistence.
 
@@ -132,6 +134,36 @@ persistence:
   report_attestation_head: null
 concise_pr_comment_body: string | null
 unresolved_discrepancies:
+  - string
+```
+
+For `pre-freeze normal-report correction record`, return the following instead of a general report body. `read_back` remains `pending` until the caller retrieves the persisted version; report generation alone never marks a correction complete.
+
+```yaml
+report_type: pre_freeze_normal_report_correction
+status: prepared | stopped | complete
+finding_id: string
+editor: string
+target: string
+authorized_section: string
+freeze_state: pre_freeze | unknown | frozen
+base_version: string
+saved_version: string | null
+reason: string
+evidence_reference: string
+before_after_diff: string
+invariants_unchanged:
+  technical_head: true | false | unknown
+  specification_and_implementation: true | false | unknown
+  verification_scope_and_result: true | false | unknown
+  finding_identity_severity_action: true | false | unknown
+  verdict_rationale_and_coverage: true | false | unknown
+read_back:
+  state: pending | passed | failed | unavailable
+  retrieved_version: string | null
+  content_and_diff_match: true | false | unknown
+  evidence_reference_matches: true | false | unknown
+blockers:
   - string
 ```
 

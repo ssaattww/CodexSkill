@@ -79,6 +79,12 @@ When no explicit dispatch override exists, do not ask the user to choose an impl
 25. Do not commit task, design, Skill, workflow, configuration, feedback, handoff, report, or implementation changes after the attestation head. Return final handoff inline/outside reviewed PR branch.
 26. Return to task confirmation. Starting another task begins a new lifecycle and must not append commits to the completed attestation pair. A prior Astra grant does not authorize that next task.
 
+### Pre-freeze normal-report corrections
+
+Before the independent-final-review freeze, a reviewer may correct a report-only error through the normal report path only when the parent confirms that the document is a current normal report, freeze has not started, the evidence supports the correction, the assigned reviewer has edit authority for that exact child-owned section, and the proposed diff leaves technical content and review conclusions unchanged. The parent assigns one editor for the target and records the target, authorized section, and recoverable base version; this assignment does not expand section ownership. Keep the original version recoverable.
+
+The reviewer must check the base version and pre-freeze state again immediately before saving. A version conflict, missing authority, unclear freeze state, unsupported change, or out-of-scope section is returned to the parent without overwriting or being marked complete. The correction record must include the finding identifier, editor and target, base and saved versions, section, reason, evidence reference, before/after diff, read-back result, unchanged technical target identity/conclusions, and completed or stopped state. Completion requires retrieving the saved report and confirming version/content identity, intended-only diff, and evidence-reference consistency. If persistence creates a new repository HEAD, preserve the report's referenced technical target HEAD and its evidence relationship, then continue the existing HEAD-specific validation and normal review convergence. Do not treat report correction as review or validation evidence.
+
 ## Independent-final terminal ownership
 
 The independent-final terminal lifecycle has exactly one owner: `review-enforcer`.

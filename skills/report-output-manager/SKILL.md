@@ -63,6 +63,14 @@ For implementation, verification, normal review, fix verification, and consolida
 - synchronize task and phase tracking before that freeze,
 - preserve legacy names unless renaming is explicitly requested.
 
+### Pre-freeze normal-report correction
+
+Use this subflow only for a normal report before the independent-final-review freeze. The parent confirms the current target, pre-freeze state, evidence, and existing section-level edit authority; assigns exactly one editor for the target and records the authorized section and recoverable base version. A parent assignment does not expand the editor's existing section ownership. Preserve the base content/version so the correction cannot erase its source.
+
+Before persistence, the editor rechecks that the target is still at the recorded base version, freeze has not started, and the exact diff is confined to the assigned section and does not change technical or review conclusions. For a Git report, identify the base by the current commit plus path/blob (or an equivalent content fingerprint when the report has uncommitted content); for an external artifact, use its immutable version identifier. A mismatch, unknown freeze state, missing authority, or out-of-scope change stops the save and returns control to the parent; never overwrite a concurrent edit.
+
+After saving, the same editor retrieves the report from its persistence source and compares the retrieved version and content with the intended result. Verify that only the authorized correction was persisted and referenced evidence still resolves to the same evidence. Return the correction record with the finding ID, editor, target/section, base and saved versions, reason, evidence reference, before/after diff, invariant checks, and read-back result. A successful write without a successful read-back is not complete. On mismatch or retrieval failure, retain both version identities and return `stopped` with the discrepancy; do not claim successful persistence.
+
 ## Independent-final-review report-attestation mode
 
 This mode has two separate phases: reservation before review and persistence after a passing verdict. Never collapse them.
