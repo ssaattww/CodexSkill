@@ -203,11 +203,13 @@
 
 ## Phase 17: Issue #118 .NET ソース・文書配置例の後継候補
 
-- Status: In Progress（技術候補のローカル検査成功、新規 Draft PR 準備、通常・独立レビュー未実施）
+- Status: In Progress（Draft PR #132 公開済み、通常レビュー `pass`（必須0・新規0・保留0）、独立最終レビュー待ち）
 - Task: T-013 / Issue #118
-- PR: 新規 Draft（作成前。旧 #121 / #126 は凍結・維持）
+- PR: #132 (Draft; 旧 #121 / #126 は凍結・維持)
 - Notes:
   - 技術 HEAD `e3e0b747b54429bdfc02d448422bbc0848c1f418`。最新 main の #117 と整合する新規リポジトリ構成例に限定
   - 既存ソース・テスト例を維持し、README・設計・工程・タスク・docs/reports の配置と証跡参照を示す。既存配置・汎用既定値・予約済みパスを変更しない
-  - 作業報告: `reports/issue-118-document-layout-implementation-20261129030436.md`。旧レビュー・CIは流用せず、報告・追跡保存後のHEADの検証と自動CIは新たに扱う
-  - 通常・独立レビュー、マージ、手動CI・公開配布は未実施
+  - 実装報告（公開前スナップショット）: `reports/issue-118-document-layout-implementation-20261129030436.md`。旧レビュー・CIは流用しない
+  - 通常レビュー対象 exact HEAD `ead9f7edc311410b27d9e794c4d39902c18837f8`、原判定 `pass`（必須0・新規0・保留0）。通常報告: `reports/issue-118-pr132-normal-review-20261129031049.md`
+  - 同一HEAD実検証: 46218732141（構成・ZIP成功）、46218732133（標準4検査成功）。46218700440 は検証skipのため除外
+  - 通常報告・追跡保存後の新HEAD検証・自動CIは別に確認し、独立最終レビュー待ち。独立予約・マージ・手動CI・公開配布は未実施
