@@ -52,6 +52,13 @@ perform runtime-specific push or CI-wait routing in this runtime-neutral Skill.
 
 The target repository determines whether work is TDD, test-after, validation-only, or another method. Do not manufacture Red/Green evidence. CodexSkill repository maintenance is non-TDD unless the user explicitly changes that policy.
 
+### Test retries and recovered failures
+
+- Follow the retry limit supplied by the caller or repository. Do not retry an unsafe, unauthorized, side-effecting, or possibly still-running test. Check for remaining resources and ambiguous results before repeating.
+- If the applicable limit is three consecutive failures, count the initial attempt and group only matching symptoms under materially identical conditions. After the third, do not repeat the same procedure; isolate the cause, make a scoped durable fix, and add or identify a regression check that detects the original failure.
+- Preserve the first failure even when a rerun passes. Report the failing and passing conditions, what changed, the successful command and outcome, and the evidence links. Do not describe a successful retry as a fix.
+- Return the evidence for the caller to record on its task. If a recurring or reproducible limitation affects testing, capture its trigger and verification in the design’s test section when in scope. Keep transient log detail in the task or run evidence.
+
 ## Boundaries
 
 - Stay inside the supplied write boundary.
