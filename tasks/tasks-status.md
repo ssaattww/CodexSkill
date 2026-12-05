@@ -2,9 +2,28 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-11-28
+- Updated: 2026-11-29
 
 ## In Progress
+
+- T-013: Issue #118 新規複数 .NET リポジトリのソース・文書配置例を整える
+  - Status: Draft PR #132 公開済み。通常レビュー `pass`（必須0・新規0・保留0）、同一HEAD実検証成功。独立最終レビュー待ち
+  - Phase: Phase 17
+  - Issue: #118
+  - PR: #132 (Draft; 旧 #121 / #126 は凍結・維持)
+  - Estimate: S
+  - Depends on: 最新 main の #117 文書配置ガイダンス、旧 #126 のソース配置例
+  - Scope: `skills/work-context-manager/SKILL.md` の新規複数 .NET 配置例、作業報告、本タスク・工程の追跡のみ
+  - Exit Criteria:
+    - ソリューション、製品・共有・テストの各 .csproj、複数プロジェクト結合テスト、README、全体・個別設計、工程・タスク進捗、docs/reports の位置が分かる
+    - docs/reports は新規リポジトリの採用例。既存配置、予約済み報告パス、汎用 root reports の既定値を維持する
+    - 標準検査、通常・独立レビュー、対応する自動CIの根拠を新候補で確定する。マージは利用者判断
+  - Verification:
+    - 技術 HEAD `e3e0b747b54429bdfc02d448422bbc0848c1f418`、基点 `450cf987fb0954025299758a45eabd838643ee05`。標準4検査、差分・リンク・ZIP内容照合が成功
+    - 実装報告（公開前のスナップショット）: `reports/issue-118-document-layout-implementation-20261129030436.md`。旧 #121 / #126 のレビュー・CIは流用しない
+    - 通常レビュー対象 exact HEAD `ead9f7edc311410b27d9e794c4d39902c18837f8`、原判定 `pass`（必須0・新規0・保留0）。通常報告: `reports/issue-118-pr132-normal-review-20261129031049.md`
+    - 同一HEAD実検証: 46218732141（構成検査・ZIP成功）、46218732133（標準4検査成功）。46218700440 は検証skipで除外
+    - 通常報告・追跡保存時: commit_pending / push_pending / ci_wait_pending。保存後の新HEAD検証と自動CIを別に確認し、独立最終レビューへ引き渡す
 
 - T-012: Issue #117 文書配置ガイダンスを最新main上で英語化する
   - Status: Draft 公開済み。固定HEADの通常レビュー `pass_with_held`（必須指摘0件）・同一HEAD自動CI成功。通常報告の保存後に独立工程の準備

@@ -55,6 +55,57 @@ Resolve as much as the available evidence permits:
 
 An Issue or PR identifier is normally sufficient when repository evidence determines the remaining state unambiguously.
 
+## New multi-project .NET repositories
+
+When creating a new repository with multiple .NET projects, use this default unless repository instructions specify another layout:
+
+```text
+Repository.sln              # or Repository.slnx; keep the solution at the root
+README.md                   # entry point to the overall design and each project
+docs/                       # example repository-wide document folder
+  basic-design.md
+  phases-status.md
+  tasks-status.md
+  reports/                  # selected report location for this new repository
+    <report files>
+    <supporting evidence or links>  # screenshots, logs, test results, CI artifacts as needed
+src/
+  Api/
+    Api.csproj
+    README.md
+    docs/
+      api-design.md
+      <design diagrams>     # when required
+  Worker/
+    Worker.csproj
+    README.md
+    docs/
+      worker-design.md
+  Telemetry.Contracts/       # only when shared code needs its own named library
+    Telemetry.Contracts.csproj
+    README.md
+    docs/
+      telemetry-contracts-design.md
+tests/
+  Api.Tests/
+    Api.Tests.csproj
+  Worker.Tests/
+    Worker.Tests.csproj
+  Api.Worker.IntegrationTests/ # tests that exercise multiple projects together
+    Api.Worker.IntegrationTests.csproj
+```
+
+This is a bootstrap default only: preserve existing repository layouts, do not add these roots to a single-project repository, and do not apply the convention to non-.NET repositories. Carry the applicable choice in the existing repository development-policy context; do not add a separate output field. The documentation portion illustrates the [multi-project document layout guidance](https://github.com/ssaattww/CodexSkill/blob/main/skills/design-doc-maintainer/references/multi-project-document-layout.md) for large multi-project repositories (Issue #117); folder and file names are examples. Apply project-level documentation to each applicable project, including test projects where appropriate; do not create empty documentation folders or optional projects merely to match the tree.
+
+| Documents | Placement and further guidance |
+| --- | --- |
+| README and design | Root README links to the overall basic design and each project; each project README links to its own document folder and detailed design. For design content and diagrams, see [design-doc-maintainer](https://github.com/ssaattww/CodexSkill/blob/main/skills/design-doc-maintainer/SKILL.md) and its [design document template](https://github.com/ssaattww/CodexSkill/blob/main/skills/design-doc-maintainer/references/design-document-template.md). |
+| Phase and task status | Group repository-wide tracking with the overall documentation, using established paths; see [task-consistency-manager](https://github.com/ssaattww/CodexSkill/blob/main/skills/task-consistency-manager/SKILL.md) and [progress-sync-manager](https://github.com/ssaattww/CodexSkill/blob/main/skills/progress-sync-manager/SKILL.md). |
+| Implementation, review (including independent final review), fix verification, verification and consolidated reports | For this new-repository example, adopt `docs/reports/` and establish it in the target repository instructions before reserving report paths. This is the owner-selected layout, consistent with Issue #117, not a change to the generic root `reports/` default. Preserve existing rules and reserved report paths. Follow [report-output-manager](https://github.com/ssaattww/CodexSkill/blob/main/skills/report-output-manager/SKILL.md) for placement and naming and [report-writer](https://github.com/ssaattww/CodexSkill/blob/main/skills/report-writer/SKILL.md) for content. |
+| Supporting evidence and images, when needed | Keep diagrams with the relevant design documentation and link them relatively. Store repository-retained screenshots, logs and test results in an appropriate report-associated location under `docs/reports/` for this example, unless evidence storage rules specify otherwise; link to them from the relevant report. Link to externally stored evidence and CI artifacts rather than assuming they are repository files. Use the established locations; this example does not prescribe a separate evidence folder or require copying remote artifacts into the repository. |
+
+Consult the placement guidance when deciding a new document's location, not for routine updates at established paths. Respect existing document, report and reserved paths; do not relocate existing documents, links, diagrams or automation as part of this default. The linked Skills are references, not required dependencies.
+
 ## Scope and safety
 
 - Work on one accepted task or PR scope at a time.
