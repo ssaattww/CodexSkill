@@ -3,35 +3,39 @@
 ## 対象
 
 - [Issue #136](https://github.com/ssaattww/CodexSkill/issues/136)、[Draft PR #137](https://github.com/ssaattww/CodexSkill/pull/137)、T-013 / Phase 17。
-- 基点 `c89bcbf49535cabdabdde28294d3ffe1332cf6b4`、ブランチ `task/issue136-design-document-skill`。通常再レビューの技術 HEAD は `4df434a381c500210e286a9dc08ecda07e6c4812`。
-- 検証経路は `local_execution_available`。技術 HEAD は公開済み。保存時点で通常報告・追跡は `commit_pending`、その管理上の親は技術 HEAD。
+- 基点 `c89bcbf49535cabdabdde28294d3ffe1332cf6b4`、ブランチ `task/issue136-design-document-skill`。通常再レビューの対象は公開済みの技術 HEAD [`1a2a8692576937fec19e3e015d0fd1a6098d7654`][technical-head]。
+- 検証経路は `local_execution_available`。起票時点の記録コミットは `commit_pending`、管理上の親は技術 HEAD。
 
 ## 設計・実装の範囲
 
-[設計](../design/design-document-authoring-and-review-design.md)に沿い、設計書の共通規定、短いひな形、設定合成・試合録画・Aspire の記入例、作図と本人レビュー前確認を整備した。#129 の関数対応は維持し、レンダリングした図と直下表を並べる手順は #135 に委ねた。Duck の仕様や依存と、任意の追加所見は今回の変更範囲外。
+[設計](../design/design-document-authoring-and-review-design.md)に沿い、設計書の共通規定、短いひな形、設定合成・試合録画・Tracker.Core の見本、作図と本人レビュー前確認を整備した。Aspire の旧図は技術資料に保持し、ひな形の推奨例から外した。#129 の関数対応は維持し、レンダリングした図と直下表を並べるレビュー手順は #135 に委ねる。Duck の仕様・依存・公開済み設計は変更範囲外。
 
 ## 通常レビュー証拠
 
-親の引き継ぎに記載された通常レビューの結果。以下は実装担当による確認とは別である。レビュー担当の識別子、実行プロファイル、個別指摘の重大度は受領した証拠にない。
+技術 HEAD `1a2a869` の通常再レビューは**合格、必須指摘0件**。以下は親から受領したレビュー担当の確認結果。
 
-| 指摘 | 修正と通常レビュー結果 |
+| 確認項目 | 結果 |
 | --- | --- |
-| F-01 | 同じ版の全ページ画像と親の目視を、本人レビュー依頼フローと親担当の引き渡しから参照する。前回の修正確認で合格。 |
-| F-02 | 設定合成の読込・適用・利用側検証と、本番単体／開発 AppHost の分岐を見本と規定で示す。前回の修正確認で合格。 |
-| F-03 | 録画確定の図で R01 の生入力の受け渡しと R02 の保存を分け、図・本文・受入表の担当と ID が一致する。最新の通常再レビューで合格。再生側は前回の合格を維持し、限定修正の対象外。 |
-| F-04 | 一般の処理フローを説明するときに対応する図を添える共通規定と、短いひな形からの導線を確認。最新の通常再レビューで合格。 |
+| [Tracker.Core の見本](../skills/design-doc-maintainer/references/examples/tracker-core-shared-overview.md) | Duck PR #192 の取り込み版 `8d2b383b8ff1cad8ff981b624f861c2dd6588005` を参照。全体・追跡・入出力の3図で、全体設計から各詳細へ進み、共通の処理配置と各担当範囲を追えることを確認。Duck の固定参照先7件はレビュー担当が独自に解決。 |
+| 変更した5図 | SVG 単体の原寸表示と文書への埋め込み表示を確認。録画の範囲図2枚は R01〜R04 の並びと接続が同一で、R02／R03 の強調だけが切り替わる。関数対応図と直下表の処理順・処理名・関数名も一致。設定合成図の余白と、再生 CLI が R04 を担当する記載を確認。 |
+| 同版のソース ZIP | 公開ソース ZIP と対象を照合し、相対参照27件を確認。レビュー担当による CI 成果物本体の取得は未実施。 |
 
-最新通常再レビューの必須残件は **0件**。レビュー担当は静的描画と相対参照15件を確認した。レビュー担当の環境では Draw.io の編集往復を確認できていない。実装担当が別経路で確認した修正図の静的表示・モデル再描画・再読込を、レビュー担当の編集往復の代わりとして扱わない。
+任意所見の PR 本文は親が現行の見本と固定リンクに更新済み。F-01〜F-04 の旧版での確認は、技術 HEAD `4df434a` を対象とする[前回の通常報告][previous-report]に残す。
 
 ## 検証
 
-- 技術 HEAD の変更 Markdown 3件の構文 lint は指摘0件。既存の repository、bundle、zip-integrity、zip-contents が成功。ソース ZIP の相対参照・章リンク15件と GitHub 参照4件を確認した。CodexSkill 自体への TDD は非適用。
-- 技術 HEAD の自動 CI は、pull_request の [Skill 検証 47494917909](https://github.com/ssaattww/CodexSkill/actions/runs/47494917909) と [PR 成果物 47494918020](https://github.com/ssaattww/CodexSkill/actions/runs/47494918020)、push の [成果物 47494913584](https://github.com/ssaattww/CodexSkill/actions/runs/47494913584) が完了・成功。通常記録を追加した後のコミットには、この CI 結果を流用しない。
+- 実装担当は技術 HEAD `1a2a869` の Markdown lint（変更6件）、リポジトリ構造と配布 ZIP の生成・構造・整合性を確認。ソース ZIP の相対参照27件、固定版リンク27件、設定合成の2条件を確認した。変更5図は静的 SVG と、埋め込み編集モデルからの Draw.io 再描画をそれぞれ確認した。CodexSkill 自体には [AGENTS.md](../AGENTS.md) に従い TDD を適用しない。
+- 同じ技術 HEAD の自動 CI は、pull_request の[配布物ビルド 47496410627][bundle-ci]と push の[成果物収集 47496407113][artifact-ci]が成功。いずれも記録コミットの検証結果には含めない。
 
 ## 親への引き渡し
 
-独立工程の準備に使う技術差分と正常系の検証は上記のとおり。#136 の採用済みスキル更新を追跡し、図表照合の追加手順は #135 に委ねる。新たなスキル改訂や任意所見の採否は、この準備で決定していない。
+親担当は公開された技術 HEAD `1a2a869` の原本から24ページを独自に画像化し、全ページと変更5図の単体を目視して、本文との対応を確認した。親には配布済み Library ZIP の素材化権限がなく、親の確認は公開原本からの別描画に基づく。
 
-本人向けの設計書・ひな形・見本4件を、技術 HEAD の Git 原本から全15ページ画像化した。画像はブランチ外の「codexskill-136-4df434a-review-pages」に保存。ZIP 内の `INDEX.md` と `manifest.json` で文書・埋め込み SVG・PNG・PDF ページ番号を照合できる。ZIP の SHA-256 は `f6dffbad3ee8ecb3703dd65e65c428414082754d06aeff213678ec95a28757d1`、マニフェストは `68f45490f16e9a2b7597fcbbe18c97b69b85001fd40ba31f374e8bec3a57ca24`。親担当自身の目視記録は引き渡し先で行う。
+実装担当が配布した別の画像セットは `CodexSkill-136-1a2a869-review-images.zip`。SHA-256 は `ffd47a7c2c9526bf7623882716a765d11eaf0fdeb716cab59056951f40615549` で、`manifest.json` に画像と原本の固定 URL・SHA-256 の対応がある。
 
-記録コミットでは技術差分を変えない。親は通常記録の差分と検証根拠、引き渡しの受領、Skill・フィードバックの扱いを確認してから次工程に進む。独立レビューの予約・凍結・報告、手動 CI、マージはこの記録の対象外。
+通常報告と T-013 / Phase 17 の記録を更新した。独立レビューの予約・凍結・実施は未着手。
+
+[technical-head]: https://github.com/ssaattww/CodexSkill/commit/1a2a8692576937fec19e3e015d0fd1a6098d7654
+[previous-report]: https://github.com/ssaattww/CodexSkill/blob/6c9a20e36c967716c1175e36e6d5585ce6d06fee/reports/issue-136-pr137-normal-consolidated-20261205.md
+[bundle-ci]: https://github.com/ssaattww/CodexSkill/actions/runs/47496410627
+[artifact-ci]: https://github.com/ssaattww/CodexSkill/actions/runs/47496407113
