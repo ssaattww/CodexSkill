@@ -94,6 +94,8 @@ Gate = runtimeOverrides.Gate ?? profile.Gate,
 
 ### 想定事象
 
+事象から受け入れ条件とテストをたどる手順は[設計書の共通規定](../../SKILL.md#design-document-content)を参照する。
+
 入力条件、状態の変化、外部依存、再実行・競合などから、今回の変更に関係する事象を洗い出す。通常・境界・失敗のうち該当するものを記す。同じ扱いになる事象はまとめ、対象外とする場合は理由を残す。
 
 次は記入例。経路は既存 `FullStack_ReachesActiveRefereeAndMovesCraneRobot` と workflow の起動順に沿う。テストが起動済み AppHost に接続する境界、Vision の二つの受信先、Tracker 出力先をコードで確かめてから実際の図・条件に置き換える。

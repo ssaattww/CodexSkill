@@ -107,7 +107,7 @@ If independent-final-review profile or role planning proposes Sol `xhigh`, Sol `
 ## Required flow
 
 1. Invoke `work-context-manager` for the current committed HEAD and matching evidence.
-2. Run applicable Markdown and repository gates.
+2. Run applicable Markdown and repository gates. If this run requests user review, prepare the [visual evidence](#visual-evidence-before-user-review) before sending the request, including requests made while a PR is still a draft.
 3. Classify the normal-review task truthfully, including observed `decomposability`; set `decomposition_policy: forbidden`, `parallelism_mode: single_agent`, and when relevant `decomposition_disposition: prohibited_by_review_lifecycle`.
 4. Ask `sub-agent-task-manager` to select/plan/dispatch one new normal reviewer using `report_persistence_mode: normal_persistence`. If expensive-profile approval, Astra eligibility/authorization, or role-profile safety is unresolved, stop before spawn.
 5. Invoke `report-writer` and persist normal-review evidence through `report-output-manager`.
@@ -125,14 +125,20 @@ If independent-final-review profile or role planning proposes Sol `xhigh`, Sol `
 17. When the independent lifecycle reaches a passing verdict, call `report-output-manager` attestation-persistence phase with the same reservation identity; only then invoke `report-writer` with retained complete evidence and the pre-reserved path.
 18. Persist at most one report-attestation commit whose first parent is reviewed implementation HEAD and changed paths are limited to the path(s) bound to that reservation identity.
 19. Validate attestation diff, make final authorized push, then invoke `git-pr-submitter` or authorized equivalent for that exact HEAD. Wait once after publication for exact-head required `pull_request` CI. Do not wait for unrequired `push` run.
-20. After attestation commit, permit only operations that do not change Git HEAD: PR body/comment updates, review requests, external Issue operations, and inline/branch-external handoff transport.
+20. After attestation commit, permit only operations that do not change Git HEAD: PR body/comment updates, review requests, external Issue operations, and inline/branch-external handoff transport. Apply the [visual evidence gate](#visual-evidence-before-user-review) immediately before a user review request or user-facing review handoff.
 21. Do not call repository-writing Skills after attestation and do not commit later handoff/tracking/design/Skill/workflow/configuration/feedback/report/implementation changes.
 
 Any other post-review commit invalidates completion and requires normal fix verification followed by same-reviewer bounded finding/CI-delta closure.
 
 ## Visual evidence before user review
 
-Before requesting user review, render every page of the materials being presented as images. The parent inspects the images for the version being presented, including page breaks, text, diagram labels, spacing, arrows, and legibility. For visible application changes, use screenshots as the default evidence of the changed screen. Record any checks that could not be completed. The separate follow-up for comparing diagrams with their accompanying tables is [Issue #135](https://github.com/ssaattww/CodexSkill/issues/135).
+This gate applies whenever the parent asks the user to review, including a draft review or a manual handoff outside the PR.
+
+1. Identify the exact commit or artifact revision and the materials being presented. Render every page as an image. For visible application changes, use screenshots as the default evidence of the changed screen.
+2. The parent inspects each image for page breaks, text, diagram labels, spacing, arrows, and legibility. Read the same version of the prose, diagrams, tables, and examples together. Check that values, terms, and processing boundaries agree.
+3. Include the version, page-to-image references, and the parent's inspection result in the handoff. Hold the request if any same-version page image or parent inspection is missing, or if the inspection reveals a discrepancy. Record what is missing and resume the request after the evidence is complete.
+
+The separate procedure for comparing a rendered diagram with the table directly below it belongs to [Issue #135](https://github.com/ssaattww/CodexSkill/issues/135).
 
 ## Pre-freeze gate
 
