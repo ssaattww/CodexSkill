@@ -24,7 +24,6 @@
 
 - [設定合成の入出力と選定理由](examples/configuration-composition.md)
 - 試合録画の共通図から追う詳細設計。 [録画の確定](examples/match-recording-finalization.md)、[通常再生と再計算](examples/match-recording-replay.md)
-- [Aspire 自動試験の全体図・詳細図・確認条件](examples/aspire-acceptance.md)
 - [Tracker.Core の共通全体図から追跡・入出力の詳細を読む](examples/tracker-core-shared-overview.md)
 
 ### 図と実装関数の対応

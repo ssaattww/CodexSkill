@@ -1,4 +1,6 @@
-# Aspire 自動試験の設計記入例
+# Aspire 自動試験の技術資料
+
+既存の試験経路と検証条件を参照する資料。共通全体図と担当範囲を示す作図例は [Tracker.Core の見本](tracker-core-shared-overview.md)を参照する。
 
 ## 目的
 
@@ -6,7 +8,7 @@
 
 ## 全体の中の位置
 
-![全体の処理フロー（記入例）](../design-document-flow-overview.dio.svg)
+![既存 Aspire 自動試験の全体図](../design-document-flow-overview.dio.svg)
 
 この図は既存の Aspire 自動試験を題材にした概念図であり、各ブロックは構成・責務の境界を示すもので、個別の実装関数との対応を示さない。例の試験は起動済み AppHost に接続し、AppHost 自体は試験メソッドが起動しない。矢印は既存テスト・設定で確認した境界だけを表す。色付きの「判定・検証」ノードを変更対象と仮定した例である。実際の図はコード・設定・試験を確認し、今回変わる処理だけを明示する。枠線や配色だけに意味を持たせない。図の処理名は本文の見出しや型名と同じ表記にし、図、本文、条件・結果の表を合わせて変更する。図に登場する処理は本文で説明する。
 
@@ -50,7 +52,7 @@ Simulator から受ける Vision、Tracker の出力、DebugHost など観測先
 
 詳細図は全体図の複製にせず、判定条件と合否を示す。次は同じ既存 Aspire 試験経路の模式例。最初の Yellow Vision、移動待ち、比較、最終 Referee 確認は ACTIVE 観測後の同じ 60 秒 motionBudget を使う。RefereeDriver の状態監視は callback 全体で並行し、HALT または direct-free STOP のみ残り時間で再開する。通常 STOP やその他の状態消失は再開せず失敗とする。
 
-![判定・検証の処理フロー（記入例）](../design-document-flow-detail.dio.svg)
+![既存 Aspire 自動試験の判定・検証図](../design-document-flow-detail.dio.svg)
 
 | 処理名 | 関数名 | 短い説明 |
 | --- | --- | --- |
