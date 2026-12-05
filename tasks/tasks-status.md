@@ -6,6 +6,21 @@
 
 ## In Progress
 
+- T-014: Issue #119 README記入ガイドの後継候補
+  - Status: Draft PR #128 公開済み。通常レビュー pass_with_held（必須指摘0件、CIログ本文取得403の保留あり）。独立レビュー必須手続指摘 ISSUE119-PR128-IFR-001 の追跡同期対応中で、独立レビュー待ち
+  - Phase: Phase 18
+  - Issue: #119
+  - Branch: `docs/issue-119-readme-japanese-examples`（旧Draft #127は凍結保持）
+  - Estimate: S
+  - Depends on: 最新main `c0b9801abc69da1c86a2fb0e0d7fa53da70154d3`（#117取込済み）
+  - Scope: 旧#127のREADME指針を引き継ぎ、2本の記入例の日本語化・成果物言語規則だけ追加する。既存配置ガイダンス、図・スクリーンショット指針、他PRは対象外
+  - Verification:
+    - 実装HEAD `cf55229a66bf2e6c21eff5d8f35a255d627c6893`。本人レビュー対応の公開HEAD・通常レビュー対象 `082b595fbee2134e898e306f62b5d5620295d04c`、通常報告 `reports/issue-119-pr128-normal-review-20261129090000.md`（必須指摘0件）。
+    - 通常レビュー対象HEADの自動CI: 46196529562（PR収集、検証工程実行）・46196521065（push収集、検証工程実行）・46196529544（配布build/ZIP検証）は success。ログ本文はHTTP 403で取得できず、原判定は pass_with_held。
+    - 独立レビューの必須指摘 `ISSUE119-PR128-IFR-001` は技術指摘0件で追跡同期のみ未了。独立レビュー報告の予約パス、通常報告、READMEガイド、見本、Skill、CI、旧PR、mainは変更しない。
+    - 通常レビュー報告追加後の公開HEAD `8809e90d8a50e79d73d3e3b49f8ac2206393367a` に対する自動CI 46215890902（push収集、検証工程実行）と46215894344（PR配布build/ZIP検査）は success。46215894349 は overall success だが重複PR収集がスキップされ、検証工程は実行していない。旧#127の証跡は流用しない。
+  - Exit Criteria: 独立レビューの必須手続指摘を閉じ、独立レビュー lifecycle の完了条件を満たす。マージは利用者判断
+
 - T-012: Issue #117 文書配置ガイダンスを最新main上で英語化する
   - Status: Draft 公開済み。固定HEADの通常レビュー `pass_with_held`（必須指摘0件）・同一HEAD自動CI成功。通常報告の保存後に独立工程の準備
   - Phase: Phase 16
