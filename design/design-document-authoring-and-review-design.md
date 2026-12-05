@@ -27,8 +27,6 @@
 - [設定変更履歴][history]は、通常経路と再照合の詳細を分け、入口と戻り先を追える作図の参照例とする。
 - [Tracker.Core の見本](../skills/design-doc-maintainer/references/examples/tracker-core-shared-overview.md)は、全体設計の目次から追跡と入出力の詳細を開き、共通図上で異なる担当範囲と前後のつながりを読み比べる例とする。
 
-既存の [Aspire 自動試験資料](../skills/design-doc-maintainer/references/examples/aspire-acceptance.md)は、試験の技術説明と過去の参照先として保持する。新しく図を書くときの作図見本には、上記の資料を使う。
-
 ## 関連課題との分担
 
 [#129][function-mapping] が定める図中の実在する関数名、直下の対応表、定義への参照を引き続き使う。レンダリングした図と直下の表を並べ、処理・担当・順序・分岐などを照合するレビュー手順は [#135][diagram-table] が扱う。
