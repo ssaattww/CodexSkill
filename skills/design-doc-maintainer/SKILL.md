@@ -62,6 +62,14 @@ Prefer updating existing design documents over creating new ones unless the topi
 
 For a new design document or a substantial revision, use the copyable [design document template](references/design-document-template.md) as the starting point. For a minor addition, preserve the existing document structure and update only the necessary sections. Keep a shared-library design focused on its responsibility boundary, integration points, and inputs/outputs; put product-specific startup paths and operating instructions in a separate document when they need design coverage. Treat README as a short entry point and do not prescribe README placement in the design document. Do not migrate unrelated existing design documents as part of this work.
 
+## Design document content
+
+- Start detail documents with the purpose and a shared overview immediately afterward. Keep the same processing names, order, and IDs across its views. Highlight the scope of each document with a label and preserve the preceding and following steps. Link the overview to the responsibilities it covers. Use [the diagram conventions](../drawio-diagrams/SKILL.md#choose-and-lay-out-the-diagram) for visual layout.
+- For configuration examples, trace one set of complete inputs through application order to complete output. Use a table for the meaning, application condition, and adopted value of each relevant setting. Show when settings are read, selected, and applied and where they take effect. Add a contrasting input case when it explains a material condition.
+- Compare dependency candidates that serve the same role. State the decision and reason for a selection and the deciding conditions for open choices. Separate a settled dependency from candidates for another role, and distinguish exploratory trials from the selection decision.
+- Keep the source-of-truth document on the current specification. Give limitations their own section. Keep historical comparisons and measured results in separate documents; link them when relevant. Keep the README entry short, state what readers can do, and give the shortest usage example.
+- Keep authoring instructions in English and worked examples in Japanese. Link from the short template to themed examples instead of copying a complete example into the template.
+
 ## Trace processing blocks to implementation
 
 - For each processing block that corresponds to implemented code, show the exact function or method name in the block alongside its human-readable processing name. Use the defining type or module when needed to disambiguate; verify names against the source rather than inferring them from the design.

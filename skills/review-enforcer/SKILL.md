@@ -130,6 +130,10 @@ If independent-final-review profile or role planning proposes Sol `xhigh`, Sol `
 
 Any other post-review commit invalidates completion and requires normal fix verification followed by same-reviewer bounded finding/CI-delta closure.
 
+## Visual evidence before user review
+
+Before requesting user review, render every page of the materials being presented as images. The parent inspects the images for the version being presented, including page breaks, text, diagram labels, spacing, arrows, and legibility. For visible application changes, use screenshots as the default evidence of the changed screen. Record any checks that could not be completed. The separate follow-up for comparing diagrams with their accompanying tables is [Issue #135](https://github.com/ssaattww/CodexSkill/issues/135).
+
 ## Pre-freeze gate
 
 The independent-final-review target must not be frozen until all of the following are explicit and repository-stable:
