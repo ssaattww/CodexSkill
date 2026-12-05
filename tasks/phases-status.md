@@ -2,7 +2,7 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-11-28
+- Updated: 2026-12-05
 
 ## Phase 1: 契約・設計
 
@@ -200,3 +200,12 @@
   - 基点 `7d43d1d8b5b51d01c3598f32e4da6d34dd3cdc71`。旧技術版の配置規則と最新mainの変更を保持し、指定referenceのみ英訳
   - 通常レビュー（必須指摘0件）と検証根拠: `reports/issue-117-pr125-normal-review-20261128180938.md`。対象 `4c530b863d0289c70c04773a5ff239ae064f72fd` の自動CI 46173819146、46173819170 は成功。報告保存後のHEADのCIは記録作成時点で未確認
   - 旧通常・独立レビューを流用しない。独立最終レビュー・予約・マージは未実施
+
+## Phase 17: Issue #136 設計書の実例・作図・レビュー
+
+- Status: In Progress（通常再レビュー合格・必須指摘0件。親の確認と独立最終レビュー前の準備）
+- Task: T-013 / Issue #136
+- PR: #137 (Draft)
+- Notes:
+  - 技術 HEAD `4df434a381c500210e286a9dc08ecda07e6c4812` の通常レビュー・自動 CI・画像照合を、[通常統合報告](../reports/issue-136-pr137-normal-consolidated-20261205.md)に記録。
+  - 独立レビューは未予約・未実施。本人向け資料の15ページ画像は引き渡し済みの出力として用意し、親担当の目視結果はこれから記録する。

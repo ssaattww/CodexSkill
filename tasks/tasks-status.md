@@ -2,9 +2,19 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-11-28
+- Updated: 2026-12-05
 
 ## In Progress
+
+- T-013: Issue #136 設計書に一貫した実例と作図・レビューの基準を追加する
+  - Status: 実装と通常再レビュー完了。必須指摘0件。親の確認と独立最終レビュー前の準備
+  - Phase: Phase 17
+  - Issue: #136
+  - PR: #137 (Draft)
+  - Design: `design/design-document-authoring-and-review-design.md`
+  - Verification: 技術 HEAD `4df434a381c500210e286a9dc08ecda07e6c4812`、同版の通常再レビューと自動 CI 成功。検証経路 `local_execution_available`
+  - Normal evidence: [通常統合報告](../reports/issue-136-pr137-normal-consolidated-20261205.md)
+  - Exit Criteria: 通常記録と引き渡しを確認し、親の独立最終レビュー工程と本人向け提示前の画像確認を完了する
 
 - T-012: Issue #117 文書配置ガイダンスを最新main上で英語化する
   - Status: Draft 公開済み。固定HEADの通常レビュー `pass_with_held`（必須指摘0件）・同一HEAD自動CI成功。通常報告の保存後に独立工程の準備
