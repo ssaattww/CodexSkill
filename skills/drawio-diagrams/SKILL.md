@@ -32,6 +32,13 @@ Use repository files and available local tools. Do not assume a particular opera
    - **Edit round-trip:** when draw.io is available and permitted, copy the existing file to a temporary path, change one visible label, save and reopen the copy, then confirm that the changed label appears in both the model and drawing and that connectors remain. Do not alter the original just to test editing.
 6. Report each check independently. If the editor or renderer is unavailable, mark that check unverified and give the reason. A parse or embedded-model check alone does not prove editability or correct rendering.
 
+### Choose and lay out the diagram
+
+- Put ordered steps on a top-to-bottom main path. Use diamonds for decisions and label conditional arrows. When an exception needs its own detail diagram, label the entry in the main diagram and the return point in the detail diagram.
+- Use a sequence diagram when the exchange order across participants is the subject. Enclose the messages belonging to each procedure step in a frame labeled with the step. Use a relationship diagram for static connections and responsibilities.
+- Give the diagram a descriptive title. Put document figure numbers in the surrounding text. Keep processing IDs and step numbers in the diagram when readers need them to follow the same processing or step.
+- Leave space for labels, arrows, and branch conditions. Keep the diagram legible at its natural display size without squeezing it into a phone-width layout.
+
 ### Default: existing CLI with its sandbox enabled
 
 Prefer an already installed, authorized `drawio` CLI. The default route uses no download and leaves Electron's sandbox enabled. Before opening or rendering a diagram, inspect it for external image references (`<image href="https://…">`, CSS `url(https://…)`, or linked assets). Importing or rendering such content can make network requests; use trusted local-only inputs or an appropriately network-restricted environment, and record any external references that cannot be resolved safely. Do not treat permission to download the application as permission for a diagram to fetch remote content.
