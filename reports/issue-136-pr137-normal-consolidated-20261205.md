@@ -35,6 +35,14 @@
 
 通常報告と T-013 / Phase 17 の記録を更新した。独立レビューの予約・凍結・実施は未着手。
 
+## 本人レビュー後の通常限定レビュー
+
+技術候補 `fd1204699f3c901029d912e75e67dce17364c654` を対象に、通常レビュー担当 `6b13b96b-2c2c-83ec-9a3c-8f06f6764093` が限定確認し、合格とした。比較元は `aee399dbb9339b302103c564b9813ddd97e202bb`。
+
+- 差分は旧 Aspire 自動試験例の削除と現行設計からの参照除去の2ファイル。古い独立レビュー報告が相対リンクで参照する概要図・詳細図は既存パスに保持され、リンクが解決する。
+- リポジトリ構造、配布物の生成、ZIP の整合性、ZIP の内容の4項目が成功。通常限定レビューの判定は上記技術候補に対応する。
+- この追記はローカル候補の通常記録に限る。追記時点で記録コミットは `commit_pending`。
+
 [technical-head]: https://github.com/ssaattww/CodexSkill/commit/1a2a8692576937fec19e3e015d0fd1a6098d7654
 [previous-report]: https://github.com/ssaattww/CodexSkill/blob/6c9a20e36c967716c1175e36e6d5585ce6d06fee/reports/issue-136-pr137-normal-consolidated-20261205.md
 [bundle-ci]: https://github.com/ssaattww/CodexSkill/actions/runs/47496410627
