@@ -56,7 +56,7 @@ Issue #87では、repo-local設定がまだないリポジトリへMarkdown用�
 
 初回は空の許可一覧で`audit`を行い、未登録語を`needs_user_review`として候補化する。bootstrapは候補を自動登録せず、`term`、`aliases`、`description`、`prh`、対象除外の具体的な変更は既存のexact-entry review契約へ戻す。対象範囲と初期許可一覧が確定した後だけ`enforce`をblocking gateとして使う。
 
-既存ファイルが1件でも存在する場合は書き込み前に停止する。`--dry-run`、一時Git fixtureによる導入検証、WindowsとCI/Linuxで共通のrepo-local設定、成功・利用者レビュー待ち・失敗の診断保存を要求する。
+既存ファイルが1件でも存在する場合は書き込み前に停止する。既定の読み取り専用計画、一時Git fixtureによる導入検証、WindowsとCI/Linuxで共通のrepo-local設定、成功・利用者レビュー待ち・失敗の診断保存を要求する。
 
 詳細は[Markdown用語検査bootstrap設計](markdown-word-check-bootstrap-design.md)を正とする。CodexSkill自身へ適用する#79 / PR #80は保留であり、bootstrap実装の完了条件には含めない。
 

@@ -2,13 +2,13 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-11-28
+- Updated: 2026-12-16
 
 ## In Progress
 
-- T-010: 他のリポジトリへ Markdown 用語検査を導入する
+- T-014: 他のリポジトリへ Markdown 用語検査を導入する
   - Status: Linux の専用作業場所への導入と診断を確認。先行版の独立最終レビューは不合格。修正差分の必須指摘は解消。Windows 実機、既存の利用先への反映、利用先の CI は未確認
-  - Phase: Phase 14
+  - Phase: Phase 18
   - Issue: #87
   - PR: #88 (Draft)
   - Estimate: M
@@ -17,6 +17,49 @@
   - Exit Criteria: 書き込み前に対象を確認し、既存設定を変えない。両 OS の隔離検証、検査結果と失敗の区別、最終レビュー、対象版の CI が確認できる
   - Output: `design/markdown-word-check-bootstrap-design.md`、`reports/issue-87-pr88-bootstrap-20261128.md`
 
+- T-013: Issue #136 設計書に一貫した実例と作図・レビューの基準を追加する
+  - Status: 現版の通常再レビュー合格・必須指摘0件。親の画像確認済み。独立最終レビュー前の準備
+  - Phase: Phase 17
+  - Issue: #136
+  - PR: #137 (Draft)
+  - Design: `design/design-document-authoring-and-review-design.md`
+  - Verification: 技術 HEAD `1a2a8692576937fec19e3e015d0fd1a6098d7654` の通常再レビューと自動 CI 成功。検証経路 `local_execution_available`
+  - Normal evidence: [通常統合報告](../reports/issue-136-pr137-normal-consolidated-20261205.md)
+  - Exit Criteria: 通常記録の差分と引き渡しを親が確認し、独立最終レビュー工程を完了する
+
+- T-012: Issue #117 文書配置ガイダンスを最新main上で英語化する
+  - Status: Draft 公開済み。固定HEADの通常レビュー `pass_with_held`（必須指摘0件）・同一HEAD自動CI成功。通常報告の保存後に独立工程の準備
+  - Phase: Phase 16
+  - Issue: #117
+  - PR: #125 (Draft、旧PR #120の後継)
+  - Estimate: S（残りは独立最終レビュー前の記録確定と検証）
+  - Depends on: 旧技術版 `d122c9a08687762ea081e6e4d29a8f67bd2ebce3`、最新main `7d43d1d8b5b51d01c3598f32e4da6d34dd3cdc71`
+  - Scope: #117の配置規則と関連手順を保持し、指定referenceのみ英訳する。既存の他案件の追跡・人向け文書・他ガイド・旧独立レポート・#118/#119は対象外
+  - Verification:
+    - Reviewed implementation HEAD: `4c530b863d0289c70c04773a5ff239ae064f72fd`。最新mainとの差分5ファイルのうち、旧技術版と相違する#117関連ファイルは指定referenceだけ
+    - 通常報告: `reports/issue-117-pr125-normal-review-20261128180938.md`。同一HEADの自動CI 46173819146（build成功・公開用job skipped）、46173819170（collectと標準4検査成功）。旧レビュー・旧CIを流用しない
+    - GitHubの正式な終了参照は #117 のみ。報告保存後のHEADのCIは記録作成時点で未確認
+  - Exit Criteria: 意味・範囲・参照の保持と同一HEAD検証根拠を保ち、通常報告と追跡を確定し新しい対象の独立最終レビューを通す。マージは利用者判断
+
+- T-011: Issue #104 調査担当への図出力指示を再適用する
+  - Status: Draft 公開済み。固定HEADの通常レビュー `pass_with_held`（必須指摘0件）・自動CI成功。独立最終レビュー待ち
+  - Phase: Phase 15
+  - Issue: #104
+  - PR: #124 (Draft)
+  - Scope: 調査担当向け指示1行と本候補の追跡・比較根拠のみ
+  - Verification:
+    - Base: `e401662491695e51d0b8a2d8771c8426dd2b01f1`; prior frozen HEAD: `cc42dada0bab8223901206c903b78daecc353c6a`
+    - Byte comparison: old approved line and candidate insertion are identical (SHA-256 bd3a529bad8dd1341e642914aaae02fa0ba7a8fc42b614584b122821b9a68d5a, including LF). Old PR base `dfe07e81d6a1c209f99b908acc8109f70b38a773` to frozen HEAD `cc42dada0bab8223901206c903b78daecc353c6a`: 1 insertion / 0 deletions in this file; latest main `e401662491695e51d0b8a2d8771c8426dd2b01f1` to candidate: same 1 / 0. New candidate has no inherited review or CI evidence.
+    - 旧版の通常・独立レビューおよび CI は新候補へ流用しない。技術追加は承認済みの1行に限定
+    - 通常レビュー対象 `79a1a7bec803942d50e0b71c638bf97a6e211a60`、報告 `reports/issue-104-pr124-normal-review-20261128154105.md`。必須指摘0件、保留は実際の調査委譲での適用のみ
+    - 同一HEADの自動CI 46159352300（構成検査・ZIP生成/検証成功）、46159352183（収集工程スキップ）は success。報告保存後のHEADのCIは未確認
+- T-010: Issue #76の設計書テンプレートにコード引用例を追加する
+  - Status: 実装と通常差分レビューは完了（必須指摘0件、追加提案0件）。独立最終レビュー待ち
+  - Phase: Phase 14
+  - Issue / PR: Issue #76、Draft PR #123（PR #110の後継、`Refs #76`）
+  - Reviewed implementation HEAD: `09bd446b0a143ab735d7ae9c5985a320a2f96d63`
+  - Normal evidence: `reports/issue-76-pr123-normal-review-20261128141514.md`
+  - Exit Criteria: 通常レビュー記録と同一HEADの検証根拠を保ち、独立最終レビューの必須指摘を解消する。マージは利用者判断
 - T-009: Codex Cloud共有ツールインストーラーのYomiyasu対応
   - Status: 技術 HEAD の通常レビュー `pass_with_held`（必須指摘0件）、Draft PR #100 公開・自動 CI 成功。親の原文確認を取り込んだ非製品3ファイルの保存を進める（記録作成時 `commit_pending`）。後続通常レビュー待ち
   - Phase: Phase 13

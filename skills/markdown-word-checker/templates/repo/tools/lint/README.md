@@ -8,8 +8,8 @@ The default bootstrap entry is a read-only planner. It requires Node.js 18 or ne
 
 From a CodexSkill checkout:
 
-    node skills/markdown-word-checker/scripts/plan_markdown_word_check_bootstrap.mjs --target C:\work\consumer-repo
-    node skills/markdown-word-checker/scripts/plan_markdown_word_check_bootstrap.mjs --target /work/consumer-repo --with-ci --expected-head 0123456789abcdef0123456789abcdef01234567
+    node skills/markdown-word-checker/scripts/bootstrap_markdown_word_check.mjs --target C:\work\consumer-repo
+    node skills/markdown-word-checker/scripts/bootstrap_markdown_word_check.mjs --target /work/consumer-repo --with-ci --expected-head 0123456789abcdef0123456789abcdef01234567
 
 The second command's SHA is an example; replace it with the expected full commit SHA. A destination collision or unsafe path returns exit 3 and leaves the consumer tree unchanged. A ready plan returns exit 0 with `writes_enabled: false`; it is not an installation or lint result.
 
@@ -19,8 +19,8 @@ The following is the proposed destination manifest only. The current planner cre
 
 | Invocation | Files created |
 |---|---|
-| Default | The seven files under `tools/lint/` listed by the bootstrap manifest |
-| Explicit `--with-ci` | Those seven files plus `.github/workflows/markdown-word-check.yml` |
+| Explicit `--install` with matching HEAD and exclusive access | The seven files under `tools/lint/` listed by the bootstrap manifest |
+| Same with `--with-ci` | Those seven files plus `.github/workflows/markdown-word-check.yml` |
 
 The explicit installer creates a private checkout of the requested HEAD and installs the fixed manifest into that copy only. It does not write to the original consumer repository. Use `--install --confirm-exclusive --expected-head <full-sha>` only after confirming exclusive use of the source checkout and temporary area, and add `--with-ci` for the optional eighth asset. The tool cannot prevent concurrent changes by another process using the same account. If exclusive use is uncertain, omit the installation flags and run only the read-only plan. The temporary parent must resolve outside the source checkout. Linux requires a current-user-owned mode 0700 `XDG_RUNTIME_DIR` on a local tmpfs device distinct from the source; its ancestors must pass the owner and write-permission checks. Windows requires an ordinary user session and `--temp-parent <directory>` on a local fixed NTFS volume. The parent and created area must belong to the user and grant explicit creation rights. The installer also checks ancestor ownership, reparse points, and ACLs and refuses untrusted writers or unverifiable attributes. Windows execution of this version has not been verified. On success, use the checkout path printed as `isolated_workspace=...` for the checker commands below.
 

@@ -56,7 +56,7 @@ Before running this skill, gather:
 
 ### Repository bootstrap
 
-The current entry is `scripts/plan_markdown_word_check_bootstrap.mjs`. It requires Node.js 18 or newer in the development environment and prints a read-only plan for the fixed seven-file manifest, plus the CI file only when explicitly requested. It verifies the target Git worktree root, optional expected HEAD, source assets, and existing destinations. The plan never edits the target, never invokes the legacy Python writer, and is not authorization to install.
+Use `scripts/bootstrap_markdown_word_check.mjs --target <worktree-root>` from this skill. Relative targets resolve from the caller’s directory. It requires Node.js 18 or newer in the development environment and prints a read-only plan for the fixed seven-file manifest, plus the CI file only when explicitly requested. It verifies the target Git worktree root, optional expected HEAD, source assets, and existing destinations. The plan never edits the target, never invokes the legacy Python writer, and is not authorization to install.
 
 Use the planner only to inspect a new consumer repository. If `tools/lint/` or any destination already exists, stop and report the collision; do not migrate, delete, rename, or overwrite it. Extra files outside the fixed manifest are ignored. Missing required source files and source type mismatches are refusals.
 

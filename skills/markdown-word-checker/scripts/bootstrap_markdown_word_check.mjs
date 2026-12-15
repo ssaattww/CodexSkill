@@ -49,7 +49,7 @@ function parseArgs(argv) {
 }
 
 function plannerArgs(options) {
-  const args = [PLANNER, '--target', options.target];
+  const args = [PLANNER, '--target', path.resolve(options.target)];
   if (options.expectedHead) args.push('--expected-head', options.expectedHead);
   if (options.withCi) args.push('--with-ci');
   return args;

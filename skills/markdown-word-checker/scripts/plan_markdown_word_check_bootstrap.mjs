@@ -146,7 +146,7 @@ function main() {
     conflicts: conflicts.map(({ destination, target }) => ({ destination, ...target })),
     deferred: [
       'No files or directories are created; the former Python writer is never invoked.',
-      'Installation transaction ownership, rollback, checker execution, and R05 result classification remain unimplemented.',
+      'This plan neither installs files nor runs the checker. Use bootstrap_markdown_word_check.mjs with --install, --confirm-exclusive and a matching --expected-head for an isolated copy.',
       'Node.js is required to run this planner and is not assumed to be preinstalled on consumer repositories.',
     ],
   };
