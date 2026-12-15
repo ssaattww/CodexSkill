@@ -1,3 +1,4 @@
+#:property PublishAot=false
 // File-based app for .NET SDK 10. No NuGet package dependencies.
 using System.Diagnostics;
 using System.Net;
@@ -182,11 +183,26 @@ static string ReadModel(string file)
     };
     if (string.IsNullOrWhiteSpace(xml))
         throw new InvalidDataException("展開済み .drawio、または編集モデル入りの .dio.svg を指定してください。");
-    var model = LoadXml(xml).Root;
+    var inspection = LoadXml(xml);
+    var model = inspection.Root;
     var pages = model?.Elements("diagram").ToArray() ?? [];
     if (model?.Name != "mxfile" || pages.Length != 1 || pages[0].Elements("mxGraphModel").Count() != 1)
         throw new InvalidDataException("展開済みの1ページ図だけに対応しています。");
-    var decoded = WebUtility.HtmlDecode(WebUtility.HtmlDecode(xml));
+    // Only in the inspection copy: distinguish mxGraph cell metadata from HTML <object>.
+    // Keep the original model for rendering, and still scan every label, attribute and child.
+    var wrappers = pages[0].Elements("mxGraphModel").Elements("root").Elements("object").ToArray();
+    foreach (var wrapper in wrappers)
+    {
+        if (wrapper.Attribute("id") is null || wrapper.Attribute("label") is null ||
+            wrapper.Element("mxCell") is not { } cell ||
+            !wrapper.Nodes().All(node => node == cell || node is XText text && string.IsNullOrWhiteSpace(text.Value)) ||
+            wrapper.Attributes().Any(a => Regex.IsMatch(a.Name.LocalName,
+                @"^(?:data|type|code|codebase|archive|classid|usemap|href|src|link|style)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)))
+            throw new InvalidDataException("object は図形の注記用に mxCell を1つ含む形式だけに対応しています。");
+        wrapper.Name = "UserObject";
+    }
+    var inspected = wrappers.Length == 0 ? xml : inspection.ToString(SaveOptions.DisableFormatting);
+    var decoded = WebUtility.HtmlDecode(WebUtility.HtmlDecode(inspected));
     if (Regex.IsMatch(decoded, """<\s*(?:script|iframe|foreignObject|object|embed)\b|\bon[a-z]+\s*=|@import\b|\b(?:href|src|image)\s*=\s*['"]?\s*(?:[a-z][a-z0-9+.-]*:|//)|url\s*\(""", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
         throw new InvalidDataException("外部素材とスクリプトを含む図には対応していません。");
     return xml;

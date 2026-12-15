@@ -45,7 +45,9 @@ Use the bundled [C# command](scripts/render-drawio.cs) to produce a review PNG a
 
 - Use .NET SDK 10, the official draw.io v32.7.4 webapp (`src/main/webapp` from [the official release](https://github.com/jgraph/drawio/tree/v32.7.4)), and an available Chromium Headless Shell executable. Use approved local installations or artifacts. The command does not download or install them. Keep Chromium's sandbox enabled.
 - Pass the real input path, an unused output prefix in a writable directory, the webapp directory, and the executable path. From a consumer checkout, locate the command through its existing `.agents/skills/drawio-diagrams` link.
-- Use trusted, local-only, single-page diagrams with an expanded XML model. The command rejects compressed or multiple pages, custom DTDs, and external or active content it detects. Do not use it to render untrusted files or bypass sandbox restrictions.
+- Use trusted local `.drawio` files or `.dio.svg` files with the model in the SVG `content` attribute. The model must be an `mxfile` containing one uncompressed `diagram` with an expanded `mxGraphModel`. A bare `mxGraphModel`, compressed pages, and multi-page files are unsupported.
+- A draw.io `object` directly under `mxGraphModel/root` can carry cell metadata (`id`, `label`, and one `mxCell` child), including placeholder values. HTML `object` elements, resource-bearing wrappers, custom DTDs, and detected external or active content are rejected. Do not render untrusted files or bypass sandbox restrictions.
+- Each input, including the exported SVG when reloaded, must be at most 6 MiB. Rendered width and height must each be 1–5,000 pixels including margins.
 - It creates `<prefix>.png`, `<prefix>.dio.svg`, and `<prefix>.json`. It reads the exported model back, renders it again, and checks that both PNGs are byte-identical. Existing output paths are not overwritten. An SVG decoration not stored in the model is not carried over.
 
 From the CodexSkill checkout, for example:
