@@ -52,7 +52,9 @@ bootstrapはworktree rootを明示し、root外へのpath、symlink経由のroot
 | `changed` | tracked worktree差分、stage差分、未追跡Markdown | いずれかのgit取得コマンドが失敗した場合に「変更なし」へ置き換えない。失敗内容を保存して `failed` とし、全体を無変更扱いにしない |
 | `files` | 利用者が明示した各ファイル | 欠落、repo外、除外対象、非対応拡張子、重複や解決不能を成功扱いしない。対象候補は既存checkerの明示file検証を通す |
 
-既存Sudachi checkerは `--files` を使う場合もtarget設定とwhitelistを読み、whitelistのterm/aliases/descriptionを検査入力として評価する。したがってfocused lintは「明示Markdownだけ」と「許可一覧の自己検査」を含む契約であり、明示ファイルだけでchecker全体が終わるとは説明しない。この振る舞いと既存の明示file時のallowlist評価を維持し、checkerの語彙判定は変更しない。
+`files` では、1回の `--files` にすべてのパスを並べる。`--files` を複数回指定すると診断領域を作る前に拒否する。
+
+既存の Sudachi checker は、どの範囲でも対象設定と許可一覧を読み、`term` と `aliases` を許可語の照合に使う。`description` は許可語には追加せず、対象ファイルとあわせて未登録語がないか検査する。`files` を指定しても、許可一覧の説明文は検査対象に残る。
 
 `changed` の取得で `git diff`、`git diff --cached`、未追跡file列挙のいずれかが失敗したとき、空集合で処理続行してpassにすることは禁止する。対象一覧の取得成否を診断へ残す。
 

@@ -16,9 +16,13 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("audit", "enforce"), default="audit")
     parser.add_argument("--scope", choices=("full", "changed", "files"), default="full")
-    parser.add_argument("--files", nargs="*", default=[])
+    parser.add_argument("--files", nargs="+", action="append", help="Pass all explicit files in one occurrence.")
     parser.add_argument("--output-dir", type=Path, required=True)
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.files and len(args.files) > 1:
+        parser.error("use --files once with all paths")
+    args.files = args.files[0] if args.files else []
+    return args
 
 
 def git_head(root: Path) -> str | None:

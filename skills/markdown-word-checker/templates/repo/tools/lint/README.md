@@ -56,7 +56,7 @@ Linux:
     tools/lint/.venv/bin/python tools/lint/scripts/run_markdown_word_check.py --mode audit --scope files --files docs/example.md --output-dir tools/lint/artifacts/audit-files-001
     tools/lint/.venv/bin/python tools/lint/scripts/run_markdown_word_check.py --mode audit --scope changed --output-dir tools/lint/artifacts/audit-changed-001
 
-The wrapper validates arguments before creating diagnostics. Once a check starts it stores `stdout.log`, `stderr.log`, and `result.json`. For `files`, the existing checker also evaluates whitelist terms, aliases, and descriptions; the command is focused on the requested files while retaining that configuration check.
+List all paths after a single `--files`. Repeating the option is rejected before any diagnostics are created. Once a check starts it stores `stdout.log`, `stderr.log`, and `result.json`. The checker matches allowed words against `term` and `aliases`. It checks the `description` text for unregistered words alongside the selected files, even with `--scope files`; description text does not add allowed words.
 
 ## Result examples
 

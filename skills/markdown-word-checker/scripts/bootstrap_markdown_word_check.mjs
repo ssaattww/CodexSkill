@@ -702,6 +702,7 @@ function main() {
       process.stderr.write(`Diagnostics could not be saved: ${diagnosticsFailure.message}\n`);
     }
     if (failure) process.stderr.write(`Installation failed: ${failure.message}\n`);
+    if (failure || diagnosticsFailure) process.stderr.write(`Retained isolated checkout: ${area.root}\n`);
     process.exitCode = failure || diagnosticsFailure ? 1 : 0;
   };
 
