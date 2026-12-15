@@ -138,7 +138,7 @@ This gate applies whenever the parent asks the user to review, including a draft
 2. The parent inspects each image for page breaks, text, diagram labels, spacing, arrows, and legibility. Read the same version of the prose, diagrams, tables, and examples together. Check that values, terms, and processing boundaries agree.
 3. Include the version, page-to-image references, and the parent's inspection result in the handoff. Hold the request if any same-version page image or parent inspection is missing, or if the inspection reveals a discrepancy. Record what is missing and resume the request after the evidence is complete.
 
-The separate procedure for comparing a rendered diagram with the table directly below it belongs to [Issue #135](https://github.com/ssaattww/CodexSkill/issues/135).
+When a diagram has a correspondence table immediately below it, the parent applies [the shared diagram and table comparison](../review-worker/SKILL.md#compare-a-rendered-diagram-with-its-accompanying-table) and includes the result in the handoff.
 
 ## Pre-freeze gate
 
