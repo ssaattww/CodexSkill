@@ -82,6 +82,15 @@ For every required criterion, record one of:
 
 Treat Windows startup under a standard (non-administrator) account as `held`, not as a finding or release gate, unless the current task explicitly requires that account type or the change makes the privilege boundary material. Record why it is deferred and what would make it necessary. This does not defer other required Windows checks.
 
+### Compare a rendered diagram with its accompanying table
+
+When a diagram has a correspondence table immediately below it, compare the rendered diagram and that table side by side at the same revision. A caption or legend may separate them; an unrelated table is not a correspondence table. Readability alone does not establish consistency.
+
+- Map the diagram's processing blocks and branches to the corresponding rows, then trace the rows back to the diagram. Compare processing names, owners, named classes or functions, inputs, processing order, branch conditions, and outputs. Follow the arrows; the row order of mutually exclusive branches is not execution order.
+- Flag contradictions. Also flag processing steps, branches, or inputs and outputs shown on only one side unless the document explains the intentional omission or grouping.
+- For each mismatch, use the finding's location and evidence to name the diagram file and block or branch, the document and table row (by label or line), and the specific difference. If the counterpart is missing, say which side has no counterpart.
+- If there is no accompanying correspondence table, record `not_applicable` for this check; do not require a new table. If the matching diagram rendering cannot be inspected, record `unexplored` with the reason instead of marking the comparison as checked.
+
 ## Findings
 
 Each finding must include identity, severity, origin, location, description, impact, evidence, and required action. Do not hide uncertainty or convert missing evidence into success.
