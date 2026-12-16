@@ -27,6 +27,23 @@
 - [設定変更履歴][history]は、通常経路と再照合の詳細を分け、入口と戻り先を追える作図の参照例とする。
 - [Tracker.Core の見本](../skills/design-doc-maintainer/references/examples/tracker-core-shared-overview.md)は、全体設計の目次から追跡と入出力の詳細を開き、共通図上で異なる担当範囲と前後のつながりを読み比べる例とする。
 
+### 新しい .NET リポジトリでの配置例
+
+[ソースの配置例][source-layout]（[#118][source-issue]）は、複数の .NET プロジェクトを持つ新規リポジトリで、配置の指定がない場合に限って使う。
+ルートに `Repository.slnx` または `Repository.sln` を置き、製品名から対応するテストをたどれるようにする。
+
+| 製品 | 本体 | 個別テスト |
+| --- | --- | --- |
+| Api | `src/Api/` | `tests/Api.Tests/` |
+| Worker | `src/Worker/` | `tests/Worker.Tests/` |
+
+- Api と Worker を組み合わせるテストは `tests/Api.Worker.IntegrationTests/` に置く。
+- 複数のプロジェクトでコードを共有するときだけ、`src/Telemetry.Contracts/` のように責務が分かる名前でライブラリを作る。
+
+設計書の置き場所は[文書配置の指針][layout]（[#117][document-issue]）に従う。指針の `projects/alpha/` を `src/Api/` と読み替えると、全体設計は `docs/basic-design.md`、Api の個別設計は `src/Api/docs/api-design.md` になる。
+
+既存のソースや文書は移動せず、予約済みのレポートの保存先も変えない。レポートの既定は `reports/` とし、`docs/reports/` は予約前にリポジトリが指定した場合に限って使う。
+
 ## 関連課題との分担
 
 [#129][function-mapping] が定める図中の実在する関数名、直下の対応表、定義への参照を引き続き使う。レンダリングした図と直下の表を並べ、処理・担当・順序・分岐などを照合するレビュー手順は [#135][diagram-table] が扱う。
@@ -41,6 +58,9 @@
 [maintainer]: ../skills/design-doc-maintainer/SKILL.md
 [template]: ../skills/design-doc-maintainer/references/design-document-template.md
 [layout]: ../skills/design-doc-maintainer/references/multi-project-document-layout.md
+[source-layout]: ../skills/work-context-manager/SKILL.md#new-multi-project-net-repositories
+[source-issue]: https://github.com/ssaattww/CodexSkill/issues/118
+[document-issue]: https://github.com/ssaattww/CodexSkill/issues/117
 [drawio]: ../skills/drawio-diagrams/SKILL.md
 [review]: ../skills/review-enforcer/SKILL.md
 [configuration]: https://github.com/ibis-ssl/Duck/blob/188898cd86386e54eb3035789df834bd1ab53a27/Configuration/Design/configuration-composition-design.md#L127-L222

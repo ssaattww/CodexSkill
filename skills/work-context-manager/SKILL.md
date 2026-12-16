@@ -55,6 +55,28 @@ Resolve as much as the available evidence permits:
 
 An Issue or PR identifier is normally sufficient when repository evidence determines the remaining state unambiguously.
 
+## New multi-project .NET repositories
+
+Use this example only when starting a new repository with multiple .NET projects and no layout of its own.
+Preserve existing layouts and follow repository instructions. Do not impose this structure on single-project or non-.NET repositories.
+
+```text
+Repository.slnx   # or Repository.sln at the root
+src/Api/Api.csproj
+src/Worker/Worker.csproj
+src/Telemetry.Contracts/Telemetry.Contracts.csproj  # optional shared library
+tests/Api.Tests/Api.Tests.csproj
+tests/Worker.Tests/Worker.Tests.csproj
+tests/Api.Worker.IntegrationTests/Api.Worker.IntegrationTests.csproj
+```
+
+Add a shared library under `src/` only when multiple projects need it. Name it for its responsibility, such as `Telemetry.Contracts`.
+If a test exercises both products, place it in `tests/Api.Worker.IntegrationTests/`.
+
+For README files, designs and progress records, follow the [multi-project document layout](https://github.com/ssaattww/CodexSkill/blob/main/skills/design-doc-maintainer/references/multi-project-document-layout.md) (#117).
+Read `projects/alpha/` in that guide as `src/Api/` here: for example, `docs/basic-design.md` covers the solution and `src/Api/docs/api-design.md` covers the API.
+Keep existing and reserved paths. `docs/reports/` is an example only when repository instructions select it before reservation; the generic default remains `reports/`.
+
 ## Scope and safety
 
 - Work on one accepted task or PR scope at a time.
