@@ -14,7 +14,7 @@ function checkAttributedQuote(request, pin, lint) {
 // does not authenticate the caller and never caches a previous decision.
 function checkAttributedQuoteWithApproval({ relativePath, bytes, claim }, readApprovedRecord, lint) {
   const baseline = lint(bytes);
-  const keepOriginal = (error) => ({ results: baseline, range: null, error });
+  const keepOriginal = (error) => ({ results: baseline, ranges: [], error });
   if (claim === undefined) return keepOriginal(null);
   if (!isQuoteClaim(claim)) return keepOriginal("invalid-claim");
   if (!isMarkdownRelativePath(relativePath) || claim.path !== relativePath) {
@@ -36,35 +36,39 @@ function checkAttributedQuoteWithApproval({ relativePath, bytes, claim }, readAp
 
 function checkAgainstBaseline(request, pin, lint, baseline) {
   const prepared = prepare(request, pin);
-  if (!prepared.range) return { results: baseline, range: null, error: prepared.error };
+  if (!prepared.ranges.length) return { results: baseline, ranges: [], error: prepared.error };
 
   // Link exclusions and configurable patterns can span lines. A mask must
   // never alter any other diagnostic, even if the Markdown AST was exact.
   const candidate = lint(prepared.input);
   for (const engine of ["cspell", "whitelist", "sudachi"]) {
-    if (!preservesProse(engine, baseline[engine], candidate[engine], request)) {
-      return { results: baseline, range: null, error: "diagnostics-changed" };
+    if (!preservesProse(engine, baseline[engine], candidate[engine], request.relativePath, prepared.quotedLines)) {
+      return { results: baseline, ranges: [], error: "diagnostics-changed" };
     }
   }
-  return { results: candidate, range: prepared.range, error: null };
+  return { results: candidate, ranges: prepared.ranges, error: null };
 }
 
-function preservesProse(engine, before, after, { relativePath, claim }) {
+function preservesProse(engine, before, after, relativePath, quotedLines) {
   const spell = engine === "cspell";
   const stream = spell ? "stdout" : "stderr";
   const other = spell ? "stderr" : "stdout";
   if (!before || !after || before[other] !== "" || after[other] !== ""
       || typeof before[stream] !== "string" || typeof after[stream] !== "string") return false;
 
-  const prefix = (spell ? "" : "- ") + relativePath + ":" + claim.line + ":";
-  let expected = before[stream].split("\n").filter((line) => !line.startsWith(prefix)).join("\n");
+  const prefix = (spell ? "" : "- ") + relativePath + ":";
+  let expected = before[stream].split("\n").filter((line) => {
+    if (!line.startsWith(prefix)) return true;
+    const end = line.indexOf(":", prefix.length);
+    return end === -1 || !quotedLines.has(line.slice(prefix.length, end));
+  }).join("\n");
   if (!spell && expected === "Markdown whitelist violations:\n") expected = "";
   return before.status === (before[stream] ? 1 : 0) && after.status === (expected ? 1 : 0)
     && after[stream] === expected;
 }
 
 function prepare({ relativePath, bytes, claim, source }, pin) {
-  const unchanged = (error) => ({ range: null, error });
+  const unchanged = (error) => ({ ranges: [], error });
   if (claim === undefined && source === undefined && pin === undefined) return unchanged(null);
   if (!pin || pin.active !== true) return unchanged("missing-approval");
   if (!isQuoteClaim(claim)) return unchanged("invalid-claim");
@@ -97,12 +101,20 @@ function prepare({ relativePath, bytes, claim, source }, pin) {
   const attribution = speaker + " → " + recipient + "（" + sourceId + "@" + version + "）";
   const lead = blocks[index - 1];
   const block = blocks[index];
-  if (index < 1 || !plainParagraph(lead, attribution) || lead.loc.start.column !== 0
-      || block.loc.start.column !== 0 || block.raw !== "> " + text
-      || block.children.length !== 1 || !plainParagraph(block.children[0], text)
+  if (index < 1 || lead.raw !== attribution || paragraphText(lead) !== attribution
+      || lead.loc.start.column !== 0 || block.loc.start.column !== 0
+      || block.children.length !== 1 || paragraphText(block.children[0]) !== text
       || (lead.range[0] !== 0 && !/\n\r?\n$/.test(markdown.slice(0, lead.range[0])))
       || !/^\r?\n\r?\n$/.test(markdown.slice(lead.range[1], block.range[0]))
       || !/^(?:\r?\n(?:\r?\n|$)|$)/.test(markdown.slice(block.range[1]))) {
+    return unchanged("invalid-block");
+  }
+  // Retain the physical line endings. Every line must have an explicit
+  // prefix and exactly match its corresponding line in the approved record.
+  const rows = block.raw.split(/(\r?\n)/);
+  const originalLines = text.split("\n");
+  if (rows.length !== 2 * originalLines.length - 1
+      || !originalLines.every((wording, index) => rows[index * 2] === "> " + wording)) {
     return unchanged("invalid-block");
   }
   // A raw HTML container can hide an otherwise top-level paragraph. Also
@@ -112,14 +124,17 @@ function prepare({ relativePath, bytes, claim, source }, pin) {
   while (pending.length) {
     const node = pending.pop();
     if (node.type === "Html" || node.type === "HtmlBlock") return unchanged("unsupported-layout");
-    if (node.type === "BlockQuote" && node.children.some((c) => c.raw === text)) occurrences++;
+    if (node.type === "BlockQuote" && node.children.some((child) => paragraphText(child) === text)) occurrences++;
     for (const child of node.children || []) pending.push(child);
   }
   if (occurrences !== 1) return unchanged("duplicate-block");
 
+  const [blockStart, blockEnd] = block.range;
   const [start, end] = block.children[0].range;
-  if (markdown.slice(...lead.range) !== attribution || markdown.slice(...block.range) !== block.raw
-      || start !== block.range[0] + 2 || end !== block.range[1] || markdown.slice(start, end) !== text) {
+  if (markdown.slice(...lead.range) !== attribution || markdown.slice(blockStart, blockEnd) !== block.raw
+      || markdown.slice(0, blockStart).split("\n").length !== line
+      || block.loc.end.line !== line + originalLines.length - 1
+      || start !== blockStart + 2 || end !== blockEnd) {
     return unchanged("range-mismatch");
   }
   // The JS checker strips code before removing link destinations, which
@@ -127,19 +142,36 @@ function prepare({ relativePath, bytes, claim, source }, pin) {
   // Trust its line number only when no such opener precedes the line end.
   if (/\][(:]/.test(markdown.slice(0, end))) return unchanged("ambiguous-lines");
 
-  const before = markdown.slice(0, start);
-  const offset = Array.from(before).length;
-  const length = Array.from(text).length;
-  return {
-    input: Buffer.from(before + " ".repeat(length) + markdown.slice(end)),
-    range: [offset, offset + length],
-    error: null
-  };
+  return maskQuoteRows(markdown, blockStart, rows, line);
+}
+
+function maskQuoteRows(markdown, rowStart, rows, firstLine) {
+  const chunks = [];
+  const ranges = [];
+  const quotedLines = new Set();
+  let cursor = 0;
+  let scalarOffset = 0;
+  for (let i = 0; i < rows.length; i += 2) {
+    const start = rowStart + 2;
+    const end = rowStart + rows[i].length;
+    const prefix = markdown.slice(cursor, start);
+    const length = Array.from(rows[i].slice(2)).length;
+    const scalarStart = scalarOffset + Array.from(prefix).length;
+    scalarOffset = scalarStart + length;
+    quotedLines.add(String(firstLine + ranges.length));
+    ranges.push([scalarStart, scalarOffset]);
+    chunks.push(prefix, " ".repeat(length));
+    cursor = end;
+    rowStart = end + (rows[i + 1]?.length ?? 0);
+  }
+  chunks.push(markdown.slice(cursor));
+  return { input: Buffer.from(chunks.join("")), ranges, quotedLines, error: null };
 }
 
 function isQuoteClaim(claim) {
   return !!claim && [claim.speaker, claim.recipient, claim.sourceId, claim.version].every(isLabel)
-    && isSingleLine(claim.text) && Number.isSafeInteger(claim.line) && claim.line >= 3;
+    && typeof claim.text === "string" && claim.text.split("\n").every(isSingleLine)
+    && Number.isSafeInteger(claim.line) && claim.line >= 3;
 }
 
 function isMarkdownRelativePath(path) {
@@ -156,9 +188,9 @@ function isSingleLine(text) {
     && !/[\p{C}\p{Zl}\p{Zp}]/u.test(text) && !/(?:c?spell|spell-?checker|LocalWords)\s*:/i.test(text);
 }
 
-function plainParagraph(node, text) {
-  return node.type === "Paragraph" && node.raw === text && node.children.length === 1
-    && node.children[0].type === "Str" && node.children[0].value === text;
+function paragraphText(node) {
+  if (node.type !== "Paragraph" || node.children.length !== 1 || node.children[0].type !== "Str") return null;
+  return node.children[0].value.replace(/\r\n/g, "\n");
 }
 
 module.exports = { checkAttributedQuote, checkAttributedQuoteWithApproval };

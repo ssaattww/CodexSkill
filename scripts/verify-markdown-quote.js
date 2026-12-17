@@ -37,7 +37,7 @@ function reject(name, reason, changes, approval = pin) {
   const seen = [];
   const result = checkAttributedQuote(item, approval, (input) => seen.push(input));
   assert.equal(result.error, reason, name);
-  assert.equal(result.range, null, name);
+  assert.deepEqual(result.ranges, [], name);
   assert.deepEqual(seen, [item.bytes], name);
   rejected[name] = reason;
 }
@@ -106,7 +106,7 @@ function verify(inputLines, eol, onlyQuote) {
   const bytes = Buffer.from(inputLines.join(eol));
   select(bytes);
   const normal = checkAttributedQuote({ relativePath, bytes }, undefined, lint);
-  assert.equal(normal.range, null);
+  assert.deepEqual(normal.ranges, []);
   assert.equal(normal.error, null);
   assertUnchangedLints({ ...request, bytes }, normal.results, { ...pin, active: false }, "missing-approval");
   assertUnchangedLints({ ...request, bytes, source: undefined }, normal.results, pin, "source-digest");
@@ -116,9 +116,11 @@ function verify(inputLines, eol, onlyQuote) {
     return lint(input);
   });
   assert.equal(approved.error, null);
-  assert.equal(Array.from(bytes.toString()).slice(...approved.range).join(""), text);
+  assert.equal(approved.ranges.length, 1);
+  const [range] = approved.ranges;
+  assert.equal(Array.from(bytes.toString()).slice(...range).join(""), text);
   assert.deepEqual(seen, [bytes, Buffer.from(bytes.toString().replace(text, " ".repeat(Array.from(text).length)))]);
-  const evidence = { range: approved.range, results: {} };
+  const evidence = { range, results: {} };
   for (const [name, [script, flags]] of Object.entries(checks)) {
     const spell = name === "cspell";
     const before = run(script, spell ? [...flags, relativePath] : ["--files", relativePath]);
@@ -186,7 +188,7 @@ function assertUnchangedLints(item, baseline, approval, reason) {
     return baseline;
   });
   assert.equal(calls, 1);
-  assert.deepEqual(actual, { results: baseline, error: reason, range: null });
+  assert.deepEqual(actual, { results: baseline, error: reason, ranges: [] });
   assert.deepEqual(fs.readFileSync(path.join(root, relativePath)), item.bytes);
 }
 
@@ -262,14 +264,15 @@ function verifyApprovalLifecycle() {
     assert.deepEqual(order, ["original", ...(lookup ? ["read"] : []), ...(mask ? ["masked"] : [])]);
     assert.equal(checked.error, reason);
     if (mask) {
-      assert.ok(checked.range && Array.from(bytes.toString()).slice(...checked.range).join("") === text);
+      assert.equal(checked.ranges.length, 1);
+      assert.equal(Array.from(bytes.toString()).slice(...checked.ranges[0]).join(""), text);
       assert.ok(Object.values(checked.results).every(result => result.status === 0 && !result.stdout && !result.stderr));
     } else {
-      assert.equal(checked.range, null);
+      assert.deepEqual(checked.ranges, []);
       assert.deepEqual(checked.results, ordinary);
     }
     assert.deepEqual(fs.readFileSync(path.join(root, relativePath)), item.bytes);
-    return { reason, range: checked.range, order,
+    return { reason, range: checked.ranges[0] ?? null, order,
       status: Object.fromEntries(Object.entries(checked.results).map(([name, result]) => [name, result.status])) };
   }
 
@@ -302,6 +305,110 @@ function verifyApprovalLifecycle() {
   }
 }
 
+function verifyMultilineQuote() {
+  const words = ["フラミポを qztrouva に伝えて。⚽🦆","ネロミポを qzdrivon に伝えて。🦆"];
+  const approvedSource = Buffer.from('{"sourceId":"複数行資料","version":"v1","speaker":"甲","recipient":"乙","text":"フラミポを qztrouva に伝えて。⚽🦆\\nネロミポを qzdrivon に伝えて。🦆"}');
+  const identity = { sourceId: "複数行資料", version: "v1", speaker: "甲", recipient: "乙" };
+  const approval = { ...pin, sourceId: identity.sourceId, version: identity.version,
+    sha256: "392e892712957ff4a88aa11c34ef309d02a726d869a13923ae5bd0276e07eebc" };
+  const tableText = "| フラミポ qztrouva | ネロミポ qzdrivon |\n| --- | --- |\n| 確認 | qztrouva |";
+  const tableSource = Buffer.from('{"sourceId":"表資料","version":"v1","speaker":"甲","recipient":"乙","text":"| フラミポ qztrouva | ネロミポ qzdrivon |\\n| --- | --- |\\n| 確認 | qztrouva |"}');
+  const tableIdentity = { ...identity, sourceId: "表資料" };
+  const tableApproval = { ...approval, sourceId: tableIdentity.sourceId,
+    sha256: "ccae1ccafba1a64a07cb370812b92fd121a1868bc37c34ddd8564ebf0c47ea6a" };
+  const label = "甲 → 乙（複数行資料@v1）";
+  const block = words.map(word => "> " + word);
+  const lines = [prose, "", label, "", ...block, "", prose, "", "> qztrouva", ""];
+  const bytes = Buffer.from(lines.join("\n"));
+  const declaration = { ...identity, path: relativePath, line: 5, text: words.join("\n") };
+
+  function approved(input, firstLine) {
+    select(input);
+    const passes = [];
+    const declared = { ...declaration, line: firstLine };
+    const result = checkAttributedQuoteWithApproval({ relativePath, bytes: input, claim: declared },
+      (key) => {
+        assert.deepEqual(key, { path: relativePath, line: firstLine, sourceId: identity.sourceId, version: identity.version });
+        return { pin: { ...approval, line: firstLine }, source: approvedSource };
+      }, (raw) => {
+        const checked = lint(raw);
+        passes.push({ raw, checked });
+        return checked;
+      });
+    assert.equal(result.error, null);
+    assert.equal(passes.length, 2);
+    assert.deepEqual(passes[0].raw, input);
+    const original = input.toString("utf8");
+    const physicalRows = original.match(/[^\n]*(?:\n|$)/g);
+    const expected = words.map((word, index) => {
+      const before = physicalRows.slice(0, firstLine - 1 + index).join("") + "> ";
+      const start = Array.from(before).length;
+      return [start, start + Array.from(word).length];
+    });
+    assert.deepEqual(result.ranges, expected);
+    const masked = Array.from(original);
+    for (const [start, end] of expected) masked.fill(" ", start, end);
+    assert.deepEqual(passes[1].raw, Buffer.from(masked.join("")));
+    assert.deepEqual(fs.readFileSync(path.join(root, relativePath)), input);
+
+    const evidence = {};
+    const at = (message, line) => message.includes(relativePath + ":" + line + ":");
+    for (const [name, before] of Object.entries(passes[0].checked)) {
+      const after = result.results[name];
+      assert.equal(before.status, 1);
+      assert.equal(after.status, 1);
+      for (const [stream, data] of [["stdout", before.stdout], ["stderr", before.stderr]]) {
+        assert.equal(after[stream], data.split("\n").filter(line => !at(line, firstLine) && !at(line, firstLine + 1)).join("\n"));
+      }
+      const old = (before.stdout + before.stderr).split("\n");
+      const saved = (after.stdout + after.stderr).split("\n");
+      assert.ok(old.some(message => at(message, firstLine) && message.includes("qztrouva")));
+      assert.ok(old.some(message => at(message, firstLine + 1) && message.includes("qzdrivon")));
+      const outsideLines = [firstLine - 4, firstLine + 3, firstLine + 5];
+      assert.ok(outsideLines.every(line => saved.some(message => at(message, line) && message.includes("qztrouva"))));
+      evidence[name] = { outsideLines, before, after };
+    }
+    return { ranges: result.ranges, diagnostics: evidence };
+  }
+
+  function refused(raw, reason, approvedPin = approval, claim = declaration, source = approvedSource) {
+    select(raw);
+    const baseline = lint(raw);
+    assertUnchangedLints({ relativePath, bytes: raw, claim, source }, baseline, approvedPin, reason);
+    const status = Object.fromEntries(Object.entries(baseline).map(([name, result]) => {
+      assert.equal(result.status, 1);
+      return [name, result.status];
+    }));
+    return { reason, ranges: [], status, originalDiagnosticsRetained: true };
+  }
+
+  const eol = approved(bytes, 5);
+  const crlf = approved(Buffer.from(lines.join("\r\n")), 5);
+  assert.deepEqual(eol.diagnostics, crlf.diagnostics);
+  const moved = Buffer.from("\n" + bytes.toString());
+  const movedWithNewApproval = approved(moved, 6);
+  const replace = replacement => Buffer.from(bytes.toString().replace(block.join("\n"), replacement.join("\n")));
+  const tail = extra => Buffer.from(bytes.toString() + "\n" + extra.join("\n") + "\n");
+  return {
+    lf: eol,
+    crlfRanges: crlf.ranges,
+    movedWithNewApproval,
+    refused: {
+      moved: refused(moved, "invalid-block"),
+      movedDeclaration: refused(moved, "target-mismatch", approval, { ...declaration, line: 6 }),
+      duplicate: refused(tail(block), "duplicate-block"),
+      duplicateInList: refused(tail(["- " + block[0], "  " + block[1]]), "duplicate-block"),
+      nested: refused(replace(block.map(row => "> " + row)), "invalid-block"),
+      lazy: refused(replace([block[0], words[1]]), "invalid-block"),
+      edited: refused(replace([block[0], block[1] + " 追記"]), "invalid-block"),
+      additionalParagraph: refused(replace([block[0], ">", block[1]]), "invalid-block"),
+      tableInsideQuote: refused(Buffer.from([prose, "", "甲 → 乙（表資料@v1）", "",
+        ...tableText.split("\n").map(row => "> " + row), "", prose, ""].join("\n")),
+        "invalid-block", tableApproval, { ...declaration, ...tableIdentity, text: tableText }, tableSource)
+    }
+  };
+}
+
 function checkGuard(opening, wording, lastLine, sha256, expectedError, passes) {
   const bytes = Buffer.from([opening, "", lead, "", "> " + wording, "", lastLine, ""].join("\n"));
   const input = {
@@ -318,10 +425,12 @@ function checkGuard(opening, wording, lastLine, sha256, expectedError, passes) {
   });
   assert.equal(calls.length, passes);
   assert.equal(checked.error, expectedError);
-  assert.equal(Boolean(checked.range), expectedError === null);
+  assert.equal(checked.ranges.length, expectedError === null ? 1 : 0);
   assert.deepEqual(checked.results, calls[0]);
   assert.deepEqual(fs.readFileSync(path.join(root, relativePath)), bytes);
-  return { checked, masked: calls[1] };
+  // Keep the existing single-line evidence format comparable to the frozen report.
+  const { ranges, ...decision } = checked;
+  return { checked: { ...decision, range: ranges[0] ?? null }, masked: calls[1] };
 }
 
 const replyDigest = "5e6e43feb60292a364b439cd92bdb7379dcc6c5b3f0697b8c6a0665ffb047cab";
@@ -388,7 +497,7 @@ try {
   const patternGuard = verifyProseGuard("確認", "diagnostics-changed");
   const evidence = { rejected, lf, crlfRange: crlf.range, only, linkGuard, shifted, control,
     patternGuard, directive, directiveAlone, sameLineTable: verifySameLineTable(),
-    approvalLifecycle: verifyApprovalLifecycle() };
+    approvalLifecycle: verifyApprovalLifecycle(), multiline: verifyMultilineQuote() };
   if (duckRecords) evidence.duckFixed = verifyDuckFixedRecords(duckRecords);
   console.log(JSON.stringify(evidence, null, 2));
 } finally {
