@@ -5,7 +5,8 @@ export const lstatIdentity = (filename) => lstatSync(filename, { bigint: true })
 export const fstatIdentity = (fd) => fstatSync(fd, { bigint: true });
 
 export function hasIdentity(info) {
-  return typeof info.dev === 'bigint' && typeof info.ino === 'bigint' && info.ino > 0n;
+  // Node exposes the identifier via a signed 64-bit array. Only zero is unavailable.
+  return typeof info.dev === 'bigint' && typeof info.ino === 'bigint' && info.ino !== 0n;
 }
 
 export function sameIdentity(a, b) {
