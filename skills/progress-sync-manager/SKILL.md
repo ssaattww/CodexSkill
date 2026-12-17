@@ -7,6 +7,8 @@ description: Synchronize tasks-status.md, phases-status.md, reports references, 
 
 Keep tracking files truthful and current.
 
+The existing parent workflow below is unchanged. The separate [ChatGPT status mode](#chatgpt-existing-task-status-mode) does not enter that workflow.
+
 ## Goal
 
 Make recorded project status reflect actual execution state without delay.
@@ -95,3 +97,40 @@ This skill is complete only when canonical tracking matches the actual execution
 ## Cross-cutting rule
 
 If stale tracking is a recurring problem, call `feedback-points-manager`.
+
+## ChatGPT existing-task status mode
+
+Only `chat-implementation-worker` may invoke `tracking_status_update` inside
+the current ChatGPT chat with the user as parent. Do not enter from a Codex
+child, a direct request to this Skill, or a handoff. This mode does not alter
+the Codex parent-only entry above. Do not run the ordinary parent flow, create
+or split tasks, change phase or lifecycle decisions, or start another agent.
+
+Use the resolved context from `work-context-manager` and the current-chat
+grant checked by the wrapper. Before saving:
+
+- Match the grant to the exact repository, branch or worktree, canonical
+  file, task ID and status change. Observe the base version and confirm the
+  same regular file is in the allowed write scope. The file must already exist
+  and the task and status field must each be unambiguous. Do not follow
+  symlinks or silently change the destination.
+- Respect repository policy and recorded freeze; do not mark a task done
+  without the evidence that the project requires. If writing is out of scope,
+  freeze status is unclear, or another tracking change would be required
+  (including a phase change), do not make a partial update.
+- Prepare a diff that changes only the approved status field on the exact
+  task. Preserve every other byte, including other rows and line endings.
+  If the status already matches, return unchanged without writing.
+
+Make one save conditional on the observed version, or use a verified exclusive
+storage lock through reading, saving and read-back. Never retry a conflict
+or unclear result with an unconditional write. Read back from the same
+authoritative destination; report applied only if the saved version and the
+exact intended content are confirmed. On an ambiguous save result, read
+before considering a retry; do not issue a second save under the same grant.
+
+Return the exact target and task, before/after status, result (`applied`,
+`unchanged`, `proposed`, `blocked`, `conflict`, or `unverified`), and any
+observed versions or blocker. When no save is made, return the intended diff
+if it could be resolved. Do not modify phase files, reports, handoffs, Issues
+or PRs in this mode.

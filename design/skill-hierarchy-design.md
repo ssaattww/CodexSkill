@@ -88,13 +88,13 @@ Astra対応は既存のCodex dispatch体系を拡張し、新しいSkill、core 
 既存Sol `xhigh/max`の承認・同一reviewer再利用規則、ChatGPT wrapperのsub-agent起動禁止、配布ZIP構成、core Skillのレビュー意味論は変更しない。
 ## #69の用語・文章品質レビュー（履歴）
 
-Issue #69では`document-wording-review`を追加してChatGPT配布を9スキルへ拡張した履歴がある。ただし、#73の基準である#68取り込み後のcurrent mainには同Skillと関連配布変更が存在せず、`scripts/build_chatgpt_worker_skills.py`も4 wrapper + 4 coreの8スキルを配布する。#73は利用者が明示した#70復元だけを対象とし、#69の欠落内容は復元しない。
+Issue #69では `document-wording-review` を追加してChatGPT配布を9スキルへ拡張した履歴がある。ただし、#73の基準である#68取り込み後の版には同スキルと関連配布変更が存在せず、#73の配布はラッパー4つと中核スキル4つだった。#73は#70の復元だけを対象とした。
 
-したがって現在のChatGPT配布契約は8スキルとする。#69の文書品質レビューを再導入する場合は、別scopeでSkill本体、caller、配布builder、設計を同時に復元・検証する。
+#59は進捗更新だけを対象とし、#69の文書品質レビューは復元しない。#69を再導入する場合は、別の変更でスキル本体、呼び出し元、配布処理、設計を同時に復元・検証する。
 
 ## ChatGPTの2つの作業経路
 
-Issue #70では既存のChatGPT wrapperを拡張し、通常チャット内の経路とRemote Desktop Commanderで利用者のPCを使う経路を提供した。#70時点の配布は8スキルだった。その後#69統合時には9スキルへ拡張した履歴があるが、#73の基準である#68取り込み後のcurrent mainでは#69の配布追加が欠落している。#73では#70だけを復元するため、現在の配布は実際のbuilderと一致する8スキルとする。通常・独立レビューの責務は変更せず、端末経由で別エージェントを起動することも認めない。
+Issue #70では既存のChatGPT wrapperを拡張し、通常チャット内の経路とRemote Desktop Commanderで利用者のPCを使う経路を提供した。#70時点の配布は8スキルだった。その後#69統合時には9スキルへ拡張した履歴があるが、#73の基準である#68取り込み後のcurrent mainでは#69の配布追加が欠落している。#73では#70だけを復元し、その時点の配布は8スキルとした。通常・独立レビューの責務は変更せず、端末経由で別エージェントを起動することも認めない。
 
 経路の指定と接続ツールの選択はChatGPT wrapperが担う。利用者の明示指定、Project Instructionの順で経路を決め、指定がなければRemote Desktop CommanderによるPC接続を基本経路とする。通常チャットは明示指定時だけ使う。`work-context-manager` はツール固有の処理を持たず、`execution_environment` として実行場所、対象HEAD、未コミット変更の識別情報、作業ツリーの所有者、依存ツールと権限の証拠を扱う。接続できることと `local_execution_available` は別に確認する。
 
@@ -374,7 +374,9 @@ ChatGPTへ登録するwrapper Skillは次の4つである。
 - `review-worker`
 - `report-writer`
 
-GitHub Releaseでは、8 Skillをそれぞれ独立したroot directoryとして含む単一ZIPを配布する。
+既存タスクの進捗更新用に `progress-sync-manager` を追加する。利用者が親として明示した変更だけを、`chat-implementation-worker` の専用経路で扱う。通常のCodex経路は親限定のままとし、`task-breakdown-planner` と `task-consistency-manager` は配布しない。
+
+GitHub Releaseでは、9スキルをそれぞれ独立したルートディレクトリとして含む単一ZIPを配布する。
 
 ```text
 chatgpt-worker-skills.zip
@@ -385,12 +387,13 @@ chatgpt-worker-skills.zip
 ├─ work-context-manager/
 ├─ implementation-worker/
 ├─ review-worker/
+├─ progress-sync-manager/
 └─ report-writer/
 ```
 
 各directoryには少なくとも`SKILL.md`が存在し、front matterの`name`とdirectory名を一致させる。
 
-このZIPをChatGPTへuploadし、wrapperと依存core Skillを一括登録する。
+このZIPをChatGPTへ読み込ませ、ラッパーと必要なスキルを一括登録する。
 
 ## Handoff
 
@@ -426,7 +429,7 @@ handoff contractを複数Skillから同一fileとして参照しない。`chat-h
 - `opened`、`synchronize`、`reopened`では実PR HEAD SHAをcheckoutする
 - build jobは`contents: read`だけを持ち、checkout credentialを保持しない
 - `scripts/verify_skill_repository.py`で全Skillのfront matter、Skill名依存、active Markdown link、symlink、削除済みshared runtime path、hierarchy design同期を検証する
-- 全`chat-*` wrapperと必須core Skillを検出する
+- 全 `chat-*` ラッパー、必須の中核スキル、`progress-sync-manager` を検出する
 - missing Skill、front matter name不一致、symlink、Skill外shared参照を拒否する
 - 単一`chatgpt-worker-skills.zip`を作成する
 - ZIP rootが検出Skill集合と一致することを確認する
@@ -530,7 +533,7 @@ Release時の共通file複製とrepository相対link書換は行わない。
 | --- | --- | --- |
 | `task-breakdown-planner` | issueをtaskとphaseへ分解する | 親が実行 |
 | `task-consistency-manager` | task、phase、実scopeを同期する。配置未決定の新規文書は事前確認後に作成する | 親が実行 |
-| `progress-sync-manager` | report、tracking、実結果を同期する | 親が実行 |
+| `progress-sync-manager` | 報告、追跡記録、実際の結果を同期する | Codexでは親が実行。ChatGPTでは本人が許可した既存タスク1件の状態欄だけを専用経路で更新 |
 | `restart-handover-manager` | recorded stateから再開位置を復元する | 親が実行 |
 | `handover-memo-writer` | 別chat向けhandover memoを作成する | 親が実行 |
 
@@ -567,7 +570,7 @@ Release時の共通file複製とrepository相対link書換は行わない。
 
 | Skill | 役割 | 実行方式 |
 | --- | --- | --- |
-| `chat-implementation-worker` | ChatGPT上の初回実装とreview follow-upを統括する | 利用者が親としてChatGPT chatで実行 |
+| `chat-implementation-worker` | ChatGPT上の初回実装、レビュー対応、既存タスクの進捗更新を扱う | 利用者が親としてChatGPTで実行 |
 | `chat-review-worker` | ChatGPT上のinitial、fix verification、independent final review、report-attestationを統括する | 利用者が親としてChatGPT chatで実行 |
 | `chat-report-writer` | ChatGPT上のsource discovery、report永続化、PR commentを統括する | 利用者が親としてChatGPT chatで実行 |
 | `chat-handoff-manager` | 独立chat間のlossless typed／raw handoff packetを生成する | ChatGPT wrapperから呼び出す |
