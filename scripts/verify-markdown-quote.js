@@ -29,9 +29,10 @@ const document = lines.join("\n");
 const request = { relativePath, bytes: Buffer.from(document), claim, source };
 const rejected = {};
 const args = process.argv.slice(2);
-assert.ok(args.length === 0 || (args.length === 3 && args[0] === "--duck-fixed"),
-  "Usage: node scripts/verify-markdown-quote.js [--duck-fixed <baseline.md> <preservation.json>]");
-const duckRecords = args.length ? readDuckFixedRecords(args[1], args[2]) : null;
+const japaneseOnly = args.length === 1 && args[0] === "--japanese-boundaries";
+assert.ok(japaneseOnly || args.length === 0 || (args.length === 3 && args[0] === "--duck-fixed"),
+  "Usage: node scripts/verify-markdown-quote.js [--japanese-boundaries | --duck-fixed <baseline.md> <preservation.json>]");
+const duckRecords = args[0] === "--duck-fixed" ? readDuckFixedRecords(args[1], args[2]) : null;
 function reject(name, reason, changes, approval = pin) {
   const item = { ...request, ...changes };
   const seen = [];
@@ -481,7 +482,7 @@ function verifyAttributedTable() {
   const refused = {
     repeatedInSameCell: refusal(withRow(row.replace("postrvax", "quotervax")), "ambiguous-diagnostics"),
     repeatedInNeighbor: refusal(withRow(row.replace("leftrvax", "quotervax")), "ambiguous-diagnostics"),
-    unpositionedJapanese: refusal(withRow(row.replace("postrvax", "フラミポ")), "ambiguous-diagnostics"),
+    ambiguousJapaneseStem: refusal(withRow(row.replace("postrvax", "フラミポ").replace("leftrvax", "フラミポレーション")), "ambiguous-diagnostics"),
     wrongCell: refusal(request, "target-mismatch", { ...tablePin, cell: 3 }),
     missingAttribution: refusal(withRow(row.replace("甲 → 乙", "乙 → 甲")), "invalid-block"),
     twoInOneCell: refusal(withRow(row.replace("postrvax", "postrvax「othervax」")), "invalid-block"),
@@ -519,6 +520,75 @@ function verifyAttributedTable() {
     truncated: "ambiguous-diagnostics",
     changedOutside: rejected.error
   } };
+}
+
+
+function verifyJapaneseBoundaries() {
+  const source = Buffer.from('{"sourceId":"資料","version":"v1","speaker":"甲","recipient":"乙","text":"フラミポ qztrouva"}');
+  const claim = { path: relativePath, line: 3, cell: 2, sourceId: "資料", version: "v1",
+    speaker: "甲", recipient: "乙", text: "フラミポ qztrouva" };
+  const pin = { active: true, path: relativePath, line: 3, cell: 2, sourceId: "資料", version: "v1",
+    sha256: "ca86a0bffad9b077c7a4a57b349ab91468a4bed6b7ea81603c7719f6322add11" };
+  const outside = "クラスタリングアルゴリズム";
+  const cases = [
+    ["distinct", outside, null],
+    ["embeddedStem", outside + "とフラミポレーション", "ambiguous-diagnostics"],
+    ["repeatedSurface", outside + "とフラミポ", "ambiguous-diagnostics"],
+    ["halfwidthSurface", outside + "とﾌﾗﾐﾎﾟ", "ambiguous-diagnostics"]
+  ];
+  const counts = {};
+  for (const [label, right, expectedError] of cases) {
+    // Long compounds touch the quotation marks; neither spaces nor fixed
+    // assumptions about how the two Japanese checkers split a compound help.
+    const row = "| 高速カメラ | マイクロサービスアーキテクチャ「" + claim.text + "」" + right
+      + "を比較 | 甲 → 乙（資料@v1） | extqzword を記録 |";
+    const bytes = Buffer.from(["| 対象 | 記録 | 帰属 | 備考 |", "| --- | --- | --- | --- |",
+      row, "", "フラミポと qztrouva を記録。", ""].join("\n"));
+    select(bytes);
+    const passes = [];
+    const result = checkAttributedQuote({ relativePath, bytes, claim, source }, pin, (input) => {
+      if (!passes.length) assert.deepEqual(input, bytes, label);
+      const out = lint(input);
+      passes.push(out);
+      return out;
+    });
+    assert.equal(result.error, expectedError, label);
+    assert.equal(passes.length, expectedError === null ? 2 : 1, label);
+    if (expectedError !== null) {
+      assert.deepEqual(result, { error: expectedError, ranges: [], results: passes[0] });
+    } else {
+      assert.equal(result.ranges.length, 1, label);
+      const [start, end] = result.ranges[0];
+      assert.equal(Array.from(bytes.toString()).slice(start, end).join(""), claim.text);
+    }
+    counts[label] = {};
+    for (const [engine, before] of Object.entries(passes[0])) {
+      const after = result.results[engine];
+      const lines = (before.stdout + before.stderr).split("\n");
+      const spell = engine === "cspell";
+      const isQuoted = line => line.includes(relativePath + ":3:") && (spell
+        ? line.endsWith(" - Unknown word (qztrouva)") : /: '(フラミポ|qztrouva)' /.test(line));
+      // Independent oracle: cspell finds only the Latin token. Neither checker
+      // may remove the same words on line 5 or ordinary prose from line 3.
+      if (expectedError === null) {
+        assert.equal(lines.filter(isQuoted).length, spell ? 1 : 2, engine);
+        for (const stream of ["stdout", "stderr"]) {
+          assert.equal(after[stream], before[stream].split("\n").filter(line => !isQuoted(line)).join("\n"), engine);
+        }
+        const ordinary = spell ? ["extqzword"] : engine === "whitelist"
+          ? ["カメラ", "マイクロサービスアーキテクチャ", outside]
+          : ["カメラ", "マイクロサービス", "アーキテクチャ", "クラスタリング", "アルゴリズム"];
+        for (const word of ordinary) assert.ok(lines.some(line => line.includes(relativePath + ":3:")
+          && line.includes(spell ? "(" + word + ")" : "'" + word + "'")), engine + ": " + word);
+        assert.ok(lines.some(line => line.includes(relativePath + ":5:")), engine);
+      }
+      assert.equal(before.status, 1, engine);
+      assert.equal(after.status, 1, engine);
+      const count = value => (value.stdout + value.stderr).split("\n").filter(line => line.includes(relativePath + ":")).length;
+      counts[label][engine] = [count(before), count(after)];
+    }
+  }
+  return counts;
 }
 
 function checkGuard(opening, wording, lastLine, sha256, expectedError, passes) {
@@ -586,14 +656,8 @@ function verifyDirective(nextLine) {
   return checked;
 }
 
-try {
-  fs.mkdirSync(path.join(root, "tools/lint"), { recursive: true });
-  fs.mkdirSync(path.join(root, "docs"));
-  fs.symlinkSync(path.dirname(path.dirname(require.resolve("yaml/package.json"))), path.join(root, "node_modules"), "junction");
-  fs.writeFileSync(path.join(root, "ignored.md"), quote);
-  fs.writeFileSync(path.join(root, "tools/lint/markdown-targets.json"), '{"ignoredPrefixes":["ignored.md"]}');
-  fs.writeFileSync(path.join(root, "tools/lint/markdown-whitelist.yaml"), "entries:\n- term: zqxokword\n  description: 確認用\n");
-  fs.writeFileSync(path.join(root, "cspell.config.jsonc"), '{"language":"en","files":["**/*.md"]}');
+function verifySelectedCases() {
+  if (japaneseOnly) return verifyJapaneseBoundaries();
   const lf = verify(lines, "\n", false);
   const crlf = verify(lines, "\r\n", false);
   assert.deepEqual(lf.results, crlf.results);
@@ -609,9 +673,22 @@ try {
   const patternGuard = verifyProseGuard("確認", "diagnostics-changed");
   const evidence = { rejected, lf, crlfRange: crlf.range, only, linkGuard, shifted, control,
     patternGuard, directive, directiveAlone, sameLineTable: verifySameLineTable(),
-    approvalLifecycle: verifyApprovalLifecycle(), multiline: verifyMultilineQuote(), table: verifyAttributedTable() };
+    approvalLifecycle: verifyApprovalLifecycle(), multiline: verifyMultilineQuote(), table: verifyAttributedTable(),
+    japaneseBoundaries: verifyJapaneseBoundaries() };
   if (duckRecords) evidence.duckFixed = verifyDuckFixedRecords(duckRecords);
-  console.log(JSON.stringify(evidence, null, 2));
+  return evidence;
+}
+
+try {
+  fs.mkdirSync(path.join(root, "tools/lint"), { recursive: true });
+  fs.mkdirSync(path.join(root, "docs"));
+  fs.symlinkSync(path.dirname(path.dirname(require.resolve("yaml/package.json"))), path.join(root, "node_modules"), "junction");
+  fs.writeFileSync(path.join(root, "ignored.md"), quote);
+  fs.writeFileSync(path.join(root, "tools/lint/markdown-targets.json"), '{"ignoredPrefixes":["ignored.md"]}');
+  fs.writeFileSync(path.join(root, "tools/lint/markdown-whitelist.yaml"), "entries:\n- term: zqxokword\n  description: 確認用\n");
+  fs.writeFileSync(path.join(root, "cspell.config.jsonc"), '{"language":"en","files":["**/*.md"]}');
+
+  console.log(JSON.stringify(verifySelectedCases(), null, 2));
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }

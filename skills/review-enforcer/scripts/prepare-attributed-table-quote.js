@@ -82,12 +82,16 @@ function identifyDiagnostic(engine, description, row) {
     return Number.isSafeInteger(start) && row.slice(start, end) === printed[2] ? [start, end] : null;
   }
   const printed = (engine === "whitelist"
-    ? /^ '([A-Za-z]+)' is not in tools\/lint\/markdown-whitelist\.yaml\.$/
-    : /^ '([A-Za-z]+)' \(english\) is not in tools\/lint\/markdown-whitelist\.yaml\.$/).exec(description);
+    ? /^ '([^']+)' is not in tools\/lint\/markdown-whitelist\.yaml\.$/u
+    : /^ '([^']+)' \((english|katakana)\) is not in tools\/lint\/markdown-whitelist\.yaml\.$/u).exec(description);
   if (!printed) return null;
-  // These diagnostics contain the exact ASCII token but omit its column.
-  // Only infer a position when its literal spelling occurs once on the row.
-  const token = printed[1];
+
+  // Both checkers print the original surface form, not their normalized key.
+  // Infer a position only for a supported spelling that occurs once, including
+  // as a substring of a longer word. Never guess between repeated stems.
+  const [, token, printedKind] = printed;
+  const kind = /^[A-Za-z]+$/u.test(token) ? "english" : /^[ァ-ヺー・]+$/u.test(token) ? "katakana" : null;
+  if (!kind || (printedKind && printedKind !== kind)) return null;
   const start = row.indexOf(token);
   return start >= 0 && row.indexOf(token, start + 1) === -1 ? [start, start + token.length] : null;
 }
