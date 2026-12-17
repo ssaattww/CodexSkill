@@ -6,6 +6,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
+const { createHash } = require("node:crypto");
 const scripts = path.resolve(__dirname, "../skills/review-enforcer/scripts");
 const { checkAttributedQuote } = require(path.join(scripts, "prepare-attributed-quote"));
 
@@ -13,7 +14,8 @@ const relativePath = "docs/sample.md";
 const text = "フラミポを qztrouva に伝えて。⚽🦆";
 const record = { sourceId: "資料", version: "v3", speaker: "甲", recipient: "乙", text };
 const claim = { ...record, path: relativePath, line: 5 };
-const source = Buffer.from(JSON.stringify(record));
+// A frozen synthetic record, not generated from the requested attribution.
+const source = Buffer.from('{"sourceId":"資料","version":"v3","speaker":"甲","recipient":"乙","text":"フラミポを qztrouva に伝えて。⚽🦆"}');
 const pin = Object.freeze({
   active: true, path: relativePath, line: 5, sourceId: "資料", version: "v3",
   sha256: "769205fedc1b849bee06f4ef5a32ae2a94d29fbf6aa08b25bc580c5db45b7359"
@@ -26,6 +28,10 @@ const lines = [prose, "", lead, "", quote, "", prose, "", "> qztrouva", "", link
 const document = lines.join("\n");
 const request = { relativePath, bytes: Buffer.from(document), claim, source };
 const rejected = {};
+const args = process.argv.slice(2);
+assert.ok(args.length === 0 || (args.length === 3 && args[0] === "--duck-fixed"),
+  "Usage: node scripts/verify-markdown-quote.js [--duck-fixed <baseline.md> <preservation.json>]");
+const duckRecords = args.length ? readDuckFixedRecords(args[1], args[2]) : null;
 function reject(name, reason, changes, approval = pin) {
   const item = { ...request, ...changes };
   const seen = [];
@@ -102,6 +108,8 @@ function verify(inputLines, eol, onlyQuote) {
   const normal = checkAttributedQuote({ relativePath, bytes }, undefined, lint);
   assert.equal(normal.range, null);
   assert.equal(normal.error, null);
+  assertUnchangedLints({ ...request, bytes }, normal.results, { ...pin, active: false }, "missing-approval");
+  assertUnchangedLints({ ...request, bytes, source: undefined }, normal.results, pin, "source-digest");
   const seen = [];
   const approved = checkAttributedQuote({ ...request, bytes }, pin, (input) => {
     seen.push(input);
@@ -135,6 +143,85 @@ function verify(inputLines, eol, onlyQuote) {
   }
   assert.deepEqual(fs.readFileSync(path.join(root, relativePath)), bytes);
   return evidence;
+}
+
+function readPinnedFile(file, sha256, label) {
+  let bytes;
+  try {
+    bytes = fs.readFileSync(file);
+  } catch (error) {
+    throw new Error(label + ": cannot read fixed record (" + error.code + ")");
+  }
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), sha256, label + ": SHA-256 mismatch");
+  return bytes.toString("utf8");
+}
+
+function readDuckFixedRecords(baselineFile, preservationFile) {
+  const version = "f5482ab85d49832a21ef6029d6aa3354f6c7c4f4";
+  const baseline = readPinnedFile(baselineFile, "5ab0a5ed7b9f97ce4ccd6e3090f1e803800925107c2ca786eb06d6467d332807", "Duck baseline");
+  const preservation = JSON.parse(
+    readPinnedFile(preservationFile, "ed62f9bb59316f0e107ba18e98d89b633179c763ea00ec1c1e6490c4cb75b071", "Duck preservation report")
+  );
+  assert.equal(preservation.baseline_sha, version);
+  assert.equal(preservation.file, "feedback-points/feedback-points.md");
+  assert.equal(preservation.original_quotes.length, 2);
+  const rows = baseline.split(/\r?\n/);
+  return ["FP-001", "FP-002"].map((id, index) => {
+    const row = rows.findIndex((line) => line.startsWith("| " + id + " |"));
+    assert.notEqual(row, -1, id);
+    const cell = rows[row].split("|").at(-2).trim();
+    // The approved, pinned historical cell records a user instruction and
+    // its date, not a recipient. Do not infer one from the quoted text.
+    const matched = /^user instruction \d{4}-\d{2}-\d{2}: (「[^「」]+」)$/u.exec(cell);
+    assert.ok(matched && matched[1] === preservation.original_quotes[index], id + ": quotation mismatch");
+    return { id, version, speaker: "利用者", text: matched[1].slice(1, -1), sourceLine: row + 1 };
+  });
+}
+
+function assertUnchangedLints(item, baseline, approval, reason) {
+  let calls = 0;
+  const actual = checkAttributedQuote(item, approval, (provided) => {
+    assert.deepEqual(provided, item.bytes);
+    calls++;
+    return baseline;
+  });
+  assert.equal(calls, 1);
+  assert.deepEqual(actual, { results: baseline, error: reason, range: null });
+  assert.deepEqual(fs.readFileSync(path.join(root, relativePath)), item.bytes);
+}
+
+function verifyWarningsOnLines(baseline, lines, count) {
+  return Object.fromEntries(Object.entries(baseline).map(([name, { status, stdout, stderr }]) => {
+    assert.equal(status, 1);
+    const diagnostics = (stdout + stderr).split("\n");
+    const counts = lines.map((line) => diagnostics.filter(
+      (row) => row.includes(relativePath + ":" + line + ":") && row.includes("qztrouva")).length);
+    assert.deepEqual(counts, lines.map(() => count), name);
+    return [name, { status, unknownWordCounts: counts }];
+  }));
+}
+
+function verifySameLineTable() {
+  const bytes = Buffer.from([prose, "", lead, "", "| 引用 | 本文 |", "| --- | --- |",
+    "| 「" + text + "」 | qztrouva |", ""].join("\n"));
+  select(bytes);
+  const baseline = lint(bytes);
+  assertUnchangedLints({ ...request, bytes, claim: { ...claim, line: 7 } },
+    baseline, { ...pin, line: 7 }, "invalid-block");
+  return { decision: "invalid-block", engineResults: verifyWarningsOnLines(baseline, [7], 2) };
+}
+
+function verifyDuckFixedRecords(records) {
+  const bytes = Buffer.from(["| 引用 | 本文 |", "| --- | --- |",
+    ...records.map((record) => "| 「" + record.text + "」 | qztrouva |"), ""].join("\n"));
+  select(bytes);
+  const baseline = lint(bytes);
+  const findings = records.map(({ id, version, speaker, text, sourceLine }, index) => {
+    const claim = { path: relativePath, line: 3 + index, sourceId: id, version, speaker, text };
+    assertUnchangedLints({ relativePath, bytes, claim }, baseline, undefined, "missing-approval");
+    return { id, sourceLine, exactTextMatch: true, recipientRecorded: false, decision: "missing-approval" };
+  });
+  return { findings, engineResults: verifyWarningsOnLines(baseline, [3, 4], 1) };
 }
 
 function checkGuard(opening, wording, lastLine, sha256, expectedError, passes) {
@@ -221,7 +308,10 @@ try {
     language: "en", files: ["**/*.md"], ignoreRegExpList: ["/>\\s+extqzword/g"]
   }));
   const patternGuard = verifyProseGuard("確認", "diagnostics-changed");
-  console.log(JSON.stringify({ rejected, lf, crlfRange: crlf.range, only, linkGuard, shifted, control, patternGuard, directive, directiveAlone }, null, 2));
+  const evidence = { rejected, lf, crlfRange: crlf.range, only, linkGuard, shifted, control,
+    patternGuard, directive, directiveAlone, sameLineTable: verifySameLineTable() };
+  if (duckRecords) evidence.duckFixed = verifyDuckFixedRecords(duckRecords);
+  console.log(JSON.stringify(evidence, null, 2));
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }
