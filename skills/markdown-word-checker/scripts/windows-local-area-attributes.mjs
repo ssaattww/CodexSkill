@@ -25,8 +25,12 @@ function Get-DriveRoot([string] $itemPath) {
   return $driveRoot.ToUpperInvariant()
 }
 
-function Assert-Directory([string] $itemPath, [bool] $privateRoot, [string] $userSid, [hashtable] $tokenSids) {
+function Assert-Directory([string] $itemPath, [string] $role, [string] $userSid, [hashtable] $tokenSids) {
   $full = [System.IO.Path]::GetFullPath($itemPath)
+  $privateRoot = $role -eq 'private'
+  $systemDrive = [System.IO.Path]::GetPathRoot([Environment]::SystemDirectory)
+  $systemVolumeAncestor = $role -eq 'ancestor' -and
+    [StringComparer]::OrdinalIgnoreCase.Equals($full, $systemDrive)
   $item = Get-Item -LiteralPath $full -Force
   if (-not $item.PSIsContainer -or
       (($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0)) {
@@ -37,18 +41,28 @@ function Assert-Directory([string] $itemPath, [bool] $privateRoot, [string] $use
   if (-not $acl.AreAccessRulesCanonical) {
     Stop-Check "ACL order cannot be evaluated: $full"
   }
+  $descriptor = [System.Security.AccessControl.RawSecurityDescriptor]::new(
+    $acl.GetSecurityDescriptorBinaryForm(), 0)
+  if ($null -eq $descriptor.DiscretionaryAcl) {
+    Stop-Check "Directory lacks a discretionary ACL: $full"
+  }
 
   $owner = $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value
   $trustedOwners = @($userSid, 'S-1-5-18', 'S-1-5-32-544')
+  if ($systemVolumeAncestor) {
+    # The Windows Modules Installer may own the system volume's root.
+    $trustedOwners += 'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464'
+  }
   if ($privateRoot) {
     if ($owner -ne $userSid) { Stop-Check "Private directory owner is not the current user: $full" }
   } elseif ($owner -notin $trustedOwners) {
     Stop-Check "Ancestor owner is unrecognized: $full"
   }
 
-  # FileSystemRights write/control bits. Unknown or non-filesystem rules fail closed.
-  $writeMask = [int64]0x000D0156
+  # FileSystemRights write/control and unmapped GENERIC_WRITE / GENERIC_ALL bits.
+  $writeMask = [int64]0x500D0156
   $createMask = [int64]0x00000006
+  $createSubdirectory = [int64]0x00000004
   $trustedWriters = @($userSid, 'S-1-5-18', 'S-1-5-32-544')
   $userCreateRights = [int64]0
 
@@ -57,6 +71,11 @@ function Assert-Directory([string] $itemPath, [bool] $privateRoot, [string] $use
       Stop-Check "Unsupported ACL rule type: $full"
     }
 
+    if ($systemVolumeAncestor -and
+        ($rule.PropagationFlags -band [System.Security.AccessControl.PropagationFlags]::InheritOnly) -ne 0) {
+      # The existing child is checked with its own ACL, including inherited entries.
+      continue
+    }
     $sid = $rule.IdentityReference.Value
     $rights = [int64]$rule.FileSystemRights
     $writeRights = $rights -band $writeMask
@@ -73,7 +92,12 @@ function Assert-Directory([string] $itemPath, [bool] $privateRoot, [string] $use
       Stop-Check "Unsupported ACL access type: $full"
     }
     if ($sid -notin $trustedWriters) {
-      Stop-Check "An untrusted principal can write: $full"
+      # A standard system volume allows Authenticated Users to create siblings.
+      # It does not let them replace an existing directory. Reject all other writes.
+      if (-not ($systemVolumeAncestor -and $sid -eq 'S-1-5-11' -and
+          $writeRights -eq $createSubdirectory)) {
+        Stop-Check "An untrusted principal can write: $full"
+      }
     }
     if ($sid -eq $userSid) {
       $userCreateRights = $userCreateRights -bor ($rights -band $createMask)
@@ -120,11 +144,11 @@ try {
     if ((Get-DriveRoot $fullAncestor) -ne $parentDrive) {
       Stop-Check 'Ancestor is not on the temporary area drive.'
     }
-    Assert-Directory $fullAncestor $false $currentSid $tokenSids
+    Assert-Directory $fullAncestor ancestor $currentSid $tokenSids
   }
 
-  Assert-Directory $parent $true $currentSid $tokenSids
-  Assert-Directory $source $false $currentSid $tokenSids
+  Assert-Directory $parent private $currentSid $tokenSids
+  Assert-Directory $source source $currentSid $tokenSids
 
   if ($null -ne $request.root -and [string]$request.root -ne '') {
     $root = [System.IO.Path]::GetFullPath([string]$request.root)
@@ -136,7 +160,7 @@ try {
     if ((Get-DriveRoot $root) -ne $parentDrive) {
       Stop-Check 'Created area drive differs from its verified parent.'
     }
-    Assert-Directory $root $true $currentSid $tokenSids
+    Assert-Directory $root private $currentSid $tokenSids
   }
 
   $response = @{ ok = $true }
