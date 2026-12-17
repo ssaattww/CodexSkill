@@ -6,7 +6,35 @@ const { isUtf8 } = require("node:buffer");
 // Only the trusted caller supplies the pin. Never read it from a checkout,
 // command-line flag, environment variable, document or declaration.
 function checkAttributedQuote(request, pin, lint) {
-  const baseline = lint(request.bytes);
+  return checkAgainstBaseline(request, pin, lint, lint(request.bytes));
+}
+
+// A caller outside the proposed checkout must supply a synchronous,
+// read-only lookup of the current approval and source together. This adapter
+// does not authenticate the caller and never caches a previous decision.
+function checkAttributedQuoteWithApproval({ relativePath, bytes, claim }, readApprovedRecord, lint) {
+  const baseline = lint(bytes);
+  const keepOriginal = (error) => ({ results: baseline, range: null, error });
+  if (claim === undefined) return keepOriginal(null);
+  if (!isQuoteClaim(claim)) return keepOriginal("invalid-claim");
+  if (!isMarkdownRelativePath(relativePath) || claim.path !== relativePath) {
+    return keepOriginal("target-mismatch");
+  }
+
+  const key = { path: relativePath, line: claim.line, sourceId: claim.sourceId, version: claim.version };
+  let approval;
+  try {
+    approval = readApprovedRecord(key);
+  } catch {
+    return keepOriginal("approval-unavailable");
+  }
+  if (approval === null) return keepOriginal("missing-approval");
+  if (!approval?.pin) return keepOriginal("approval-unavailable");
+  return checkAgainstBaseline({ relativePath, bytes, claim, source: approval.source },
+    approval.pin, lint, baseline);
+}
+
+function checkAgainstBaseline(request, pin, lint, baseline) {
   const prepared = prepare(request, pin);
   if (!prepared.range) return { results: baseline, range: null, error: prepared.error };
 
@@ -39,10 +67,7 @@ function prepare({ relativePath, bytes, claim, source }, pin) {
   const unchanged = (error) => ({ range: null, error });
   if (claim === undefined && source === undefined && pin === undefined) return unchanged(null);
   if (!pin || pin.active !== true) return unchanged("missing-approval");
-  if (!claim || ![claim.speaker, claim.recipient, claim.sourceId, claim.version].every(isLabel)
-      || !isSingleLine(claim.text) || !Number.isSafeInteger(claim.line) || claim.line < 3) {
-    return unchanged("invalid-claim");
-  }
+  if (!isQuoteClaim(claim)) return unchanged("invalid-claim");
   if (claim.sourceId !== pin.sourceId || claim.version !== pin.version) return unchanged("source-version");
   if (!Buffer.isBuffer(source) || createHash("sha256").update(source).digest("hex") !== pin.sha256) {
     return unchanged("source-digest");
@@ -54,9 +79,7 @@ function prepare({ relativePath, bytes, claim, source }, pin) {
   const record = JSON.stringify({ sourceId, version, speaker, recipient, text });
   if (!source.equals(Buffer.from(record))) return unchanged("source-record");
   if (relativePath !== pin.path || relativePath !== claim.path || line !== pin.line
-      || typeof relativePath !== "string" || !relativePath.endsWith(".md")
-      || /[\\:\p{C}]/u.test(relativePath)
-      || relativePath.split("/").some((part) => ["", ".", ".."].includes(part))) {
+      || !isMarkdownRelativePath(relativePath)) {
     return unchanged("target-mismatch");
   }
   if (!Buffer.isBuffer(bytes) || !isUtf8(bytes)) return unchanged("invalid-utf8");
@@ -114,6 +137,16 @@ function prepare({ relativePath, bytes, claim, source }, pin) {
   };
 }
 
+function isQuoteClaim(claim) {
+  return !!claim && [claim.speaker, claim.recipient, claim.sourceId, claim.version].every(isLabel)
+    && isSingleLine(claim.text) && Number.isSafeInteger(claim.line) && claim.line >= 3;
+}
+
+function isMarkdownRelativePath(path) {
+  return typeof path === "string" && path.endsWith(".md") && !/[\\:\p{C}]/u.test(path)
+    && !path.split("/").some((part) => ["", ".", ".."].includes(part));
+}
+
 function isLabel(value) {
   return typeof value === "string" && /^[\p{L}\p{N}][\p{L}\p{N}._-]*$/u.test(value);
 }
@@ -128,4 +161,4 @@ function plainParagraph(node, text) {
     && node.children[0].type === "Str" && node.children[0].value === text;
 }
 
-module.exports = { checkAttributedQuote };
+module.exports = { checkAttributedQuote, checkAttributedQuoteWithApproval };

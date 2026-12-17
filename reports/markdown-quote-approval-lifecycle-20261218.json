@@ -1,0 +1,125 @@
+{
+  "approved": {
+    "reason": null,
+    "range": [
+      20,
+      42
+    ],
+    "order": [
+      "original",
+      "read",
+      "masked"
+    ],
+    "status": {
+      "cspell": 0,
+      "whitelist": 0,
+      "sudachi": 0
+    }
+  },
+  "removed": {
+    "reason": "missing-approval",
+    "range": null,
+    "order": [
+      "original",
+      "read"
+    ],
+    "status": {
+      "cspell": 1,
+      "whitelist": 1,
+      "sudachi": 1
+    }
+  },
+  "revoked": {
+    "reason": "missing-approval",
+    "range": null,
+    "order": [
+      "original",
+      "read"
+    ],
+    "status": {
+      "cspell": 1,
+      "whitelist": 1,
+      "sudachi": 1
+    }
+  },
+  "unreadable": {
+    "reason": "approval-unavailable",
+    "range": null,
+    "order": [
+      "original",
+      "read"
+    ],
+    "status": {
+      "cspell": 1,
+      "whitelist": 1,
+      "sudachi": 1
+    }
+  },
+  "noClaim": {
+    "reason": null,
+    "range": null,
+    "order": [
+      "original"
+    ],
+    "status": {
+      "cspell": 1,
+      "whitelist": 1,
+      "sudachi": 1
+    }
+  },
+  "wrongPath": {
+    "reason": "target-mismatch",
+    "range": null,
+    "order": [
+      "original"
+    ],
+    "status": {
+      "cspell": 1,
+      "whitelist": 1,
+      "sudachi": 1
+    }
+  },
+  "noSource": {
+    "reason": "source-digest",
+    "range": null,
+    "order": [
+      "original",
+      "read"
+    ],
+    "status": {
+      "cspell": 1,
+      "whitelist": 1,
+      "sudachi": 1
+    }
+  },
+  "restored": {
+    "reason": null,
+    "range": [
+      20,
+      42
+    ],
+    "order": [
+      "original",
+      "read",
+      "masked"
+    ],
+    "status": {
+      "cspell": 0,
+      "whitelist": 0,
+      "sudachi": 0
+    }
+  },
+  "cleanButUnapproved": {
+    "reason": "missing-approval",
+    "range": null,
+    "order": [
+      "original",
+      "read"
+    ],
+    "status": {
+      "cspell": 0,
+      "whitelist": 0,
+      "sudachi": 0
+    }
+  }
+}

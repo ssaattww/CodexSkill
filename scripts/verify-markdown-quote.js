@@ -8,7 +8,7 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
 const scripts = path.resolve(__dirname, "../skills/review-enforcer/scripts");
-const { checkAttributedQuote } = require(path.join(scripts, "prepare-attributed-quote"));
+const { checkAttributedQuote, checkAttributedQuoteWithApproval } = require(path.join(scripts, "prepare-attributed-quote"));
 
 const relativePath = "docs/sample.md";
 const text = "フラミポを qztrouva に伝えて。⚽🦆";
@@ -224,6 +224,84 @@ function verifyDuckFixedRecords(records) {
   return { findings, engineResults: verifyWarningsOnLines(baseline, [3, 4], 1) };
 }
 
+function verifyApprovalLifecycle() {
+  const bytes = Buffer.from(["確認", "", lead, "", quote].join("\n"));
+  select(bytes);
+  const baseline = lint(bytes);
+  assert.ok(Object.values(baseline).every(result => result.status === 1));
+  const item = { ...request, bytes };
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "quote-approval-"));
+  const snapshot = path.join(directory, "approval.json");
+  const data = { pin, source: source.toString("base64") };
+  const key = { path: relativePath, line: claim.line, sourceId: claim.sourceId, version: claim.version };
+
+  function readCurrent() {
+    let raw;
+    try {
+      raw = fs.readFileSync(snapshot, "utf8");
+    } catch (error) {
+      if (error.code === "ENOENT") return null;
+      throw error;
+    }
+    const saved = JSON.parse(raw);
+    return { pin: saved.pin, source: saved.source === undefined ? undefined : Buffer.from(saved.source, "base64") };
+  }
+
+  function check(item, reason, { lookup = true, mask = false, ordinary = baseline } = {}) {
+    const lookups = [];
+    const order = [];
+    const checked = checkAttributedQuoteWithApproval(item, (query) => {
+      lookups.push(query);
+      order.push("read");
+      return readCurrent();
+    }, (input) => {
+      order.push(input.equals(item.bytes) ? "original" : "masked");
+      return lint(input);
+    });
+    assert.deepEqual(lookups, lookup ? [key] : []);
+    assert.deepEqual(order, ["original", ...(lookup ? ["read"] : []), ...(mask ? ["masked"] : [])]);
+    assert.equal(checked.error, reason);
+    if (mask) {
+      assert.ok(checked.range && Array.from(bytes.toString()).slice(...checked.range).join("") === text);
+      assert.ok(Object.values(checked.results).every(result => result.status === 0 && !result.stdout && !result.stderr));
+    } else {
+      assert.equal(checked.range, null);
+      assert.deepEqual(checked.results, ordinary);
+    }
+    assert.deepEqual(fs.readFileSync(path.join(root, relativePath)), item.bytes);
+    return { reason, range: checked.range, order,
+      status: Object.fromEntries(Object.entries(checked.results).map(([name, result]) => [name, result.status])) };
+  }
+
+  try {
+    fs.writeFileSync(snapshot, JSON.stringify(data));
+    const approved = check(item, null, { mask: true });
+    fs.unlinkSync(snapshot);
+    const removed = check(item, "missing-approval");
+    fs.writeFileSync(snapshot, JSON.stringify({ ...data, pin: { ...pin, active: false } }));
+    const revoked = check(item, "missing-approval");
+    fs.writeFileSync(snapshot, "{");
+    const unreadable = check(item, "approval-unavailable");
+    const noClaim = check({ relativePath, bytes }, null, { lookup: false });
+    const wrongPath = check({ ...item, claim: { ...claim, path: "docs/other.md" } }, "target-mismatch", { lookup: false });
+    fs.writeFileSync(snapshot, JSON.stringify({ pin }));
+    const noSource = check(item, "source-digest");
+    fs.writeFileSync(snapshot, JSON.stringify(data));
+    const restored = check(item, null, { mask: true });
+    fs.unlinkSync(snapshot);
+    const cleanText = "確認しました";
+    const cleanBytes = Buffer.from(["確認", "", lead, "", "> " + cleanText].join("\n"));
+    select(cleanBytes);
+    const clean = lint(cleanBytes);
+    assert.ok(Object.values(clean).every(result => result.status === 0));
+    const cleanButUnapproved = check({ ...item, bytes: cleanBytes, claim: { ...claim, text: cleanText } },
+      "missing-approval", { ordinary: clean });
+    return { approved, removed, revoked, unreadable, noClaim, wrongPath, noSource, restored, cleanButUnapproved };
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
 function checkGuard(opening, wording, lastLine, sha256, expectedError, passes) {
   const bytes = Buffer.from([opening, "", lead, "", "> " + wording, "", lastLine, ""].join("\n"));
   const input = {
@@ -309,7 +387,8 @@ try {
   }));
   const patternGuard = verifyProseGuard("確認", "diagnostics-changed");
   const evidence = { rejected, lf, crlfRange: crlf.range, only, linkGuard, shifted, control,
-    patternGuard, directive, directiveAlone, sameLineTable: verifySameLineTable() };
+    patternGuard, directive, directiveAlone, sameLineTable: verifySameLineTable(),
+    approvalLifecycle: verifyApprovalLifecycle() };
   if (duckRecords) evidence.duckFixed = verifyDuckFixedRecords(duckRecords);
   console.log(JSON.stringify(evidence, null, 2));
 } finally {
