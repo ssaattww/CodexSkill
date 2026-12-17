@@ -1,8 +1,10 @@
 import { spawnSync } from 'node:child_process';
-import { devNull } from 'node:os';
+
+// This path is interpreted by Git (including Git for Windows), not by Node.
+const gitNullDevice = '/dev/null';
 
 /** Read the caller's Git worktree without inheriting machine-level Git overrides. */
-export function runBootstrapGit(args, { configFile = devNull, hooksDirectory = devNull } = {}) {
+export function runBootstrapGit(args, { configFile = gitNullDevice, hooksDirectory = gitNullDevice } = {}) {
   const env = Object.fromEntries(
     Object.entries(process.env).filter(([key]) => !key.toUpperCase().startsWith('GIT_'))
   );

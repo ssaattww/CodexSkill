@@ -18,8 +18,8 @@ function Get-DriveRoot([string] $itemPath) {
     Stop-Check "Path is not on a local drive: $full"
   }
   $drive = [System.IO.DriveInfo]::new($driveRoot)
-  if (-not $drive.IsReady -or $drive.DriveType -ne [System.IO.DriveType]::Fixed
-      -or $drive.DriveFormat -ne 'NTFS') {
+  if (-not $drive.IsReady -or $drive.DriveType -ne [System.IO.DriveType]::Fixed -or
+      $drive.DriveFormat -ne 'NTFS') {
     Stop-Check "Drive is not a ready fixed NTFS volume: $driveRoot"
   }
   return $driveRoot.ToUpperInvariant()
@@ -28,8 +28,8 @@ function Get-DriveRoot([string] $itemPath) {
 function Assert-Directory([string] $itemPath, [bool] $privateRoot, [string] $userSid, [hashtable] $tokenSids) {
   $full = [System.IO.Path]::GetFullPath($itemPath)
   $item = Get-Item -LiteralPath $full -Force
-  if (-not $item.PSIsContainer
-      -or (($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0)) {
+  if (-not $item.PSIsContainer -or
+      (($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0)) {
     Stop-Check "Path is not a plain directory: $full"
   }
 
