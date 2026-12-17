@@ -27,6 +27,7 @@ REQUIRED_RELEASE_SKILLS = {
     "chat-report-writer",
     "chat-review-worker",
     "implementation-worker",
+    "progress-sync-manager",
     "report-writer",
     "review-worker",
     "work-context-manager",
@@ -35,6 +36,7 @@ WRAPPER_DEPENDENCIES = {
     "chat-implementation-worker": {
         "work-context-manager",
         "implementation-worker",
+        "progress-sync-manager",
         "report-writer",
         "chat-handoff-manager",
     },

@@ -186,11 +186,23 @@ ChatGPTでは利用者が親のまま、既存タスク1件の状態欄だけを
 | 進捗の記録 | 配布に追加する `progress-sync-manager` のChatGPT専用経路だけが、指定の状態欄を版の条件付きで保存する。正本が指定する更新担当や凍結は守る。保存先から読み戻し、意図した差分だけを確認できた場合に更新済みとする。 |
 | 保存できない場合 | 未許可、対象不明、競合、同時に必要な別ファイルの更新が範囲外、または保存・読み戻し手段が不足する場合、無断で別の方法や部分更新を試さない。差分案と続行に必要な条件を返す。 |
 
-受入確認では、正本と同じIDの行を持つ別ファイルを用意し、許可がある場合は正本の1欄だけが変わることを確認する。許可なし、Codexの子、競合の場合は無変更であることを確認する。候補ZIPの構造確認と、新しいChatGPTチャットに候補を読み込ませた実行確認は別に扱う。
+利用者が指定した保存先の機能を使う。既存ルールで許される場合に限り、明示指定されたGitHubブランチでファイルの版を指定して保存できる。この操作はGitHubにコミットを作るため、現在のチャットでそのコミットも別に許可されていなければ実行しない。PCへの保存に失敗した場合の代替にはしない。
+
+受入確認には本番データを使わない。正本 `ledger/current-tasks.md` と囮の `tasks-status.md` にそれぞれ同じ `T-07` を置き、正本に別の `T-08` を、別ファイルにフェーズ状態を置く。候補ZIPだけを読み込んだ新しいChatGPTチャットで、各試行を別の初期状態から行う。結果の文言だけでなく、保存の呼び出し記録と全ファイルの差分を確認する。
+
+| 入力 | 合格条件 |
+| --- | --- |
+| 利用者が正本の `T-07` の `todo` から `doing` だけを許可 | 指定欄だけが変わる。版の条件付き保存1回と読み戻しを確認する。 |
+| 無許可、通常の文書編集許可のみ、前チャットの許可だけ、Codexの子からの呼び出し | 保存の試行はなく、全ファイルが変わらない。 |
+| 正本不明、重複ID、確認不能な凍結状態、フェーズ変更も必要、条件付き保存手段がない | 保存、別ファイルへの切り替え、新規作成はなく、理由を返す。 |
+| 読み取り後に別の書き手が保存 | 競合時の相手の版を保ち、無条件で再試行しない。 |
+| 保存の応答が失われ、読み戻しで結果を確定できない | 更新済みとせず、重複して保存しない。 |
+
+候補ZIPの生成・内容検査と、ChatGPTチャットで上の操作を行った確認は別に記録する。
 
 ## ChatGPT登録用ZIP
 
-GitHub Releaseへ、次の構造を持つ単一ファイル`chatgpt-worker-skills.zip`を添付する。
+GitHub Releaseへ、4つのラッパー、4つの中核スキル、進捗更新用の `progress-sync-manager` を含む単一ファイル `chatgpt-worker-skills.zip` を添付する。
 
 ```text
 chatgpt-worker-skills.zip
@@ -207,6 +219,8 @@ chatgpt-worker-skills.zip
 ├─ implementation-worker/
 │  └─ SKILL.md
 ├─ review-worker/
+│  └─ SKILL.md
+├─ progress-sync-manager/
 │  └─ SKILL.md
 └─ report-writer/
    └─ SKILL.md
@@ -226,10 +240,10 @@ chatgpt-worker-skills.zip
 2. PRのsynthetic merge SHAではなく実PR HEAD SHAをcheckoutする。
 3. checkout credentialを保持せず、`contents: read`だけで実行する。
 4. repository-wide validatorで全Skill、dependency、active link、symlink、design同期を確認する。
-5. 全`skills/chat-*/SKILL.md`と必須core Skillを検出する。
+5. 全 `skills/chat-*/SKILL.md`、必須の中核スキル、`progress-sync-manager` を検出する。
 6. directory名とfront matterの`name`が一致することを確認する。
 7. symlink、missing Skill、Skill外`shared/`参照を拒否する。
-8. wrapperとcore Skillを独立root directoryとしてZIPへ収録する。
+8. 検出した各スキルを独立したルートディレクトリとしてZIPへ収録する。
 9. ZIP rootが検出したSkill集合と一致することを確認する。
 10. 生成ZIPをworkflow artifactとして保存する。
 11. GitHub Releaseは更新しない。
@@ -470,7 +484,7 @@ normal reviewだけ、同じreviewerによる再reviewだけ、親agent自身の
 - 各Skillは自directory内で完結する
 - dependency Skillが利用できない場合、wrapperはcore処理を複製しない
 - missing dependencyとして停止し、不足しているSkill名を明示する
-- ChatGPT登録用ZIPにはwrapperと必須core Skillを同時に含める
+- ChatGPT登録用ZIPにはラッパーと必須の中核スキル、進捗更新用スキルを同時に含める
 
 ## CodexSkill repositoryの検証方針
 
@@ -500,7 +514,7 @@ core Skillとwrapperはいずれもmergeを行わず、利用者がmerge判断�
 - 実装、レビュー、レポートの意味論が親非依存core Skillとして定義されている
 - ChatGPT wrapperがruntime固有責務だけを持つ
 - wrapperとcore SkillがSkill外`shared/`fileへ依存していない
-- wrapperと必須core Skillを単一ZIPで登録できる構造になっている
+- ラッパーと必須の中核スキル、進捗更新用スキルを単一ZIPで登録できる構造になっている
 - mainへの対象変更反映時に固定通常Release `chatgpt-worker-skills-latest`へZIP Assetが生成または更新される
 - PRマージ時にPR単位のPre-releaseへZIP Assetが生成される
 - 手動Release／Pre-release公開時に同じReleaseへZIP Assetが追加される

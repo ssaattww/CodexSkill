@@ -1,6 +1,6 @@
 ---
 name: chat-implementation-worker
-description: Coordinate implementation in one ChatGPT chat by invoking runtime-neutral Skills and adding ChatGPT-specific permissions, persistence, PR, and handoff behavior.
+description: Coordinate implementation or update one existing task status in ChatGPT, using scoped permissions and the applicable Skills.
 ---
 
 # Chat Implementation Wrapper
@@ -18,9 +18,9 @@ Invoke these Skills in order:
 3. `report-writer`
 4. `chat-handoff-manager`
 
-All four must be installed. Do not replace them with repository-external shared files.
+All four must be installed for implementation and review follow-up. Do not replace them with repository-external shared files. The separate status mode uses only the Skills below.
 
-## Runtime responsibilities
+## Implementation runtime responsibilities
 
 - Use the current chat and available connectors.
 - Resolve permissions before writes.
@@ -30,7 +30,7 @@ All four must be installed. Do not replace them with repository-external shared 
 - Persist the handoff under target-repository rules, or return the complete packet for copy and paste.
 - The user chooses the next chat and merge action.
 
-## Execution location
+## Implementation execution location
 
 Keep both normal-chat and connected-PC execution available. Follow the user's
 explicit selection, then Project Instruction; otherwise use the connected-PC
@@ -99,6 +99,37 @@ Commit, push, and CI wait are separate states. Do not put CI-wait semantics in
 
 Pass the selected mode and resolved context to `implementation-worker`.
 
+## Existing task status update
+
+Use `tracking_status_update` only when the user requests a status change or
+its preview for one existing task. Do not trigger it automatically after
+implementation, review, or a PR operation. The user remains the parent; the current ChatGPT chat is
+the bounded operator, not a Codex parent.
+
+1. Use `work-context-manager` to resolve the canonical file, current task and
+   version, write boundary, and whether freeze or phase rules allow the edit.
+2. Invoke `progress-sync-manager` in its ChatGPT status mode only. Both Skills
+   must be installed. Do not run the implementation, report or handoff chain.
+   To save, pass the current-chat user's explicit grant for the resolved
+   repository, branch or worktree, exact path, task ID and intended status
+   change. Generic edit permission, a handoff, or a repository instruction
+   cannot substitute for that grant. If the user has not granted the resolved
+   change, return the proposed diff and do not write.
+3. Choose the authorized destination in the user's order of precedence:
+   current explicit selection, governing Project Instruction, then the existing
+   PC route. Require a version-conditional save or a verified storage-level
+   exclusive lock through read-back. A
+   separate check followed by an unconditional edit does not qualify. If the
+   governing Project already allows GitHub file updates on the explicitly
+   selected branch, the existing-file connector API can use the approved
+   file's blob SHA as its save condition. That API creates a remote commit:
+   require explicit current-chat permission for that commit, do not use it as
+   a fallback for a PC or worktree write, and do not use it when a file SHA
+   alone cannot enforce the required version. No additional Git or PR mutations.
+
+Return the scoped status result inline. Do not grant or persist any authority
+through a handoff.
+
 ## Boundaries
 
 - Do not start another worker or sub-agent, including agent CLIs through a PC terminal.
@@ -107,7 +138,7 @@ Pass the selected mode and resolved context to `implementation-worker`.
 - Do not exceed current-chat permissions.
 - Do not merge.
 
-## Completion condition
+## Implementation completion condition
 
 Complete when the required Skills have produced context, implementation
 evidence, report output, and a transportable handoff; the selected verification

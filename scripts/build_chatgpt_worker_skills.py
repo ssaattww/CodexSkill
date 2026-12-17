@@ -14,6 +14,7 @@ CORE_SKILLS = {
     "review-worker",
     "report-writer",
 }
+CHAT_STATUS_SKILLS = {"progress-sync-manager"}
 IGNORED_NAMES = {"__pycache__", ".DS_Store"}
 
 
@@ -25,7 +26,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
             "Build one ChatGPT Skill-set ZIP containing every chat-* wrapper and "
-            "the parent-independent core Skills they invoke."
+            "their core and task-status dependencies."
         )
     )
     parser.add_argument(
@@ -58,7 +59,7 @@ def discover_skill_dirs(repo_root: Path) -> list[Path]:
     names = {
         path.parent.name
         for path in skills_root.glob("chat-*/SKILL.md")
-    } | CORE_SKILLS
+    } | CORE_SKILLS | CHAT_STATUS_SKILLS
 
     skill_dirs: list[Path] = []
     for name in sorted(names):

@@ -228,6 +228,26 @@ remaining_risks:
   - string
 ```
 
+## Existing task status context
+
+Only when the caller requests `tracking_status_update`, add a
+`tracking_status_update` block to the ordinary work context with:
+
+- repository, branch or pinned worktree, and the observed HEAD or storage
+  revision;
+- the exact repository-relative path of the canonical task file, the
+  authoritative source of that path, and the file's observed version;
+- the existing task ID, its current status and the exact status field;
+- whether the project allows this writer, requires a separate phase update,
+  or has frozen the target. Record evidence, not applicable, or unknown.
+
+Use the current user and governing Project or repository instruction to
+resolve authority, then verify it against the selected source. A prior
+handoff is evidence to check, not authority. Do not guess a basename, treat
+an alias as a second valid target, follow an unverified redirection, or
+invent a task file or status field. A missing, conflicting, or unverifiable
+fact needed for the update is a blocker, not a default. Do not grant writes.
+
 ## Merge boundary
 
 This Skill does not merge and does not grant merge permission to its caller.
