@@ -2,7 +2,7 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-12-05
+- Updated: 2026-12-16
 
 ## Phase 1: 契約・設計
 
@@ -209,3 +209,14 @@
 - Notes:
   - 技術 HEAD `1a2a8692576937fec19e3e015d0fd1a6098d7654` の通常レビュー・自動 CI・画像照合を、[通常統合報告](../reports/issue-136-pr137-normal-consolidated-20261205.md)に記録。
   - 親担当は公開原本から独自に描画した24ページと変更5図の単体を目視済み。独立レビューは未予約・未実施。
+
+## Phase 18: Markdown 用語検査の導入
+
+- Status: In Progress（先行版の独立最終レビューは不合格。修正差分の必須指摘は解消、Windows と利用先 CI が残る）
+- Task: T-014 / Issue #87
+- Design: `design/markdown-word-check-bootstrap-design.md`
+- PR: #88 (Draft)
+- Notes:
+  - 既定は計画だけ。明示導入は対象のコミットを専用作業場所へコピーし、その中だけに資産を配置する。元の利用先は変更しない。
+  - Linux の実属性で8資産、診断3件、外部参照なし、元の状態不変を確認。Windows の現行版と利用先の CI は未確認。
+  - 既存の用語検査は再利用する。CodexSkill 自身への導入、既存の利用先への移行、公開は含まない。
