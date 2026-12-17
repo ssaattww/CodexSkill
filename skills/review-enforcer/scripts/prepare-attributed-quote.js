@@ -5,8 +5,38 @@ const { isUtf8 } = require("node:buffer");
 
 // Only the trusted caller supplies the pin. Never read it from a checkout,
 // command-line flag, environment variable, document or declaration.
-function prepareAttributedQuote({ relativePath, bytes, claim, source }, pin) {
-  const unchanged = (error) => ({ input: bytes, range: null, error });
+function checkAttributedQuote(request, pin, lint) {
+  const baseline = lint(request.bytes);
+  const prepared = prepare(request, pin);
+  if (!prepared.range) return { results: baseline, range: null, error: prepared.error };
+
+  // Link exclusions and configurable patterns can span lines. A mask must
+  // never alter any other diagnostic, even if the Markdown AST was exact.
+  const candidate = lint(prepared.input);
+  for (const engine of ["cspell", "whitelist", "sudachi"]) {
+    if (!preservesProse(engine, baseline[engine], candidate[engine], request)) {
+      return { results: baseline, range: null, error: "diagnostics-changed" };
+    }
+  }
+  return { results: candidate, range: prepared.range, error: null };
+}
+
+function preservesProse(engine, before, after, { relativePath, claim }) {
+  const spell = engine === "cspell";
+  const stream = spell ? "stdout" : "stderr";
+  const other = spell ? "stderr" : "stdout";
+  if (!before || !after || before[other] !== "" || after[other] !== ""
+      || typeof before[stream] !== "string" || typeof after[stream] !== "string") return false;
+
+  const prefix = (spell ? "" : "- ") + relativePath + ":" + claim.line + ":";
+  let expected = before[stream].split("\n").filter((line) => !line.startsWith(prefix)).join("\n");
+  if (!spell && expected === "Markdown whitelist violations:\n") expected = "";
+  return before.status === (before[stream] ? 1 : 0) && after.status === (expected ? 1 : 0)
+    && after[stream] === expected;
+}
+
+function prepare({ relativePath, bytes, claim, source }, pin) {
+  const unchanged = (error) => ({ range: null, error });
   if (claim === undefined && source === undefined && pin === undefined) return unchanged(null);
   if (!pin || pin.active !== true) return unchanged("missing-approval");
   if (!claim || ![claim.speaker, claim.recipient, claim.sourceId, claim.version].every(isLabel)
@@ -39,6 +69,11 @@ function prepareAttributedQuote({ relativePath, bytes, claim, source }, pin) {
   } catch {
     return unchanged("parser-unavailable");
   }
+  // The legacy JS link stripper deletes some embedded line breaks. Its
+  // apparent line number is then not a safe identifier for the quotation.
+  if (markdown.split("\n").some((row) => row.lastIndexOf("](") > row.lastIndexOf(")")
+      || /\]:\s*$/.test(row))) return unchanged("ambiguous-lines");
+
   const blocks = document.children;
   const index = blocks.findIndex((b) => b.type === "BlockQuote" && b.loc.start.line === line);
   const attribution = speaker + " → " + recipient + "（" + sourceId + "@" + version + "）";
@@ -85,7 +120,7 @@ function isLabel(value) {
 
 function isSingleLine(text) {
   return typeof text === "string" && text.length > 0 && text.trim() === text
-    && !/[\p{C}\p{Zl}\p{Zp}]/u.test(text) && !/(?:c?spell|spell-?checker)\s*:/i.test(text);
+    && !/[\p{C}\p{Zl}\p{Zp}]/u.test(text) && !/(?:c?spell|spell-?checker|LocalWords)\s*:/i.test(text);
 }
 
 function plainParagraph(node, text) {
@@ -93,4 +128,4 @@ function plainParagraph(node, text) {
     && node.children[0].type === "Str" && node.children[0].value === text;
 }
 
-module.exports = { prepareAttributedQuote };
+module.exports = { checkAttributedQuote };

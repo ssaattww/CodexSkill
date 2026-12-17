@@ -7,7 +7,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const scripts = path.resolve(__dirname, "../skills/review-enforcer/scripts");
-const { prepareAttributedQuote } = require(path.join(scripts, "prepare-attributed-quote"));
+const { checkAttributedQuote } = require(path.join(scripts, "prepare-attributed-quote"));
 
 const relativePath = "docs/sample.md";
 const text = "フラミポを qztrouva に伝えて。⚽🦆";
@@ -28,10 +28,11 @@ const request = { relativePath, bytes: Buffer.from(document), claim, source };
 const rejected = {};
 function reject(name, reason, changes, approval = pin) {
   const item = { ...request, ...changes };
-  const result = prepareAttributedQuote(item, approval);
+  const seen = [];
+  const result = checkAttributedQuote(item, approval, (input) => seen.push(input));
   assert.equal(result.error, reason, name);
   assert.equal(result.range, null, name);
-  assert.equal(result.input, item.bytes, name);
+  assert.deepEqual(seen, [item.bytes], name);
   rejected[name] = reason;
 }
 
@@ -77,26 +78,42 @@ const checks = {
   whitelist: ["check-markdown-whitelist.js", []],
   sudachi: ["check-markdown-whitelist-sudachi.py", []]
 };
-function verify(inputLines, eol, onlyQuote) {
-  const bytes = Buffer.from(inputLines.join(eol));
+function lint(input) {
+  const outcomes = {};
+  for (const [name, [script, flags]] of Object.entries(checks)) {
+    const args = name === "cspell" ? [...flags, "stdin://" + relativePath] : ["--stdin", relativePath];
+    outcomes[name] = run(script, args, input);
+  }
+  return outcomes;
+}
+
+function select(bytes) {
   fs.writeFileSync(path.join(root, relativePath), bytes);
   const selected = run("list-markdown-targets.js", ["--files", "ignored.md", relativePath]);
   assert.deepEqual(selected, { status: 0, stdout: relativePath + "\n", stderr: "" });
-  const normal = prepareAttributedQuote({ relativePath, bytes });
-  assert.deepEqual(normal, { input: bytes, range: null, error: null });
-  const approved = prepareAttributedQuote({ ...request, bytes }, pin);
+}
+
+function verify(inputLines, eol, onlyQuote) {
+  const bytes = Buffer.from(inputLines.join(eol));
+  select(bytes);
+  const normal = checkAttributedQuote({ relativePath, bytes }, undefined, lint);
+  assert.equal(normal.range, null);
+  assert.equal(normal.error, null);
+  const seen = [];
+  const approved = checkAttributedQuote({ ...request, bytes }, pin, (input) => {
+    seen.push(input);
+    return lint(input);
+  });
   assert.equal(approved.error, null);
-  const chars = Array.from(bytes.toString());
-  assert.equal(chars.slice(...approved.range).join(""), text);
-  assert.equal(approved.input.toString(), bytes.toString().replace(text, " ".repeat(Array.from(text).length)));
+  assert.equal(Array.from(bytes.toString()).slice(...approved.range).join(""), text);
+  assert.deepEqual(seen, [bytes, Buffer.from(bytes.toString().replace(text, " ".repeat(Array.from(text).length)))]);
   const evidence = { range: approved.range, results: {} };
   for (const [name, [script, flags]] of Object.entries(checks)) {
     const spell = name === "cspell";
-    const stdin = spell ? [...flags, "stdin://" + relativePath] : ["--stdin", relativePath];
     const before = run(script, spell ? [...flags, relativePath] : ["--files", relativePath]);
     assert.equal(before.status, 1, JSON.stringify(before));
-    assert.deepEqual(run(script, stdin, normal.input), before);
-    const after = run(script, stdin, approved.input);
+    assert.deepEqual(normal.results[name], before);
+    const after = approved.results[name];
     assert.equal(after.status, onlyQuote ? 0 : 1, JSON.stringify(after));
     assert.match(before.stdout + before.stderr, /docs\/sample\.md:5:.*qztrouva/);
     if (onlyQuote) {
@@ -117,6 +134,55 @@ function verify(inputLines, eol, onlyQuote) {
   return evidence;
 }
 
+function checkGuard(opening, wording, lastLine, sha256, expectedError, passes) {
+  const bytes = Buffer.from([opening, "", lead, "", "> " + wording, "", lastLine, ""].join("\n"));
+  const input = {
+    relativePath, bytes, claim: { ...claim, text: wording },
+    source: Buffer.from(JSON.stringify({ ...record, text: wording }))
+  };
+  select(bytes);
+  const calls = [];
+  const checked = checkAttributedQuote(input, { ...pin, sha256 }, (provided) => {
+    if (!calls.length) assert.deepEqual(provided, bytes);
+    const result = lint(provided);
+    calls.push(result);
+    return result;
+  });
+  assert.equal(calls.length, passes);
+  assert.equal(checked.error, expectedError);
+  assert.equal(Boolean(checked.range), expectedError === null);
+  assert.deepEqual(checked.results, calls[0]);
+  assert.deepEqual(fs.readFileSync(path.join(root, relativePath)), bytes);
+  return { checked, masked: calls[1] };
+}
+
+function verifyProseGuard(opening, expectedError) {
+  const { checked, masked } = checkGuard(opening, "(確認しました)", "extqzword)",
+    "5e6e43feb60292a364b439cd92bdb7379dcc6c5b3f0697b8c6a0665ffb047cab",
+    expectedError, expectedError === "ambiguous-lines" ? 1 : 2);
+  for (const result of Object.values(checked.results)) {
+    assert.equal(result.status, 1);
+    assert.match(result.stdout + result.stderr, /extqzword/);
+  }
+  if (expectedError === "diagnostics-changed") assert.equal(masked.cspell.status, 0);
+  return checked;
+}
+
+function verifyDirective(nextLine) {
+  const { checked } = checkGuard("確認", "LocalWords: extqzword", nextLine,
+    "bed0221280f5c0dd59addd1f78f618b73d9965aece296d962b302980ddcfcfd7", "invalid-claim", 1);
+  const spell = checked.results.cspell;
+  assert.equal(spell.status, 1);
+  assert.match(spell.stdout, /docs\/sample\.md:5:3 .*Local/);
+  assert.doesNotMatch(spell.stdout, /docs\/sample\.md:7:/);
+  if (nextLine === "extqzword") {
+    for (const other of ["whitelist", "sudachi"]) {
+      assert.match(checked.results[other].stderr, /docs\/sample\.md:7: 'extqzword'/);
+    }
+  }
+  return checked;
+}
+
 try {
   fs.mkdirSync(path.join(root, "tools/lint"), { recursive: true });
   fs.mkdirSync(path.join(root, "docs"));
@@ -129,7 +195,15 @@ try {
   const crlf = verify(lines, "\r\n", false);
   assert.deepEqual(lf.results, crlf.results);
   const only = verify(["確認", "", lead, "", quote], "\n", true);
-  console.log(JSON.stringify({ rejected, lf, crlfRange: crlf.range, only }, null, 2));
+  const linkGuard = verifyProseGuard("[確認](資料", "ambiguous-lines");
+  const control = verifyProseGuard("確認", null);
+  const directive = verifyDirective("extqzword");
+  const directiveAlone = verifyDirective("確認");
+  fs.writeFileSync(path.join(root, "cspell.config.jsonc"), JSON.stringify({
+    language: "en", files: ["**/*.md"], ignoreRegExpList: ["/>\\s+extqzword/g"]
+  }));
+  const patternGuard = verifyProseGuard("確認", "diagnostics-changed");
+  console.log(JSON.stringify({ rejected, lf, crlfRange: crlf.range, only, linkGuard, control, patternGuard, directive, directiveAlone }, null, 2));
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }

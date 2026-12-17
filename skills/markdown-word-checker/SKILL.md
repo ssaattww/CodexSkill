@@ -58,6 +58,7 @@ Before running this skill, gather:
 
 - Preserve the original words; never add a term or exclude a file to accommodate a quotation. Quotation marks or `>` alone do not confer approval.
 - The isolated candidate in `review-enforcer/scripts/prepare-attributed-quote.js` accepts one top-level plain line: `speaker → recipient（sourceId@version）`, a blank line, then `> original text`. The exact target path, line, fixed source and full record must match an independent caller's approval. Neither a PR nor a declaration can supply that approval.
+- Always check the original bytes first. Do not apply the exception to in-document directives or ambiguous links. Use the second pass only when all three checkers preserve every non-quotation diagnostic; otherwise return the original results and reject the exception.
 - On an invalid declaration, keep the original input for ordinary checks and fail the candidate with its reason code. Never log source contents or personal information. Only the verification fixture uses the candidate; no consumer, hook or CI policy is enabled. Without such a policy, run the existing gates unchanged.
 
 ### Codex PostToolUse hook helper

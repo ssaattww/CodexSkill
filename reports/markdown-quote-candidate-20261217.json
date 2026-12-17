@@ -126,5 +126,113 @@
         }
       }
     }
+  },
+  "linkGuard": {
+    "results": {
+      "cspell": {
+        "status": 1,
+        "stdout": "docs/sample.md:7:1 - Unknown word (extqzword)\n",
+        "stderr": ""
+      },
+      "whitelist": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "Markdown whitelist violations:\n- docs/sample.md:3: 'extqzword' is not in tools/lint/markdown-whitelist.yaml.\n"
+      },
+      "sudachi": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "Markdown whitelist violations:\n- docs/sample.md:7: 'extqzword' (english) is not in tools/lint/markdown-whitelist.yaml.\n"
+      }
+    },
+    "range": null,
+    "error": "ambiguous-lines"
+  },
+  "control": {
+    "results": {
+      "cspell": {
+        "status": 1,
+        "stdout": "docs/sample.md:7:1 - Unknown word (extqzword)\n",
+        "stderr": ""
+      },
+      "whitelist": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "Markdown whitelist violations:\n- docs/sample.md:7: 'extqzword' is not in tools/lint/markdown-whitelist.yaml.\n"
+      },
+      "sudachi": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "Markdown whitelist violations:\n- docs/sample.md:7: 'extqzword' (english) is not in tools/lint/markdown-whitelist.yaml.\n"
+      }
+    },
+    "range": [
+      20,
+      28
+    ],
+    "error": null
+  },
+  "patternGuard": {
+    "results": {
+      "cspell": {
+        "status": 1,
+        "stdout": "docs/sample.md:7:1 - Unknown word (extqzword)\n",
+        "stderr": ""
+      },
+      "whitelist": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "Markdown whitelist violations:\n- docs/sample.md:7: 'extqzword' is not in tools/lint/markdown-whitelist.yaml.\n"
+      },
+      "sudachi": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "Markdown whitelist violations:\n- docs/sample.md:7: 'extqzword' (english) is not in tools/lint/markdown-whitelist.yaml.\n"
+      }
+    },
+    "range": null,
+    "error": "diagnostics-changed"
+  },
+  "directive": {
+    "results": {
+      "cspell": {
+        "status": 1,
+        "stdout": "docs/sample.md:5:3 - Unknown word (Local)\ndocs/sample.md:5:8 - Unknown word (Words)\n",
+        "stderr": ""
+      },
+      "whitelist": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "Markdown whitelist violations:\n- docs/sample.md:5: 'LocalWords' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:5: 'extqzword' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:7: 'extqzword' is not in tools/lint/markdown-whitelist.yaml.\n"
+      },
+      "sudachi": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "Markdown whitelist violations:\n- docs/sample.md:5: 'LocalWords' (english) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:5: 'extqzword' (english) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:7: 'extqzword' (english) is not in tools/lint/markdown-whitelist.yaml.\n"
+      }
+    },
+    "range": null,
+    "error": "invalid-claim"
+  },
+  "directiveAlone": {
+    "results": {
+      "cspell": {
+        "status": 1,
+        "stdout": "docs/sample.md:5:3 - Unknown word (Local)\ndocs/sample.md:5:8 - Unknown word (Words)\n",
+        "stderr": ""
+      },
+      "whitelist": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "Markdown whitelist violations:\n- docs/sample.md:5: 'LocalWords' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:5: 'extqzword' is not in tools/lint/markdown-whitelist.yaml.\n"
+      },
+      "sudachi": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "Markdown whitelist violations:\n- docs/sample.md:5: 'LocalWords' (english) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:5: 'extqzword' (english) is not in tools/lint/markdown-whitelist.yaml.\n"
+      }
+    },
+    "range": null,
+    "error": "invalid-claim"
   }
 }
