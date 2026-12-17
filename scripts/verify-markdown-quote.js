@@ -409,6 +409,118 @@ function verifyMultilineQuote() {
   };
 }
 
+function verifyAttributedTable() {
+  const approvedSource = Buffer.from('{"sourceId":"表資料","version":"v1","speaker":"甲","recipient":"乙","text":"quotervax"}');
+  const tableClaim = { path: relativePath, line: 3, cell: 2, sourceId: "表資料", version: "v1",
+    speaker: "甲", recipient: "乙", text: "quotervax" };
+  const tablePin = { active: true, path: relativePath, line: 3, cell: 2, sourceId: "表資料", version: "v1",
+    sha256: "78784c03b738771a47ea314782f9e0f7a3ff631cf99256a69552c465c0c5626c" };
+  const row = "| 🦆 leftrvax | prervax 「quotervax」 postrvax | 甲 → 乙（表資料@v1） | 「othervax」 |";
+  const tableLines = ["| 左 | 引用 | 帰属 | 別件 |", "| --- | --- | --- | --- |", row, "", "> quotervax", ""];
+  const bytes = Buffer.from(tableLines.join("\n"));
+  const request = { relativePath, bytes, claim: tableClaim, source: approvedSource };
+  const at = (message, line, token) => message.includes(relativePath + ":" + line + ":") && message.includes(token);
+
+  function accepted(input) {
+    select(input);
+    const passes = [];
+    const result = checkAttributedQuoteWithApproval({ relativePath, bytes: input, claim: tableClaim }, (key) => {
+      assert.deepEqual(key, { path: relativePath, line: 3, cell: 2, sourceId: "表資料", version: "v1" });
+      return { pin: tablePin, source: approvedSource };
+    }, (provided) => {
+      const output = lint(provided);
+      passes.push({ provided, output });
+      return output;
+    });
+    assert.equal(result.error, null);
+    assert.equal(passes.length, 2);
+    assert.deepEqual(passes[0].provided, input);
+    const contents = input.toString("utf8");
+    const start = Array.from(contents.slice(0, contents.indexOf("「quotervax」") + 1)).length;
+    assert.deepEqual(result.ranges, [[start, start + 9]]);
+    const scalars = Array.from(contents);
+    scalars.fill(" ", start, start + 9);
+    assert.deepEqual(passes[1].provided, Buffer.from(scalars.join("")));
+    assert.deepEqual(fs.readFileSync(path.join(root, relativePath)), input);
+
+    const original = passes[0].output;
+    for (const [name, before] of Object.entries(original)) {
+      const after = result.results[name];
+      const diagnosticLines = (after.stdout + after.stderr).split("\n");
+      assert.equal(before.status, 1, name);
+      assert.equal(after.status, 1, name);
+      const removed = (before.stdout + before.stderr).split("\n").filter(line => at(line, 3, "quotervax"));
+      assert.equal(removed.length, 1, name);
+      for (const stream of ["stdout", "stderr"]) {
+        assert.equal(after[stream], before[stream].split("\n").filter(line => !at(line, 3, "quotervax")).join("\n"), name);
+      }
+      for (const word of ["leftrvax", "prervax", "postrvax", "othervax"]) {
+        assert.ok(diagnosticLines.some(line => at(line, 3, word)), name + ": " + word);
+      }
+      assert.ok(diagnosticLines.some(line => at(line, 5, "quotervax")), name);
+    }
+    return { ranges: result.ranges, original, masked: result.results };
+  }
+
+  function refusal(item, reason, pin = tablePin) {
+    select(item.bytes);
+    const original = lint(item.bytes);
+    assertUnchangedLints(item, original, pin, reason);
+    assert.ok(Object.values(original).every(result => result.status === 1));
+    return { reason, originalDiagnosticsRetained: true };
+  }
+
+  function withRow(replacement) {
+    return { ...request, bytes: Buffer.from(tableLines.map((line, i) => i === 2 ? replacement : line).join("\n")) };
+  }
+
+  const lf = accepted(bytes);
+  const crlf = accepted(Buffer.from(tableLines.join("\r\n")));
+  assert.deepEqual(crlf.original, lf.original);
+  assert.deepEqual(crlf.masked, lf.masked);
+  const refused = {
+    repeatedInSameCell: refusal(withRow(row.replace("postrvax", "quotervax")), "ambiguous-diagnostics"),
+    repeatedInNeighbor: refusal(withRow(row.replace("leftrvax", "quotervax")), "ambiguous-diagnostics"),
+    unpositionedJapanese: refusal(withRow(row.replace("postrvax", "フラミポ")), "ambiguous-diagnostics"),
+    wrongCell: refusal(request, "target-mismatch", { ...tablePin, cell: 3 }),
+    missingAttribution: refusal(withRow(row.replace("甲 → 乙", "乙 → 甲")), "invalid-block"),
+    twoInOneCell: refusal(withRow(row.replace("postrvax", "postrvax「othervax」")), "invalid-block"),
+    inlineMarkup: refusal(withRow(row.replace("postrvax", "**postrvax**")), "invalid-block"),
+    priorLink: refusal({
+      ...request, bytes: Buffer.from("[資料](https://example.org/source)\n\n" + bytes.toString()),
+      claim: { ...tableClaim, line: 5 }
+    }, "ambiguous-lines", { ...tablePin, line: 5 })
+  };
+
+  select(bytes);
+  const missingColumn = { ...lf.original, cspell: { ...lf.original.cspell,
+    stdout: lf.original.cspell.stdout.replace(/(docs\/sample\.md:3:)\d+( - Unknown word \(quotervax\))/, "$1$2") } };
+  assert.notEqual(missingColumn.cspell.stdout, lf.original.cspell.stdout);
+  assertUnchangedLints(request, missingColumn, tablePin, "ambiguous-diagnostics");
+  const truncated = { ...lf.original, whitelist: { ...lf.original.whitelist,
+    stderr: lf.original.whitelist.stderr + "- ... 1 more violations\n" } };
+  assertUnchangedLints(request, truncated, tablePin, "ambiguous-diagnostics");
+  const changedOutside = { ...lf.masked, whitelist: { ...lf.masked.whitelist,
+    stderr: lf.masked.whitelist.stderr.split("\n").filter(line => !at(line, 3, "postrvax")).join("\n") } };
+  assert.notEqual(changedOutside.whitelist.stderr, lf.masked.whitelist.stderr);
+  let calls = 0;
+  const rejected = checkAttributedQuote(request, tablePin, (provided) => {
+    if (calls++ === 0) {
+      assert.deepEqual(provided, bytes);
+      return lf.original;
+    }
+    assert.notDeepEqual(provided, bytes);
+    return changedOutside;
+  });
+  assert.equal(calls, 2);
+  assert.deepEqual(rejected, { results: lf.original, ranges: [], error: "diagnostics-changed" });
+  return { lf, crlfRanges: crlf.ranges, refused, simulatedDiagnostics: {
+    missingColumn: "ambiguous-diagnostics",
+    truncated: "ambiguous-diagnostics",
+    changedOutside: rejected.error
+  } };
+}
+
 function checkGuard(opening, wording, lastLine, sha256, expectedError, passes) {
   const bytes = Buffer.from([opening, "", lead, "", "> " + wording, "", lastLine, ""].join("\n"));
   const input = {
@@ -497,7 +609,7 @@ try {
   const patternGuard = verifyProseGuard("確認", "diagnostics-changed");
   const evidence = { rejected, lf, crlfRange: crlf.range, only, linkGuard, shifted, control,
     patternGuard, directive, directiveAlone, sameLineTable: verifySameLineTable(),
-    approvalLifecycle: verifyApprovalLifecycle(), multiline: verifyMultilineQuote() };
+    approvalLifecycle: verifyApprovalLifecycle(), multiline: verifyMultilineQuote(), table: verifyAttributedTable() };
   if (duckRecords) evidence.duckFixed = verifyDuckFixedRecords(duckRecords);
   console.log(JSON.stringify(evidence, null, 2));
 } finally {

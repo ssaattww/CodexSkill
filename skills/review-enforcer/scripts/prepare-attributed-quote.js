@@ -2,6 +2,8 @@
 
 const { createHash } = require("node:crypto");
 const { isUtf8 } = require("node:buffer");
+const { locateTableQuote, expectedTableOutput } = require("./prepare-attributed-table-quote");
+const engines = ["cspell", "whitelist", "sudachi"];
 
 // Only the trusted caller supplies the pin. Never read it from a checkout,
 // command-line flag, environment variable, document or declaration.
@@ -22,6 +24,7 @@ function checkAttributedQuoteWithApproval({ relativePath, bytes, claim }, readAp
   }
 
   const key = { path: relativePath, line: claim.line, sourceId: claim.sourceId, version: claim.version };
+  if (claim.cell !== undefined) key.cell = claim.cell;
   let approval;
   try {
     approval = readApprovedRecord(key);
@@ -38,13 +41,24 @@ function checkAgainstBaseline(request, pin, lint, baseline) {
   const prepared = prepare(request, pin);
   if (!prepared.ranges.length) return { results: baseline, ranges: [], error: prepared.error };
 
+  // On a table row, prove which individual baseline diagnostics are inside
+  // the quote before letting any engine inspect the masked version.
+  const expected = prepared.table && engines.map((engine) => (
+    expectedTableOutput(engine, baseline[engine], request.relativePath, prepared.table)
+  ));
+  if (expected?.some((result) => result === null)) {
+    return { results: baseline, ranges: [], error: "ambiguous-diagnostics" };
+  }
+
   // Link exclusions and configurable patterns can span lines. A mask must
   // never alter any other diagnostic, even if the Markdown AST was exact.
   const candidate = lint(prepared.input);
-  for (const engine of ["cspell", "whitelist", "sudachi"]) {
-    if (!preservesProse(engine, baseline[engine], candidate[engine], request.relativePath, prepared.quotedLines)) {
-      return { results: baseline, ranges: [], error: "diagnostics-changed" };
-    }
+  for (const [index, engine] of engines.entries()) {
+    const after = candidate[engine];
+    const preserved = expected
+      ? after && ["stdout", "stderr", "status"].every((field) => after[field] === expected[index][field])
+      : preservesProse(engine, baseline[engine], after, request.relativePath, prepared.quotedLines);
+    if (!preserved) return { results: baseline, ranges: [], error: "diagnostics-changed" };
   }
   return { results: candidate, ranges: prepared.ranges, error: null };
 }
@@ -83,7 +97,7 @@ function prepare({ relativePath, bytes, claim, source }, pin) {
   const record = JSON.stringify({ sourceId, version, speaker, recipient, text });
   if (!source.equals(Buffer.from(record))) return unchanged("source-record");
   if (relativePath !== pin.path || relativePath !== claim.path || line !== pin.line
-      || !isMarkdownRelativePath(relativePath)) {
+      || claim.cell !== pin.cell || !isMarkdownRelativePath(relativePath)) {
     return unchanged("target-mismatch");
   }
   if (!Buffer.isBuffer(bytes) || !isUtf8(bytes)) return unchanged("invalid-utf8");
@@ -96,9 +110,17 @@ function prepare({ relativePath, bytes, claim, source }, pin) {
   } catch {
     return unchanged("parser-unavailable");
   }
+  const attribution = speaker + " → " + recipient + "（" + sourceId + "@" + version + "）";
+  if (claim.cell !== undefined) {
+    const table = locateTableQuote(document, markdown, claim, attribution);
+    if (!table) return unchanged("invalid-block");
+    const throughRow = markdown.slice(0, table.rowStart + table.row.length);
+    if (/\][(:]|[\u0085\p{Zl}\p{Zp}]/u.test(throughRow)) return unchanged("ambiguous-lines");
+    return { ...maskSourceSpans(markdown, [table.span.map((offset) => table.rowStart + offset)]), table, error: null };
+  }
+
   const blocks = document.children;
   const index = blocks.findIndex((b) => b.type === "BlockQuote" && b.loc.start.line === line);
-  const attribution = speaker + " → " + recipient + "（" + sourceId + "@" + version + "）";
   const lead = blocks[index - 1];
   const block = blocks[index];
   if (index < 1 || lead.raw !== attribution || paragraphText(lead) !== attribution
@@ -146,32 +168,40 @@ function prepare({ relativePath, bytes, claim, source }, pin) {
 }
 
 function maskQuoteRows(markdown, rowStart, rows, firstLine) {
+  const sourceSpans = [];
+  const quotedLines = new Set();
+  for (let i = 0; i < rows.length; i += 2) {
+    const end = rowStart + rows[i].length;
+    quotedLines.add(String(firstLine + sourceSpans.length));
+    sourceSpans.push([rowStart + 2, end]);
+    rowStart = end + (rows[i + 1]?.length ?? 0);
+  }
+  return { ...maskSourceSpans(markdown, sourceSpans), quotedLines, error: null };
+}
+
+function maskSourceSpans(markdown, spans) {
   const chunks = [];
   const ranges = [];
-  const quotedLines = new Set();
   let cursor = 0;
   let scalarOffset = 0;
-  for (let i = 0; i < rows.length; i += 2) {
-    const start = rowStart + 2;
-    const end = rowStart + rows[i].length;
+  for (const [start, end] of spans) {
     const prefix = markdown.slice(cursor, start);
-    const length = Array.from(rows[i].slice(2)).length;
+    const length = Array.from(markdown.slice(start, end)).length;
     const scalarStart = scalarOffset + Array.from(prefix).length;
     scalarOffset = scalarStart + length;
-    quotedLines.add(String(firstLine + ranges.length));
     ranges.push([scalarStart, scalarOffset]);
     chunks.push(prefix, " ".repeat(length));
     cursor = end;
-    rowStart = end + (rows[i + 1]?.length ?? 0);
   }
   chunks.push(markdown.slice(cursor));
-  return { input: Buffer.from(chunks.join("")), ranges, quotedLines, error: null };
+  return { input: Buffer.from(chunks.join("")), ranges };
 }
 
 function isQuoteClaim(claim) {
   return !!claim && [claim.speaker, claim.recipient, claim.sourceId, claim.version].every(isLabel)
     && typeof claim.text === "string" && claim.text.split("\n").every(isSingleLine)
-    && Number.isSafeInteger(claim.line) && claim.line >= 3;
+    && Number.isSafeInteger(claim.line) && claim.line >= 3
+    && (claim.cell === undefined || (Number.isSafeInteger(claim.cell) && claim.cell >= 1 && !claim.text.includes("\n")));
 }
 
 function isMarkdownRelativePath(path) {
