@@ -1,7 +1,5 @@
 import {
   closeSync,
-  fstatSync,
-  lstatSync,
   mkdirSync,
   mkdtempSync,
   openSync,
@@ -12,21 +10,17 @@ import {
 } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fstatIdentity, hasIdentity, lstatIdentity, sameIdentity } from './local-file-identity.mjs';
 
 function identity(info) {
-  if (!Number.isSafeInteger(info.dev) || !Number.isSafeInteger(info.ino)
-      || info.ino <= 0) {
+  if (!hasIdentity(info)) {
     throw new Error('Stable filesystem identity is unavailable.');
   }
   return { dev: info.dev, ino: info.ino, mode: info.mode };
 }
 
-function sameIdentity(a, b) {
-  return a.dev === b.dev && a.ino === b.ino && a.mode === b.mode;
-}
-
 function requireDirectory(pathname, expected) {
-  const info = lstatSync(pathname);
+  const info = lstatIdentity(pathname);
   if (!info.isDirectory() || info.isSymbolicLink()) {
     throw new Error(`Expected a plain directory: ${pathname}`);
   }
@@ -199,7 +193,7 @@ export function createIsolatedArea({ parent, inspectAttributes, prefix = 'codexs
     let fd;
     try {
       fd = openSync(destination, 'wx', 0o600);
-      const createdIdentity = identity(fstatSync(fd));
+      const createdIdentity = identity(fstatIdentity(fd));
       ownedFiles.set(destination, createdIdentity);
       writeFileSync(fd, data);
     } catch (error) {
@@ -210,7 +204,7 @@ export function createIsolatedArea({ parent, inspectAttributes, prefix = 'codexs
 
     // Detect a changed root/ancestor before reporting the operation as usable.
     guard(`${phase}-verify`);
-    const current = lstatSync(destination);
+    const current = lstatIdentity(destination);
     if (!current.isFile() || current.isSymbolicLink()
         || !sameIdentity(identity(current), ownedFiles.get(destination))) {
       throw new Error(`Created file identity changed: ${destination}`);
@@ -230,7 +224,7 @@ export function createIsolatedArea({ parent, inspectAttributes, prefix = 'codexs
     for (const [pathname, expected] of [...ownedFiles].reverse()) {
       try {
         guard('cleanup-file');
-        const current = lstatSync(pathname);
+        const current = lstatIdentity(pathname);
         if (!current.isFile() || current.isSymbolicLink()
             || !sameIdentity(identity(current), expected)) {
           remaining.push({ path: pathname, reason: 'file identity changed; preserved' });

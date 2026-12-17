@@ -3,13 +3,14 @@
 
 import { createHash, randomUUID } from 'node:crypto';
 import {
-  closeSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync,
+  closeSync, mkdirSync, openSync, readFileSync,
   realpathSync, rmdirSync, unlinkSync, writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { runBootstrapGit } from './bootstrap-local-git.mjs';
+import { fstatIdentity, hasIdentity, lstatIdentity, sameIdentity } from './local-file-identity.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPOSITORY_ROOT = path.resolve(SCRIPT_DIR, '../../..');
@@ -74,10 +75,6 @@ function hash(data) {
   return createHash('sha256').update(data).digest('hex');
 }
 
-function sameIdentity(a, b) {
-  return a.dev === b.dev && a.ino === b.ino && a.mode === b.mode;
-}
-
 function isWithin(parent, child) {
   const rel = path.relative(parent, child);
   return rel === '' || (rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel));
@@ -89,7 +86,7 @@ function createOwnedDirectory(parent, name, state) {
   const pending = { path: destination, reason: 'created directory identity unavailable' };
   state.unidentified.push(pending);
   try {
-    const identity = lstatSync(destination);
+    const identity = lstatIdentity(destination);
     if (!identity.isDirectory() || identity.isSymbolicLink()) throw new Error('Created path is not a plain directory.');
     state.directories.push({ path: destination, identity });
     state.unidentified.splice(state.unidentified.indexOf(pending), 1);
@@ -105,7 +102,7 @@ function writeTrackedFile(fd, destination, data, state) {
   state.unidentified.push(pending);
   let failure;
   try {
-    const identity = fstatSync(fd);
+    const identity = fstatIdentity(fd);
     state.files.push({ path: destination, identity });
     state.unidentified.splice(state.unidentified.indexOf(pending), 1);
     writeFileSync(fd, data);
@@ -140,7 +137,7 @@ function verifyParentChain(root, destination, baseline, state) {
     current = path.join(current, next);
     let info;
     try {
-      info = lstatSync(current);
+      info = lstatIdentity(current);
     } catch (error) {
       throw new Error('Parent cannot be inspected; preserved.', { cause: error });
     }
@@ -157,7 +154,7 @@ function cleanupOwned(root, baseline, state) {
   for (const owned of [...state.files].reverse()) {
     try {
       verifyParentChain(root, owned.path, baseline, state);
-      const current = lstatSync(owned.path);
+      const current = lstatIdentity(owned.path);
       if (!current.isFile() || current.isSymbolicLink() || !sameIdentity(current, owned.identity)) {
         remaining.push({ path: owned.path, reason: 'file identity changed; preserved' });
         continue;
@@ -171,7 +168,7 @@ function cleanupOwned(root, baseline, state) {
   for (const owned of [...state.directories].reverse()) {
     try {
       verifyParentChain(root, owned.path, baseline, state);
-      const current = lstatSync(owned.path);
+      const current = lstatIdentity(owned.path);
       if (!current.isDirectory() || current.isSymbolicLink() || !sameIdentity(current, owned.identity)) {
         remaining.push({ path: owned.path, reason: 'directory identity changed; preserved' });
         continue;
@@ -187,7 +184,7 @@ function cleanupOwned(root, baseline, state) {
 }
 
 function captureParentIdentities(root, files) {
-  const rootInfo = lstatSync(root);
+  const rootInfo = lstatIdentity(root);
   if (!rootInfo.isDirectory() || rootInfo.isSymbolicLink()) throw new Error('Target root is not a plain directory.');
   const identities = new Map([[root, rootInfo]]);
   for (const row of files) {
@@ -197,7 +194,7 @@ function captureParentIdentities(root, files) {
     for (const part of path.relative(root, parent).split(path.sep).filter(Boolean)) {
       current = path.join(current, part);
       try {
-        const info = lstatSync(current);
+        const info = lstatIdentity(current);
         if (info.isSymbolicLink() || !info.isDirectory()) {
           throw new Error(`Unsafe destination parent: ${path.relative(root, current)}`);
         }
@@ -216,7 +213,7 @@ function ensureParents(root, destination, baseline, state) {
   if (rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
     throw new Error('Destination parent escaped the target root.');
   }
-  const rootInfo = lstatSync(root);
+  const rootInfo = lstatIdentity(root);
   if (!rootInfo.isDirectory() || rootInfo.isSymbolicLink() || !sameIdentity(rootInfo, baseline.get(root))) {
     throw new Error('Target root changed during installation.');
   }
@@ -224,7 +221,7 @@ function ensureParents(root, destination, baseline, state) {
   for (const part of rel.split(path.sep).filter(Boolean)) {
     const next = path.join(current, part);
     try {
-      const info = lstatSync(next);
+      const info = lstatIdentity(next);
       if (info.isSymbolicLink() || !info.isDirectory()) {
         throw new Error(`Unsafe destination parent: ${path.relative(root, next)}`);
       }
@@ -255,7 +252,7 @@ function assertExpectedHead(root, expectedHead) {
 
 function requireLintRootAbsent(root) {
   try {
-    lstatSync(path.join(root, 'tools', 'lint'));
+    lstatIdentity(path.join(root, 'tools', 'lint'));
     throw new Error('tools/lint appeared after the installation was planned.');
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
@@ -301,7 +298,7 @@ function saveDiagnostics(root, runId, report, failure, baseline, state) {
     guard('diagnostic-after-create');
 
     verifyParentChain(root, filename, baseline, state);
-    const saved = lstatSync(filename);
+    const saved = lstatIdentity(filename);
     const owned = state.files.at(-1);
     if (!saved.isFile() || saved.isSymbolicLink()
         || !sameIdentity(saved, owned.identity)
@@ -337,7 +334,7 @@ function main() {
     try {
       if (options.install) {
         selectedRoot = realpathSync(options.target);
-        selectedRootIdentity = lstatSync(selectedRoot);
+        selectedRootIdentity = lstatIdentity(selectedRoot);
         if (!selectedRootIdentity.isDirectory() || selectedRootIdentity.isSymbolicLink()) {
           throw new Error('Selected target root is not a plain directory.');
         }
@@ -371,7 +368,7 @@ function main() {
     const assets = [];
     try {
       if (path.relative(sourcePlan.target_root, selectedRoot) !== ''
-          || !sameIdentity(lstatSync(selectedRoot), selectedRootIdentity)) {
+          || !sameIdentity(lstatIdentity(selectedRoot), selectedRootIdentity)) {
         throw new Error('Selected source root changed during planning.');
       }
       requireLintRootAbsent(selectedRoot);
@@ -407,7 +404,7 @@ function main() {
         if (realpathSync(source.root) !== source.root) {
           throw new Error('Source root resolution changed.');
         }
-        const current = lstatSync(source.root);
+        const current = lstatIdentity(source.root);
         if (!current.isDirectory() || current.isSymbolicLink()
             || !sameIdentity(current, source.identity)) {
           throw new Error('Source root identity changed.');
@@ -440,13 +437,11 @@ function main() {
       }
       const anchorChain = [];
       for (let current = anchor; ; current = path.dirname(current)) {
-        const info = lstatSync(current);
+        const info = lstatIdentity(current);
         if (!info.isDirectory() || info.isSymbolicLink()) {
           throw new Error(`Unsafe isolated-area ancestor: ${current}`);
         }
-        if (!Number.isSafeInteger(info.dev) || !Number.isSafeInteger(info.ino) || info.ino <= 0
-            || !Number.isSafeInteger(source.identity.dev)
-            || !Number.isSafeInteger(source.identity.ino) || source.identity.ino <= 0) {
+        if (!hasIdentity(info) || !hasIdentity(source.identity)) {
           throw new Error("Cannot verify separation from the source checkout.");
         }
         if (info.dev === source.identity.dev && info.ino === source.identity.ino) {
@@ -467,13 +462,13 @@ function main() {
         prefix: 'codexskill-87-',
       });
 
-      const areaIdentity = lstatSync(area.root);
+      const areaIdentity = lstatIdentity(area.root);
       let refusal = null;
       areaGuard = (phase) => {
         if (refusal) throw new Error(`Isolated area permanently refused: ${refusal}`);
         try {
           for (const ancestor of anchorChain) {
-            const current = lstatSync(ancestor.path);
+            const current = lstatIdentity(ancestor.path);
             if (!current.isDirectory() || current.isSymbolicLink()
                 || !sameIdentity(current, ancestor.identity)) {
               throw new Error(`Ancestor changed: ${ancestor.path}`);
@@ -482,7 +477,7 @@ function main() {
           if (realpathSync(area.root) !== area.root) {
             throw new Error('Isolated-area resolution changed.');
           }
-          const current = lstatSync(area.root);
+          const current = lstatIdentity(area.root);
           if (!current.isDirectory() || current.isSymbolicLink()
               || !sameIdentity(current, areaIdentity)) {
             throw new Error('Isolated-area identity changed.');
@@ -524,7 +519,7 @@ function main() {
       areaGuard('after-clone');
       for (const reference of ['alternates', 'http-alternates']) {
         try {
-          lstatSync(path.join(isolatedRoot, '.git', 'objects', 'info', reference));
+          lstatIdentity(path.join(isolatedRoot, '.git', 'objects', 'info', reference));
           throw new Error('Isolated copy unexpectedly uses an external object store.');
         } catch (error) {
           if (error.code !== 'ENOENT') throw error;
@@ -609,7 +604,7 @@ function main() {
         ensureParents(root, destination, baseline, state);
         areaGuard('before-asset-create');
         try {
-          lstatSync(destination);
+          lstatIdentity(destination);
           throw new Error(`Destination appeared during installation: ${row.destination}`);
         } catch (error) {
           if (error.code !== 'ENOENT') throw error;
@@ -623,7 +618,7 @@ function main() {
         const destination = path.resolve(root, ...row.destination.split('/'));
         verifyParentChain(root, destination, baseline, state);
         const owned = state.files.find((entry) => entry.path === destination);
-        const info = lstatSync(destination);
+        const info = lstatIdentity(destination);
         if (!owned || !info.isFile() || info.isSymbolicLink()
             || !sameIdentity(info, owned.identity)
             || hash(readFileSync(destination)) !== row.sha256) {
