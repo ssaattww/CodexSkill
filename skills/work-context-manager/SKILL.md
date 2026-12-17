@@ -154,7 +154,7 @@ Return a structured context containing:
 repository: owner/name | unknown
 issue_or_pr: string | null
 task_id: string | null
-mode: implementation | review | report | unknown
+mode: implementation | review | report | tracking_status_update | unknown
 branch: string | unknown
 base_ref: string | null
 current_head: full_sha | unknown
