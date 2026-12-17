@@ -30,8 +30,9 @@ const request = { relativePath, bytes: Buffer.from(document), claim, source };
 const rejected = {};
 const args = process.argv.slice(2);
 const japaneseOnly = args.length === 1 && args[0] === "--japanese-boundaries";
-assert.ok(japaneseOnly || args.length === 0 || (args.length === 3 && args[0] === "--duck-fixed"),
-  "Usage: node scripts/verify-markdown-quote.js [--japanese-boundaries | --duck-fixed <baseline.md> <preservation.json>]");
+const entryOnly = args.length === 1 && args[0] === "--entry-recheck";
+assert.ok(entryOnly || japaneseOnly || args.length === 0 || (args.length === 3 && args[0] === "--duck-fixed"),
+  "Usage: node scripts/verify-markdown-quote.js [--entry-recheck | --japanese-boundaries | --duck-fixed <baseline.md> <preservation.json>]");
 const duckRecords = args[0] === "--duck-fixed" ? readDuckFixedRecords(args[1], args[2]) : null;
 function reject(name, reason, changes, approval = pin) {
   const item = { ...request, ...changes };
@@ -656,7 +657,95 @@ function verifyDirective(nextLine) {
   return checked;
 }
 
+function verifyEntryRecheck() {
+  // The change belongs to an external test record, not to the Markdown file.
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "quote-entry-record-"));
+  const snapshot = path.join(directory, "approval.json");
+  const helper = path.resolve(scripts, "../../markdown-word-checker/hooks/post_tool_use_markdown_lint.py");
+  const original = Buffer.from([prose, "", lead, "", quote, "", prose, ""].join("\n"));
+  const other = "docs/other.md";
+  fs.writeFileSync(path.join(root, "package.json"), '{"private":true}');
+  fs.writeFileSync(path.join(root, other), "別の文書です。\n");
+  select(original);
+
+  function hook(edited, ...affected) {
+    const result = spawnSync("python3", [helper, ...affected.flatMap(file => ["--recheck-file", file])], {
+      cwd: root, encoding: "utf8", input: JSON.stringify({
+        hook_event_name: "PostToolUse", tool_name: "Edit", cwd: root, tool_input: { file_path: edited }
+      })
+    });
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout).hookSpecificOutput.additionalContext.markdownWordChecker;
+  }
+
+  function inspect(active) {
+    fs.writeFileSync(snapshot, JSON.stringify({ pin: { ...pin, active }, source: source.toString("base64") }));
+    assert.equal(hook(snapshot).state, "skip");
+    const entry = hook(snapshot, relativePath);
+    assert.equal(entry.state, "failed gate");
+    assert.deepEqual(entry.target_files, [relativePath]);
+    const selected = entry.commands[0].stdout.trimEnd().split("\n");
+    assert.deepEqual(selected, [relativePath]);
+    const bytes = fs.readFileSync(path.join(root, selected[0]));
+    assert.deepEqual(bytes, original);
+    const checked = checkAttributedQuoteWithApproval({ relativePath: selected[0], bytes, claim }, () => {
+      const current = JSON.parse(fs.readFileSync(snapshot, "utf8"));
+      return { pin: current.pin, source: Buffer.from(current.source, "base64") };
+    }, lint);
+    return { checked, normalGate: entry.commands[1].stderr };
+  }
+
+  try {
+    const on = inspect(true);
+    const off = inspect(false);
+    assert.equal(on.checked.error, null);
+    assert.equal(on.checked.ranges.length, 1);
+    assert.equal(off.checked.error, "missing-approval");
+    assert.deepEqual(off.checked.ranges, []);
+    const baseline = lint(original);
+    assert.deepEqual(off.checked.results, baseline);
+    assert.equal(on.normalGate, off.normalGate);
+    assert.equal(off.normalGate, baseline.whitelist.stderr);
+    const counts = {};
+    for (const engine of Object.keys(baseline)) {
+      const stream = engine === "cspell" ? "stdout" : "stderr";
+      const all = baseline[engine][stream].split("\n");
+      const quoted = line => line.includes(relativePath + ":5:");
+      const proseLines = all.filter(line => !quoted(line));
+      assert.ok(all.some(quoted) && [1, 7].every(n => proseLines.some(x => x.includes(relativePath + ":" + n + ":"))));
+      assert.deepEqual(on.checked.results[engine], { ...baseline[engine], [stream]: proseLines.join("\n") });
+      counts[engine] = [on.checked.results[engine], off.checked.results[engine]]
+        .map(result => result[stream].split("\n").filter(line => line.includes(relativePath + ":")).length);
+    }
+    const clean = hook(other);
+    assert.equal(clean.state, "pass");
+    fs.writeFileSync(path.join(root, other), "qzmixedword2\n"); // vocabulary ignores numeric identifiers
+    const ordinary = hook(other);
+    assert.equal(ordinary.state, "failed gate");
+    assert.match(ordinary.commands[2].stdout, /qzmixedword/i);
+    const mixed = hook(other, relativePath, relativePath);
+    assert.deepEqual(mixed.target_files, [other, relativePath]);
+    assert.deepEqual(mixed.commands.slice(0, 2), ordinary.commands.slice(0, 2));
+    assert.equal(mixed.commands[2].command, ordinary.commands[2].command);
+    assert.equal(mixed.commands[2].exit_status, ordinary.commands[2].exit_status);
+    assert.equal(mixed.commands[2].stdout, ordinary.commands[2].stdout);
+    assert.equal(mixed.commands[3].stdout, relativePath + "\n");
+    assert.equal(hook(snapshot, "ignored.md").state, "skip");
+    const external = path.join(directory, "external.md");
+    fs.writeFileSync(external, original);
+    assert.equal(hook(snapshot, external).state, "skip");
+    return { withoutExplicitTarget: "skip", withExplicitTarget: "failed gate", quoteErrorAfterRevocation: off.checked.error,
+      documentSha256: createHash("sha256").update(original).digest("hex"), activeThenRevokedCounts: counts,
+      outsideDiagnosticsUnchanged: true, mixedTargets: mixed.target_files, unrelatedCleanDocument: clean.state,
+      mixedOrdinaryCspell: { status: ordinary.commands[2].exit_status, stdout: ordinary.commands[2].stdout },
+      active: on.checked.results, revoked: off.checked.results };
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
 function verifySelectedCases() {
+  if (entryOnly) return verifyEntryRecheck();
   if (japaneseOnly) return verifyJapaneseBoundaries();
   const lf = verify(lines, "\n", false);
   const crlf = verify(lines, "\r\n", false);

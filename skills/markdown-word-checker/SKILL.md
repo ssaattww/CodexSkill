@@ -84,6 +84,7 @@ Hook input contract:
 - For `Edit|Write`, extract file path fields from `tool_input`.
 - Keep only existing `.md` files inside the target repository.
 - Exclude deleted files, missing files, non-Markdown files, and repo-external paths.
+- A caller that already knows a changed record affects an existing document may pass `--recheck-file docs/example.md` (repeatable, relative to the target repo root) with a supported event. The hook runs **ordinary** focused lint for that document separately from other edits, applying the same exclusions. A path grants no quotation approval. With no option a non-Markdown-only event still skips; there is no watcher or production approval provider.
 
 Hook output contract:
 
