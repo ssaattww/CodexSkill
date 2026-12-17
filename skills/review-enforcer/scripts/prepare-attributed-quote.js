@@ -1,0 +1,96 @@
+"use strict";
+
+const { createHash } = require("node:crypto");
+const { isUtf8 } = require("node:buffer");
+
+// Only the trusted caller supplies the pin. Never read it from a checkout,
+// command-line flag, environment variable, document or declaration.
+function prepareAttributedQuote({ relativePath, bytes, claim, source }, pin) {
+  const unchanged = (error) => ({ input: bytes, range: null, error });
+  if (claim === undefined && source === undefined && pin === undefined) return unchanged(null);
+  if (!pin || pin.active !== true) return unchanged("missing-approval");
+  if (!claim || ![claim.speaker, claim.recipient, claim.sourceId, claim.version].every(isLabel)
+      || !isSingleLine(claim.text) || !Number.isSafeInteger(claim.line) || claim.line < 3) {
+    return unchanged("invalid-claim");
+  }
+  if (claim.sourceId !== pin.sourceId || claim.version !== pin.version) return unchanged("source-version");
+  if (!Buffer.isBuffer(source) || createHash("sha256").update(source).digest("hex") !== pin.sha256) {
+    return unchanged("source-digest");
+  }
+
+  // One canonical UTF-8 record. Compare bytes, not parsed fields from
+  // potentially different records, duplicate JSON keys or normalized text.
+  const { sourceId, version, speaker, recipient, text, line } = claim;
+  const record = JSON.stringify({ sourceId, version, speaker, recipient, text });
+  if (!source.equals(Buffer.from(record))) return unchanged("source-record");
+  if (relativePath !== pin.path || relativePath !== claim.path || line !== pin.line
+      || typeof relativePath !== "string" || !relativePath.endsWith(".md")
+      || /[\\:\p{C}]/u.test(relativePath)
+      || relativePath.split("/").some((part) => ["", ".", ".."].includes(part))) {
+    return unchanged("target-mismatch");
+  }
+  if (!Buffer.isBuffer(bytes) || !isUtf8(bytes)) return unchanged("invalid-utf8");
+  const markdown = bytes.toString("utf8");
+  if (markdown.startsWith("\uFEFF") || /\r(?!\n)/.test(markdown)) return unchanged("unsupported-layout");
+
+  let document;
+  try {
+    document = require("@textlint/markdown-to-ast").parse(markdown);
+  } catch {
+    return unchanged("parser-unavailable");
+  }
+  const blocks = document.children;
+  const index = blocks.findIndex((b) => b.type === "BlockQuote" && b.loc.start.line === line);
+  const attribution = speaker + " → " + recipient + "（" + sourceId + "@" + version + "）";
+  const lead = blocks[index - 1];
+  const block = blocks[index];
+  if (index < 1 || !plainParagraph(lead, attribution) || lead.loc.start.column !== 0
+      || block.loc.start.column !== 0 || block.raw !== "> " + text
+      || block.children.length !== 1 || !plainParagraph(block.children[0], text)
+      || (lead.range[0] !== 0 && !/\n\r?\n$/.test(markdown.slice(0, lead.range[0])))
+      || !/^\r?\n\r?\n$/.test(markdown.slice(lead.range[1], block.range[0]))
+      || !/^(?:\r?\n(?:\r?\n|$)|$)/.test(markdown.slice(block.range[1]))) {
+    return unchanged("invalid-block");
+  }
+  // A raw HTML container can hide an otherwise top-level paragraph. Also
+  // reject repeated quotations inside containers such as lists and quotes.
+  const pending = [document];
+  let occurrences = 0;
+  while (pending.length) {
+    const node = pending.pop();
+    if (node.type === "Html" || node.type === "HtmlBlock") return unchanged("unsupported-layout");
+    if (node.type === "BlockQuote" && node.children.some((c) => c.raw === text)) occurrences++;
+    for (const child of node.children || []) pending.push(child);
+  }
+  if (occurrences !== 1) return unchanged("duplicate-block");
+
+  const [start, end] = block.children[0].range;
+  if (markdown.slice(...lead.range) !== attribution || markdown.slice(...block.range) !== block.raw
+      || start !== block.range[0] + 2 || end !== block.range[1] || markdown.slice(start, end) !== text) {
+    return unchanged("range-mismatch");
+  }
+  const before = markdown.slice(0, start);
+  const offset = Array.from(before).length;
+  const length = Array.from(text).length;
+  return {
+    input: Buffer.from(before + " ".repeat(length) + markdown.slice(end)),
+    range: [offset, offset + length],
+    error: null
+  };
+}
+
+function isLabel(value) {
+  return typeof value === "string" && /^[\p{L}\p{N}][\p{L}\p{N}._-]*$/u.test(value);
+}
+
+function isSingleLine(text) {
+  return typeof text === "string" && text.length > 0 && text.trim() === text
+    && !/[\p{C}\p{Zl}\p{Zp}]/u.test(text) && !/(?:c?spell|spell-?checker)\s*:/i.test(text);
+}
+
+function plainParagraph(node, text) {
+  return node.type === "Paragraph" && node.raw === text && node.children.length === 1
+    && node.children[0].type === "Str" && node.children[0].value === text;
+}
+
+module.exports = { prepareAttributedQuote };
