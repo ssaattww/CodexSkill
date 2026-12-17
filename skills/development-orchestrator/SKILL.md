@@ -79,6 +79,8 @@ When no explicit dispatch override exists, do not ask the user to choose an impl
 25. Do not commit task, design, Skill, workflow, configuration, feedback, handoff, report, or implementation changes after the attestation head. Return final handoff inline/outside reviewed PR branch.
 26. Return to task confirmation. Starting another task begins a new lifecycle and must not append commits to the completed attestation pair. A prior Astra grant does not authorize that next task.
 
+When a previously working behavior fails and the task is to establish which changes restore it, the executor selected in step 12 uses `manual-reproduction-investigator` before proposing automation. Resume the normal validation and reporting flow with the observed results and unknowns; other tasks do not require this Skill.
+
 ### User review handoff
 
 The parent applies [the visual evidence gate](../review-enforcer/SKILL.md#visual-evidence-before-user-review) immediately before any user review invitation, including during draft or after terminal completion. The handoff includes the exact version, page images, and the parent's inspection result. Hold the review request if the evidence is incomplete.
