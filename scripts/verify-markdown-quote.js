@@ -65,6 +65,9 @@ for (const [name, replacement] of Object.entries({
 reject("duplicate", "duplicate-block", { bytes: Buffer.from(document + "\n" + quote) });
 reject("duplicate-nested", "duplicate-block", { bytes: Buffer.from(document + "\n>" + quote) });
 
+reject("earlier-link", "ambiguous-lines", { bytes: Buffer.from(document.replace(prose, "[確認](資料)")) });
+reject("earlier-reference", "ambiguous-lines", { bytes: Buffer.from(document.replace(prose, "[確認]: 資料")) });
+
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "quote-check-"));
 function run(file, args, input) {
   const command = file.endsWith(".py") ? "python3" : process.execPath;
@@ -156,15 +159,29 @@ function checkGuard(opening, wording, lastLine, sha256, expectedError, passes) {
   return { checked, masked: calls[1] };
 }
 
+const replyDigest = "5e6e43feb60292a364b439cd92bdb7379dcc6c5b3f0697b8c6a0665ffb047cab";
 function verifyProseGuard(opening, expectedError) {
   const { checked, masked } = checkGuard(opening, "(確認しました)", "extqzword)",
-    "5e6e43feb60292a364b439cd92bdb7379dcc6c5b3f0697b8c6a0665ffb047cab",
+    replyDigest,
     expectedError, expectedError === "ambiguous-lines" ? 1 : 2);
   for (const result of Object.values(checked.results)) {
     assert.equal(result.status, 1);
     assert.match(result.stdout + result.stderr, /extqzword/);
   }
   if (expectedError === "diagnostics-changed") assert.equal(masked.cspell.status, 0);
+  return checked;
+}
+
+function verifyShiftedWarning() {
+  const { checked } = checkGuard("[確認](資料 `)`", "(確認しました)", "確認\n~~~\nexample)\n~~~",
+    replyDigest, "ambiguous-lines", 1);
+  const { cspell, whitelist, sudachi } = checked.results;
+  assert.equal(cspell.status, 1);
+  assert.match(cspell.stdout, /docs\/sample\.md:9:1 .*example/);
+  // This is line 9. The existing JS checker reports it on the quote line.
+  assert.equal(whitelist.status, 1);
+  assert.match(whitelist.stderr, /docs\/sample\.md:5: 'example'/);
+  assert.equal(sudachi.status, 0);
   return checked;
 }
 
@@ -196,6 +213,7 @@ try {
   assert.deepEqual(lf.results, crlf.results);
   const only = verify(["確認", "", lead, "", quote], "\n", true);
   const linkGuard = verifyProseGuard("[確認](資料", "ambiguous-lines");
+  const shifted = verifyShiftedWarning();
   const control = verifyProseGuard("確認", null);
   const directive = verifyDirective("extqzword");
   const directiveAlone = verifyDirective("確認");
@@ -203,7 +221,7 @@ try {
     language: "en", files: ["**/*.md"], ignoreRegExpList: ["/>\\s+extqzword/g"]
   }));
   const patternGuard = verifyProseGuard("確認", "diagnostics-changed");
-  console.log(JSON.stringify({ rejected, lf, crlfRange: crlf.range, only, linkGuard, control, patternGuard, directive, directiveAlone }, null, 2));
+  console.log(JSON.stringify({ rejected, lf, crlfRange: crlf.range, only, linkGuard, shifted, control, patternGuard, directive, directiveAlone }, null, 2));
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }

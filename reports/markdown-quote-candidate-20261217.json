@@ -33,7 +33,9 @@
     "lazy": "invalid-block",
     "multiline": "invalid-block",
     "duplicate": "duplicate-block",
-    "duplicate-nested": "duplicate-block"
+    "duplicate-nested": "duplicate-block",
+    "earlier-link": "ambiguous-lines",
+    "earlier-reference": "ambiguous-lines"
   },
   "lf": {
     "range": [
@@ -143,6 +145,27 @@
         "status": 1,
         "stdout": "",
         "stderr": "Markdown whitelist violations:\n- docs/sample.md:7: 'extqzword' (english) is not in tools/lint/markdown-whitelist.yaml.\n"
+      }
+    },
+    "range": null,
+    "error": "ambiguous-lines"
+  },
+  "shifted": {
+    "results": {
+      "cspell": {
+        "status": 1,
+        "stdout": "docs/sample.md:9:1 - Unknown word (example)\n",
+        "stderr": ""
+      },
+      "whitelist": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "Markdown whitelist violations:\n- docs/sample.md:5: 'example' is not in tools/lint/markdown-whitelist.yaml.\n"
+      },
+      "sudachi": {
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
       }
     },
     "range": null,

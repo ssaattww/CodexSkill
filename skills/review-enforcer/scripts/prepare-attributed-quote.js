@@ -69,11 +69,6 @@ function prepare({ relativePath, bytes, claim, source }, pin) {
   } catch {
     return unchanged("parser-unavailable");
   }
-  // The legacy JS link stripper deletes some embedded line breaks. Its
-  // apparent line number is then not a safe identifier for the quotation.
-  if (markdown.split("\n").some((row) => row.lastIndexOf("](") > row.lastIndexOf(")")
-      || /\]:\s*$/.test(row))) return unchanged("ambiguous-lines");
-
   const blocks = document.children;
   const index = blocks.findIndex((b) => b.type === "BlockQuote" && b.loc.start.line === line);
   const attribution = speaker + " → " + recipient + "（" + sourceId + "@" + version + "）";
@@ -104,6 +99,11 @@ function prepare({ relativePath, bytes, claim, source }, pin) {
       || start !== block.range[0] + 2 || end !== block.range[1] || markdown.slice(start, end) !== text) {
     return unchanged("range-mismatch");
   }
+  // The JS checker strips code before removing link destinations, which
+  // can also remove newlines. Even a visible ')' may not close a link.
+  // Trust its line number only when no such opener precedes the line end.
+  if (/\][(:]/.test(markdown.slice(0, end))) return unchanged("ambiguous-lines");
+
   const before = markdown.slice(0, start);
   const offset = Array.from(before).length;
   const length = Array.from(text).length;
