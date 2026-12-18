@@ -6,6 +6,16 @@
 
 ## In Progress
 
+- T-016: Issue #141 Draw.io 無人出力の撮影完了を確認する
+  - Status: 修正案のLinux独立検証済み。公開候補への反映と同じ版の検証は未完了
+  - Phase: Phase 20
+  - Issue: #141
+  - PR: #142 (Draft)
+  - Estimate: S
+  - Depends on: 既存の .NET 描画入口、承認済み Draw.io と Chromium、撮影に続く編集用SVGの読み戻し
+  - Scope: 元図と読み戻しの両方で、PNGと同じ撮影プロセスから完了を確認する。未完了時に成果物を残さない。入力形式や出力契約、配布は変更しない
+  - Exit Criteria: 両撮影の未完了を個別に拒否し、意図して白い図を受理する。正常な実図のPNG・編集用SVG・結果JSONの一致を確認し、公開候補版のCIと必要なレビューを記録する
+
 - T-014: 他のリポジトリへ Markdown 用語検査を導入する
   - Status: Linux の専用作業場所への導入と診断を確認。先行版の独立最終レビューは不合格。修正差分の必須指摘は解消。Windows 実機、既存の利用先への反映、利用先の CI は未確認
   - Phase: Phase 18
