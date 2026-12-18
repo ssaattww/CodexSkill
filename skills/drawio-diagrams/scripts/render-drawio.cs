@@ -66,9 +66,7 @@ try
             html = html.Replace("js/export.js", FileUri(bridge), StringComparison.Ordinal);
         File.WriteAllText(file, html);
         var dom = await RenderAsync(renderer, tmp, file, "--dump-dom");
-        var complete = Regex.Match(dom, """id="LoadingComplete"([^>]*)>""");
-        if (!complete.Success || !Regex.IsMatch(complete.Groups[1].Value, """\bpagecount="1" """.TrimEnd(), RegexOptions.IgnoreCase))
-            throw new InvalidDataException($"Draw.io が1ページの描画完了を報告しませんでした: {label}");
+        var complete = RequireCompletedPage(dom, label);
         var boundsText = WebUtility.HtmlDecode(Regex.Match(complete.Groups[1].Value, "\\bbounds=\"([^\"]*)\"").Groups[1].Value);
         using var bounds = JsonDocument.Parse(boundsText);
         var b = bounds.RootElement;
@@ -91,8 +89,8 @@ try
     var size = FormattableString.Invariant($"--window-size={original.Width},{original.Height}");
     var first = Path.Combine(tmp, "original.png");
     var second = Path.Combine(tmp, "reloaded.png");
-    await RenderAsync(renderer, tmp, original.File, size, "--screenshot=" + first);
-    await RenderAsync(renderer, tmp, reloaded.File, size, "--screenshot=" + second);
+    foreach (var (page, path, label) in new[] { (original.File, first, "original PNG"), (reloaded.File, second, "reloaded PNG") })
+        RequireCompletedPage(await RenderAsync(renderer, tmp, page, size, "--dump-dom", "--screenshot=" + path), label);
     var png = File.ReadAllBytes(first);
     if (png.Length < 8 || !png.AsSpan(0, 8).SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 })
         || !png.AsSpan().SequenceEqual(File.ReadAllBytes(second)))
@@ -127,6 +125,14 @@ catch (Exception error)
 finally
 {
     try { workspace?.Delete(recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+}
+
+static Match RequireCompletedPage(string dom, string label)
+{
+    var complete = Regex.Match(dom, """id="LoadingComplete"([^>]*)>""");
+    if (!complete.Success || !Regex.IsMatch(complete.Groups[1].Value, """\bpagecount="1" """.TrimEnd(), RegexOptions.IgnoreCase))
+        throw new InvalidDataException($"Draw.io が1ページの描画完了を報告しませんでした: {label}");
+    return complete;
 }
 
 static int Dimension(double start, double length)
