@@ -22,6 +22,7 @@ ChatGPT wrapperは別workerまたはsub-agentを起動しない。Codex向けwra
 ```text
 親非依存core Skill
 ├─ work-context-manager
+├─ manual-reproduction-investigator
 ├─ implementation-worker
 ├─ review-worker
 └─ report-writer
@@ -53,6 +54,8 @@ consumer repository には CodexSkill checkout 自身またはその配下を指
 - `work-context-manager`
   - authority、scope、target identity、development policy、validation target、current-HEAD CI evidence、write boundaryを解決する
   - 実tool capabilityから`verification_capability`を`local_execution_available`または`remote_ci_only`として解決する
+- `manual-reproduction-investigator`
+  - 以前できた動作が現在できないとき、手動で成功を再現し、その成功に必要だった変更を比較試行で絞る。担当選定・実装・レポート保存は既存の担当に残す。
 - `implementation-worker`
   - initial implementationとreview follow-upを実行する
   - routeに共通のvalidation evidenceを返し、runtime別のCI待機規則を保持しない
@@ -131,6 +134,7 @@ CIを発火するpush前には該当local validationをGreenにする。inner lo
 development-orchestrator [親]
 ├─ restart-handover-manager
 ├─ work-context-manager
+├─ manual-reproduction-investigator [過去の成功と現在の失敗を比較する調査時のみ、選定済みの担当が使用]
 ├─ task-consistency-manager
 ├─ design-doc-maintainer
 │  ├─ codex-delegation-executor
@@ -548,7 +552,7 @@ Release時の共通file複製とrepository相対link書換は行わない。
 | Skill | 役割 | 実行方式 |
 | --- | --- | --- |
 | `review-enforcer` | reviewer identity、通常review cycle、pre-freeze reservation、独立最終review、report-attestation gateを管理するCodex wrapper | 親が実行、reviewはsub-agent |
-| `markdown-word-checker` | Markdown lintと表記ルールを検証する | 親が実行 |
+| `markdown-word-checker` | Markdown lintと表記ルールを検証し、未導入リポジトリへ安全なrepo-local bootstrapを提供する | 親が実行 |
 | `feedback-coding-standards-enforcer` | coding standardを検証する | 親が実行 |
 | `feedback-issue-intake-fallback-manager` | Issue取得失敗時に要件を確保する | 親が実行 |
 
