@@ -1,0 +1,24 @@
+<Project>
+  <PropertyGroup Condition="'$(KcsXmlPilotEnabled)' == 'true' and '$(KcsXmlPilotProject)' == '$(MSBuildProjectFullPath)' and '$(IsTestProject)' != 'true'">
+    <WarningsAsErrors>$(WarningsAsErrors);KCS0042</WarningsAsErrors>
+    <ErrorLog Condition="'$(KcsXmlPilotSarif)' != '' and '$(ErrorLog)' == ''">$(KcsXmlPilotSarif)</ErrorLog>
+    <GenerateDocumentationFile Condition="'$(KcsXmlPilotGenerateXml)' == 'true'">true</GenerateDocumentationFile>
+    <DocumentationFile Condition="'$(KcsXmlPilotGenerateXml)' == 'true' and '$(DocumentationFile)' == ''">$(IntermediateOutputPath)$(AssemblyName).kcs0042.xml</DocumentationFile>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(KcsXmlPilotEnabled)' == 'true' and '$(KcsXmlPilotProject)' == '$(MSBuildProjectFullPath)' and '$(IsTestProject)' != 'true'">
+    <Analyzer Include="$(KcsXmlPilotAnalyzer)" />
+    <AdditionalFiles Include="$(KcsXmlPilotRanges)" />
+    <CustomAdditionalCompileInputs Include="$(KcsXmlPilotRanges)" />
+    <CompilerVisibleProperty Include="KcsXmlPilotEnabled;KcsXmlPilotRanges;IsTestProject" />
+  </ItemGroup>
+  <Target Name="KcsXmlPilotValidateInputs" BeforeTargets="CoreCompile"
+    Condition="'$(KcsXmlPilotEnabled)' == 'true' and '$(KcsXmlPilotProject)' == '$(MSBuildProjectFullPath)' and '$(IsTestProject)' != 'true'">
+    <Error Condition="!Exists('$(KcsXmlPilotAnalyzer)') or !Exists('$(KcsXmlPilotRanges)')" Text="XML pilot inputs are missing." />
+    <Error Condition="'$(KcsXmlPilotSarif)' != '' and '$(ErrorLog)' != '$(KcsXmlPilotSarif)'"
+      Text="The pilot did not replace an existing SARIF output." />
+    <Error Condition="'$(RunAnalyzers)' == 'false' or '$(RunAnalyzersDuringBuild)' == 'false'"
+      Text="XML pilot requires analyzers to be enabled for this build." />
+    <Error Condition="'$(GenerateDocumentationFile)' != 'true' and '$(DocumentationFile)' == ''"
+      Text="XML pilot requires existing XML documentation generation. In an isolated copy, optionally run with --generate-xml." />
+  </Target>
+</Project>
