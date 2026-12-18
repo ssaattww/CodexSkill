@@ -2,9 +2,19 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-12-05
+- Updated: 2026-12-18
 
 ## In Progress
+
+- T-016: Issue #141 Draw.io 無人出力の撮影完了を確認する
+  - Status: 修正案のLinux独立検証済み。公開候補への反映と同じ版の検証は未完了
+  - Phase: Phase 20
+  - Issue: #141
+  - PR: #142 (Draft)
+  - Estimate: S
+  - Depends on: 既存の .NET 描画入口、承認済み Draw.io と Chromium、撮影に続く編集用SVGの読み戻し
+  - Scope: 元図と読み戻しの両方で、PNGと同じ撮影プロセスから完了を確認する。未完了時に成果物を残さない。入力形式や出力契約、配布は変更しない
+  - Exit Criteria: 両撮影の未完了を個別に拒否し、意図して白い図を受理する。正常な実図のPNG・編集用SVG・結果JSONの一致を確認し、公開候補版のCIと必要なレビューを記録する
 
 - T-013: Issue #136 設計書に一貫した実例と作図・レビューの基準を追加する
   - Status: 現版の通常再レビュー合格・必須指摘0件。親の画像確認済み。独立最終レビュー前の準備

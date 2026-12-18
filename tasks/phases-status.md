@@ -2,7 +2,7 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-12-05
+- Updated: 2026-12-18
 
 ## Phase 1: 契約・設計
 
@@ -209,3 +209,12 @@
 - Notes:
   - 技術 HEAD `1a2a8692576937fec19e3e015d0fd1a6098d7654` の通常レビュー・自動 CI・画像照合を、[通常統合報告](../reports/issue-136-pr137-normal-consolidated-20261205.md)に記録。
   - 親担当は公開原本から独自に描画した24ページと変更5図の単体を目視済み。独立レビューは未予約・未実施。
+
+## Phase 20: Issue #141 Draw.io 無人出力の撮影完了確認
+
+- Status: In Progress
+- Task: T-016 / Issue #141
+- PR: #142 (Draft)
+- Notes:
+  - 既存のセットアップと編集用SVGの読み戻しを使い、元図と読み戻しの撮影を別々に検証する。
+  - 以前の単発監視事象、未対応の入力形式、配布は対象外とする。
