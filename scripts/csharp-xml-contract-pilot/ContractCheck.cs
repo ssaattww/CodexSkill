@@ -11,14 +11,14 @@ using Slot = (string tag, string? name);
 public sealed class ContractCheck : DiagnosticAnalyzer
 {
     private static readonly DiagnosticDescriptor Missing = new("KCS0042", "公開契約の XML 要素",
-        "{0}: summary だけでは契約を示せません。該当する要素: {1}", "Documentation", DiagnosticSeverity.Warning, true);
+        "{0}: summary だけでは契約を示せません。該当する要素: {1}", "Documentation", DiagnosticSeverity.Error, true);
     private static readonly DiagnosticDescriptor Deferred = new("KCS0042D", "公開契約の解決保留",
         "{0}: 公開契約の検査を保留しました。理由: {1}", "Documentation", DiagnosticSeverity.Info, true);
     /// <summary>試行で使う診断コードを示します。</summary>
     /// <value>確定不足と、情報として扱う解決保留の診断です。</value>
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Missing, Deferred];
 
-    /// <summary>明示設定と差分範囲が与えられた製品プロジェクトの検査を登録します。</summary>
+    /// <summary>変更ファイルが指定された製品プロジェクトの検査を登録します。</summary>
     /// <param name="context">コンパイラが渡す解析設定です。</param>
     public override void Initialize(AnalysisContext context)
     {
@@ -26,12 +26,8 @@ public sealed class ContractCheck : DiagnosticAnalyzer
         context.EnableConcurrentExecution();
         context.RegisterCompilationStartAction(start => {
             var config = start.Options.AnalyzerConfigOptionsProvider.GlobalOptions;
-            if (!config.TryGetValue("build_property.KcsXmlPilotEnabled", out var enabled) ||
-                !string.Equals(enabled, "true", StringComparison.OrdinalIgnoreCase)) return;
-            if (config.TryGetValue("build_property.IsTestProject", out var test) &&
-                string.Equals(test, "true", StringComparison.OrdinalIgnoreCase)) return;
-            if (!config.TryGetValue("build_property.KcsXmlPilotRanges", out var input)) return;
-            var scope = ChangeScope.Read(start.Options.AdditionalFiles, input, start.CancellationToken);
+            if (!config.TryGetValue("build_property.KcsXmlPilotManifest", out var input)) return;
+            var scope = ChangeScope.Read(start.Compilation, start.Options.AdditionalFiles, input, start.CancellationToken);
             start.RegisterSymbolAction(ctx => Check(ctx, scope), SymbolKind.NamedType, SymbolKind.Method, SymbolKind.Property);
         });
     }

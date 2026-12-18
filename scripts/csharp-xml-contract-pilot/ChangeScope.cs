@@ -1,93 +1,90 @@
 using System.Collections.Immutable;
-using System.Globalization;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
-/// <summary>追跡された差分を、宣言に属する範囲へ対応させます。</summary>
+/// <summary>追跡済みの旧ソースと比較し、宣言のヘッダーまたはXMLコメントが変わった位置を返します。</summary>
 internal sealed class ChangeScope
 {
-    private readonly record struct Hunk(int Start, int Count);
-    private readonly record struct Lines(int Start, int End)
-    {
-        public bool Contains(int line) => line >= Start && line <= End;
-    }
+    private readonly record struct DeclarationShape(string Owner, int Kind, string Header, string Documentation);
 
     private static readonly StringComparer Paths = OperatingSystem.IsWindows()
         ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
-    private readonly Dictionary<string, List<Hunk>> changes = new(Paths);
+    private readonly Dictionary<string, HashSet<DeclarationShape>> previous = new(Paths);
 
-    /// <summary>今回の試行が指定した差分範囲だけを読みます。</summary>
-    /// <param name="inputs">コンパイラが検査器に渡した追加ファイルです。</param>
-    /// <param name="manifest">この試行が作った差分範囲ファイルの絶対パスです。</param>
+    /// <summary>基点側の宣言を、今回ビルドしているソースと同じ構文条件で読みます。</summary>
+    /// <param name="compilation">今回のコンパイルです。</param>
+    /// <param name="inputs">コンパイラに渡された追加ファイルです。</param>
+    /// <param name="manifest">変更ファイルと基点側のソースを対応づけた一覧のパスです。</param>
     /// <param name="cancellationToken">中止通知です。</param>
-    /// <returns>変更箇所を、ファイルと行範囲で保持します。</returns>
-    public static ChangeScope Read(ImmutableArray<AdditionalText> inputs, string manifest, CancellationToken cancellationToken)
+    /// <returns>変更ファイルの基点側契約です。</returns>
+    public static ChangeScope Read(Compilation compilation, ImmutableArray<AdditionalText> inputs,
+        string manifest, CancellationToken cancellationToken)
     {
         var scope = new ChangeScope();
-        var text = inputs.FirstOrDefault(f => Paths.Equals(f.Path, manifest))?.GetText(cancellationToken);
-        if (text == null) return scope;
-
+        if (inputs.FirstOrDefault(file => Paths.Equals(file.Path, manifest))?.GetText(cancellationToken) is not {} text)
+            return scope;
+        var current = compilation.SyntaxTrees.GroupBy(tree => tree.FilePath, Paths)
+            .ToDictionary(group => group.Key, group => group.First(), Paths);
         foreach (var line in text.Lines) {
             var cells = line.ToString().Split('\t');
-            if (cells.Length != 3 || !Path.IsPathFullyQualified(cells[0]) ||
-                !int.TryParse(cells[1], NumberStyles.None, CultureInfo.InvariantCulture, out var start) ||
-                !int.TryParse(cells[2], NumberStyles.None, CultureInfo.InvariantCulture, out var count))
+            if (cells.Length != 2 || !current.TryGetValue(cells[0], out var tree)) continue;
+            if (cells[1].Length == 0) {
+                scope.previous[cells[0]] = [];
                 continue;
-            if (!scope.changes.TryGetValue(cells[0], out var spans))
-                scope.changes[cells[0]] = spans = [];
-            spans.Add(new(start, count));
+            }
+            using var bytes = new MemoryStream(Convert.FromBase64String(cells[1]), writable: false);
+            var oldText = SourceText.From(bytes);
+            var oldRoot = CSharpSyntaxTree.ParseText(oldText, (CSharpParseOptions)tree.Options,
+                cancellationToken: cancellationToken).GetRoot(cancellationToken);
+            scope.previous[cells[0]] = oldRoot.DescendantNodes()
+                .Where(node => node is BaseTypeDeclarationSyntax or DelegateDeclarationSyntax or
+                    BaseMethodDeclarationSyntax or PropertyDeclarationSyntax or IndexerDeclarationSyntax)
+                .Select(Shape).ToHashSet();
         }
-
         return scope;
     }
 
-    /// <summary>宣言のヘッダーまたはXMLコメントに変更がある位置を探します。</summary>
+    /// <summary>基点に同じヘッダーとXMLコメントがない宣言を見つけます。</summary>
     /// <param name="symbol">確認する公開宣言です。</param>
     /// <param name="cancellationToken">中止通知です。</param>
     /// <returns>変更された宣言の位置。対象でなければ <see langword="null"/>。</returns>
     public Location? FindChangedDeclaration(ISymbol symbol, CancellationToken cancellationToken)
     {
         foreach (var reference in symbol.DeclaringSyntaxReferences) {
-            if (!changes.TryGetValue(reference.SyntaxTree.FilePath, out var hunks)) continue;
+            if (!previous.TryGetValue(reference.SyntaxTree.FilePath, out var baseline)) continue;
             var declaration = reference.GetSyntax(cancellationToken);
-            var text = reference.SyntaxTree.GetText(cancellationToken);
-            var ranges = declaration.GetLeadingTrivia()
-                .Where(t => t.GetStructure() is DocumentationCommentTriviaSyntax)
-                .Select(t => ToLines(text, t.Span))
-                .Append(ToLines(text, Header(declaration))).ToArray();
-
-            if (!hunks.Any(h => Intersects(ranges, h))) continue;
+            if (baseline.Contains(Shape(declaration))) continue;
             return symbol.Locations.FirstOrDefault(l => l.SourceTree == reference.SyntaxTree &&
                 declaration.Span.Contains(l.SourceSpan)) ?? declaration.GetLocation();
         }
         return null;
     }
 
-    private static bool Intersects(Lines[] ranges, Hunk hunk)
+    private static DeclarationShape Shape(SyntaxNode node)
     {
-        // An empty new-side hunk is a deletion between surviving lines. Both sides
-        // must still belong to this declaration; don't attribute the prior member's deletion.
-        if (hunk.Count == 0)
-            return ranges.Any(r => r.Contains(hunk.Start)) &&
-                ranges.Any(r => r.Contains(hunk.Start + 1));
-        return ranges.Any(r => r.Start <= (long)hunk.Start + hunk.Count - 1 && hunk.Start <= r.End);
-    }
-
-    private static Lines ToLines(SourceText text, TextSpan span) =>
-        new(text.Lines.GetLineFromPosition(span.Start).LineNumber + 1,
-            text.Lines.GetLineFromPosition(Math.Max(span.Start, span.End - 1)).LineNumber + 1);
-
-    private static TextSpan Header(SyntaxNode node)
-    {
+        var ancestors = node.Ancestors().Reverse().ToArray();
+        var namespaceName = string.Join(".", ancestors.OfType<BaseNamespaceDeclarationSyntax>()
+            .Select(ns => string.Concat(ns.Name.DescendantTokens().Select(token => token.ValueText))));
+        var containingTypes = string.Concat(ancestors.OfType<TypeDeclarationSyntax>()
+            .Select(type => Token(type.Identifier) + ":" + (type.TypeParameterList?.Parameters.Count ?? 0) + ";"));
+        var owner = namespaceName + ";" + containingTypes;
         var boundary = node switch {
-            TypeDeclarationSyntax t => t.OpenBraceToken,
+            BaseTypeDeclarationSyntax t => t.OpenBraceToken,
             BaseMethodDeclarationSyntax m => m.Body?.OpenBraceToken ?? m.ExpressionBody?.ArrowToken ?? default,
             PropertyDeclarationSyntax p => p.AccessorList?.OpenBraceToken ?? p.ExpressionBody?.ArrowToken ?? default,
             IndexerDeclarationSyntax i => i.AccessorList?.OpenBraceToken ?? i.ExpressionBody?.ArrowToken ?? default,
             _ => default
         };
-        return TextSpan.FromBounds(node.SpanStart,
-            boundary.RawKind == 0 || boundary.IsMissing ? node.Span.End : boundary.SpanStart);
+        var header = Tokens(node.DescendantTokens().TakeWhile(token =>
+            boundary.RawKind == 0 || boundary.IsMissing || token.SpanStart < boundary.SpanStart));
+        var documentation = string.Concat(node.GetLeadingTrivia()
+            .Where(t => t.GetStructure() is DocumentationCommentTriviaSyntax)
+            .Select(t => t.ToFullString().ReplaceLineEndings("\n")));
+        return new(owner, node.RawKind, header, documentation);
     }
+
+    private static string Tokens(IEnumerable<SyntaxToken> tokens) => string.Concat(tokens.Select(Token));
+    private static string Token(SyntaxToken token) => token.Text.Length + ":" + token.Text;
 }
