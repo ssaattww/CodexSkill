@@ -64,6 +64,15 @@ The bootstrap defaults to a read-only plan. Use `--install --confirm-exclusive` 
 
 The detailed contract is [Markdown word-check bootstrap design](../../design/markdown-word-check-bootstrap-design.md).
 
+### Attributed quotation candidate (validation only)
+
+- Preserve the original words; never add a term or exclude a file to accommodate a quotation. Quotation marks or `>` alone do not confer approval.
+- The isolated candidate in `review-enforcer/scripts/prepare-attributed-quote.js` accepts one top-level plain block: `speaker → recipient（sourceId@version）`, a blank line, then one or more nonempty lines each starting with `> `. The exact target path, starting line, fixed source and full record must match an independent caller's approval. A moved block needs a new approved location. Nested blocks and repeated identical block quotations are not exempt. Neither a PR nor a declaration can supply approval.
+- A table declaration must explicitly identify one plain body cell by row and cell in both the claim and its independent approval. The cell can contain one `「original text」` surrounded by prose; the following cell must show the attribution. Keep neighboring diagnostics exactly; if the English diagnostic token cannot be placed uniquely using the source line or the reported column, reject the entire exception.
+- Always check the original bytes first. Do not apply the exception to in-document directives or when `](` or `]:` occurs anywhere through the end of the last quotation line. Use the second pass only when all three checkers preserve every non-quotation diagnostic; otherwise return the original results and reject the exception. Return one half-open source range per verified line in `ranges`; do not include the quote markers or line breaks.
+- The validation-only `checkAttributedQuoteWithApproval` reads an independent, current approval and its source together for each valid declaration; it does not reuse an earlier result. If the read fails or approval is lost, keep ordinary lint results. The callback is a trust boundary, not evidence of issuer identity or freshness.
+- On an invalid declaration, keep the original input for ordinary checks and fail the candidate with its reason code. Never log source contents or personal information. Only the verification fixture uses the candidate; no consumer, hook or CI policy is enabled. Without such a policy, run the existing gates unchanged.
+
 ### Codex PostToolUse hook helper
 
 The optional hook helper is an early feedback path. It must not replace the authoring skill call to `markdown-word-checker`, the review-enforcer gate, or the caller's report disposition.
@@ -85,6 +94,7 @@ Hook input contract:
 - For `Edit|Write`, extract file path fields from `tool_input`.
 - Keep only existing `.md` files inside the target repository.
 - Exclude deleted files, missing files, non-Markdown files, and repo-external paths.
+- A caller that already knows a changed record affects an existing document may pass `--recheck-file docs/example.md` (repeatable, relative to the target repo root) with a supported event. The hook runs **ordinary** focused lint for that document separately from other edits, applying the same exclusions. A path grants no quotation approval. With no option a non-Markdown-only event still skips; there is no watcher or production approval provider.
 
 Hook output contract:
 

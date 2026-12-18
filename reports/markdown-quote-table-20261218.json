@@ -1,0 +1,89 @@
+{
+  "lf": {
+    "ranges": [
+      [
+        71,
+        80
+      ]
+    ],
+    "original": {
+      "cspell": {
+        "status": 1,
+        "stdout": "docs/sample.md:3:6 - Unknown word (leftrvax)\ndocs/sample.md:3:17 - Unknown word (prervax)\ndocs/sample.md:3:26 - Unknown word (quotervax)\ndocs/sample.md:3:37 - Unknown word (postrvax)\ndocs/sample.md:3:65 - Unknown word (othervax)\ndocs/sample.md:5:3 - Unknown word (quotervax)\n",
+        "stderr": ""
+      },
+      "whitelist": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "Markdown whitelist violations:\n- docs/sample.md:3: 'leftrvax' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:3: 'prervax' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:3: 'quotervax' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:3: 'postrvax' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:3: 'othervax' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:5: 'quotervax' is not in tools/lint/markdown-whitelist.yaml.\n"
+      },
+      "sudachi": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "Markdown whitelist violations:\n- docs/sample.md:3: 'leftrvax' (english) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:3: 'prervax' (english) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:3: 'quotervax' (english) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:3: 'postrvax' (english) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:3: 'othervax' (english) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:5: 'quotervax' (english) is not in tools/lint/markdown-whitelist.yaml.\n"
+      }
+    },
+    "masked": {
+      "cspell": {
+        "status": 1,
+        "stdout": "docs/sample.md:3:6 - Unknown word (leftrvax)\ndocs/sample.md:3:17 - Unknown word (prervax)\ndocs/sample.md:3:37 - Unknown word (postrvax)\ndocs/sample.md:3:65 - Unknown word (othervax)\ndocs/sample.md:5:3 - Unknown word (quotervax)\n",
+        "stderr": ""
+      },
+      "whitelist": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "Markdown whitelist violations:\n- docs/sample.md:3: 'leftrvax' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:3: 'prervax' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:3: 'postrvax' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:3: 'othervax' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:5: 'quotervax' is not in tools/lint/markdown-whitelist.yaml.\n"
+      },
+      "sudachi": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "Markdown whitelist violations:\n- docs/sample.md:3: 'leftrvax' (english) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:3: 'prervax' (english) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:3: 'postrvax' (english) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:3: 'othervax' (english) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:5: 'quotervax' (english) is not in tools/lint/markdown-whitelist.yaml.\n"
+      }
+    }
+  },
+  "crlfRanges": [
+    [
+      73,
+      82
+    ]
+  ],
+  "refused": {
+    "repeatedInSameCell": {
+      "reason": "ambiguous-diagnostics",
+      "originalDiagnosticsRetained": true
+    },
+    "repeatedInNeighbor": {
+      "reason": "ambiguous-diagnostics",
+      "originalDiagnosticsRetained": true
+    },
+    "unpositionedJapanese": {
+      "reason": "ambiguous-diagnostics",
+      "originalDiagnosticsRetained": true
+    },
+    "wrongCell": {
+      "reason": "target-mismatch",
+      "originalDiagnosticsRetained": true
+    },
+    "missingAttribution": {
+      "reason": "invalid-block",
+      "originalDiagnosticsRetained": true
+    },
+    "twoInOneCell": {
+      "reason": "invalid-block",
+      "originalDiagnosticsRetained": true
+    },
+    "inlineMarkup": {
+      "reason": "invalid-block",
+      "originalDiagnosticsRetained": true
+    },
+    "priorLink": {
+      "reason": "ambiguous-lines",
+      "originalDiagnosticsRetained": true
+    }
+  },
+  "simulatedDiagnostics": {
+    "missingColumn": "ambiguous-diagnostics",
+    "truncated": "ambiguous-diagnostics",
+    "changedOutside": "diagnostics-changed"
+  }
+}

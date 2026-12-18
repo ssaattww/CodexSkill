@@ -45,6 +45,14 @@ def main() -> int:
         default=str(Path(__file__).resolve().parents[3]),
         help="CodexSkill repository root. Defaults to the helper location.",
     )
+    parser.add_argument(
+        "--recheck-file",
+        action="append",
+        default=[],
+        metavar="PATH",
+        help=("Also run ordinary lint on this affected Markdown path, relative to the target repository root. "
+              "Does not grant a quotation exception."),
+    )
     args = parser.parse_args()
 
     try:
@@ -100,7 +108,13 @@ def main() -> int:
         repo_root,
     )
 
-    if not markdown_files:
+    affected = normalize_markdown_files(
+        [str(repo_root / name) for name in args.recheck_file], extraction["deleted"], cwd, repo_root,
+    )
+    # Check additional documents independently. Their early failure must not
+    # stop cspell or truncate diagnostics for files in the original edit.
+    groups = ([markdown_files] if markdown_files else []) + [[file] for file in affected if file not in markdown_files]
+    if not groups:
         return emit(
             state="skip",
             message="markdown-word-checker hook found no existing repo-local Markdown files.",
@@ -111,8 +125,11 @@ def main() -> int:
             },
         )
 
-    lint_result = run_focused_lint(Path(args.codexskill_root), repo_root, markdown_files)
-    decision = "block" if lint_result["state"] in {"unsupported", "failed gate", "needs user review"} else None
+    results = [run_focused_lint(Path(args.codexskill_root), repo_root, group) for group in groups]
+    blocking = {"unsupported", "failed gate", "needs user review"}
+    lint_result = (next((result for result in results if result["state"] in blocking), None)
+                   or next((result for result in results if result["state"] == "pass"), results[0]))
+    decision = "block" if lint_result["state"] in blocking else None
     message = lint_result["message"]
 
     return emit(
@@ -120,10 +137,10 @@ def main() -> int:
         message=message,
         details={
             "repo_root": str(repo_root),
-            "target_files": markdown_files,
+            "target_files": [file for group in groups for file in group],
             "classification": lint_result["state"],
             "reason": lint_result["reason"],
-            "commands": lint_result["commands"],
+            "commands": [command for result in results for command in result["commands"]],
             "risk": lint_result["risk"],
         },
         decision=decision,
