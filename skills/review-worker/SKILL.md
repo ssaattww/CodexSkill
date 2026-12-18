@@ -70,6 +70,8 @@ At minimum evaluate:
 - report, tracking, and documentation accuracy,
 - regression and maintainability risks.
 
+When reviewing design diagrams with implementation mappings, check the traceability rules for design documents: exact function names in processing blocks, matching processing and function names in the table directly below the diagram, verified definition references, explicit conceptual or unimplemented status, and diagram readability.
+
 For every required criterion, record one of:
 
 - `checked_no_finding`,
@@ -80,11 +82,28 @@ For every required criterion, record one of:
 
 Treat Windows startup under a standard (non-administrator) account as `held`, not as a finding or release gate, unless the current task explicitly requires that account type or the change makes the privilege boundary material. Record why it is deferred and what would make it necessary. This does not defer other required Windows checks.
 
+### Compare a rendered diagram with its accompanying table
+
+When a diagram has a correspondence table immediately below it, compare the rendered diagram and that table side by side at the same revision. A caption or legend may separate them; an unrelated table is not a correspondence table. Readability alone does not establish consistency.
+
+- Map the diagram's processing blocks and branches to the corresponding rows, then trace the rows back to the diagram. Compare processing names, owners, named classes or functions, inputs, processing order, branch conditions, and outputs. Follow the arrows; the row order of mutually exclusive branches is not execution order.
+- Flag contradictions. Also flag processing steps, branches, or inputs and outputs shown on only one side unless the document explains the intentional omission or grouping.
+- For each mismatch, use the finding's location and evidence to name the diagram file and block or branch, the document and table row (by label or line), and the specific difference. If the counterpart is missing, say which side has no counterpart.
+- If there is no accompanying correspondence table, record `not_applicable` for this check; do not require a new table. If the matching diagram rendering cannot be inspected, record `unexplored` with the reason instead of marking the comparison as checked.
+
 ## Findings
 
 Each finding must include identity, severity, origin, location, description, impact, evidence, and required action. Do not hide uncertainty or convert missing evidence into success.
 
 Finding identity and severity are continuity-bearing review data. Fix verification and report consolidation must preserve them unless an explicit reclassification record is supplied. When a downstream report contains a severity transcription error, preserve the historical report and publish a current erratum identifying the source severity and the incorrect downstream value.
+
+### Pre-freeze normal-report corrections
+
+When a review identifies a possible report-only error, first establish that it is in a current normal report and that the independent-final-review freeze has not started. A direct correction is eligible only when supplied evidence supports it, the exact proposed wording/diff leaves implementation, specification, verification scope/results, target HEAD, finding identity/severity/required action, verdict, rationale, and review coverage unchanged, and the parent explicitly assigns you as the sole editor of that report section with edit authority. This assignment does not grant ownership of another reviewer's section or permission to alter a fixed template's headings/order or preserve-protected content. Keep that assignment until read-back succeeds or an abort is recorded; during that interval, the parent and every other role must refrain from editing or freezing the same report.
+
+Do not edit GitHub comments, historical reports/evidence, parent-owned `Dispatch profile` or authorization fields, another owner's section, or a frozen/post-freeze report. If authority, the base version, or freeze state is unavailable; evidence is insufficient; or the proposed change affects a technical or review conclusion, return it to the parent and the responsible implementation, verification, or review owner. Do not overwrite a concurrent version. A pre-save version check followed by unconditional persistence is prohibited: require an atomic conditional save against the base version or a persistence-target exclusive lock that is confirmed and held through save and read-back. If neither mechanism is available, abort without editing and return the report to its existing owner. A correction is not a review verdict or validation result; resume the existing review workflow after the parent receives the correction record.
+
+For authorized corrections, record one item per finding ID, each with its reason, evidence reference, and before/after diff. Corrections batched into one persistence operation must all derive from the same base version. Record the base version, technical target HEAD, saved version, and read-back result once as shared batch metadata. Recheck the pre-freeze state and enforce the conditional save or confirmed persistence lock at the actual write. Read the saved report back from its persistence source and verify the resulting version/content, intended-only diff, and each evidence-reference association before ending the exclusive assignment. Report `complete` only after that read-back succeeds; otherwise record `stopped` and abort with the mismatch or blocker before releasing the assignment.
 
 ## Finding closure readiness
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Manual Reproduction Investigator"
+  short_description: "Isolate the smallest observed set of working changes"
+  default_prompt: "Use $manual-reproduction-investigator to reproduce the intended behavior and isolate which changes it requires."

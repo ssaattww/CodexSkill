@@ -2,7 +2,7 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-11-26
+- Updated: 2026-12-16
 
 ## Phase 1: 契約・設計
 
@@ -166,3 +166,57 @@
   - 技術 HEAD `522403500da83fba191fb5fd7c8a1885d15ffa60` の公式固定版導入、照合、再利用を検証し、通常レビュー `pass_with_held`、必須指摘0件を親が原文確認（応答 01a21718-1626-7105-a7c0-727a09d78b79、GPT-6.2 Sol High 指定）。公開 HEAD の pull_request CI 2件と push CI 1件は成功
   - 通常統合報告: `reports/task-t-009-pr100-normal-consolidated-20261126091619.md`（親による原文確認を反映）
   - 残り: 非製品3ファイルの保存コミットと通常 push（親承認済み）、同一 candidate HEAD の全体検証・自動 CI 記録、後続通常レビュー。その後に review-enforcer が予約・凍結と独立最終レビューを扱う。独立最終報告予約・作成、マージ、手動 CI、Duck 依存 pin は未実施
+
+## Phase 14: Issue #76 設計書テンプレートの後継候補
+
+- Status: In Progress（通常レビュー pass、独立最終レビュー待ち）
+- Task: T-010 / Issue #76
+- PR: #123 (Draft; PR #110 の後継)
+- Notes:
+  - テンプレートと既存 Draw.io 図を維持し、コード引用の短いルール・実例を追加した
+  - 通常レビュー結果と検証根拠: `reports/issue-76-pr123-normal-review-20261128141514.md`
+  - `09bd446b0a143ab735d7ae9c5985a320a2f96d63` に対応する pull_request CI 46153015802、46153015881 は成功
+  - 次は親が独立最終レビューを手配する。予約・独立レビュー・マージは未実施
+
+## Phase 15: Issue #104 調査担当向け図出力指示の後継候補
+
+- Status: In Progress（通常レビュー `pass_with_held`、独立最終レビュー待ち）
+- Task: T-011 / Issue #104
+- PR: #124 (Draft)
+- Notes:
+  - Phase 14 / T-010 の Issue #76 記録を保持し、別枠で後継候補を追跡する
+  - 基点 `e401662491695e51d0b8a2d8771c8426dd2b01f1`。承認済み技術差分は旧固定版と同一の1行のみ
+  - 比較値・行 SHA-256 と旧レビュー／CIを流用しない境界は `tasks/tasks-status.md` に記録
+  - 通常レビュー（必須指摘0件）・自動CIの根拠: `reports/issue-104-pr124-normal-review-20261128154105.md`。対象 `79a1a7bec803942d50e0b71c638bf97a6e211a60`、報告保存後のHEADのCIは未確認
+  - 独立最終レビュー・予約は未実施。最終マージは親が扱う
+
+## Phase 16: Issue #117 文書配置ガイダンスの後継候補
+
+- Status: In Progress（通常レビュー `pass_with_held`、独立最終レビュー前の準備）
+- Task: T-012 / Issue #117
+- PR: #125 (Draft; PR #120 の後継)
+- Notes:
+  - Phase 14 / T-010 と Phase 15 / T-011 の既存記録を保持し、#117を別枠で追跡する
+  - 基点 `7d43d1d8b5b51d01c3598f32e4da6d34dd3cdc71`。旧技術版の配置規則と最新mainの変更を保持し、指定referenceのみ英訳
+  - 通常レビュー（必須指摘0件）と検証根拠: `reports/issue-117-pr125-normal-review-20261128180938.md`。対象 `4c530b863d0289c70c04773a5ff239ae064f72fd` の自動CI 46173819146、46173819170 は成功。報告保存後のHEADのCIは記録作成時点で未確認
+  - 旧通常・独立レビューを流用しない。独立最終レビュー・予約・マージは未実施
+
+## Phase 17: Issue #136 設計書の実例・作図・レビュー
+
+- Status: In Progress（現版の通常再レビュー合格・必須指摘0件。親の画像確認済み。独立最終レビュー前の準備）
+- Task: T-013 / Issue #136
+- PR: #137 (Draft)
+- Notes:
+  - 技術 HEAD `1a2a8692576937fec19e3e015d0fd1a6098d7654` の通常レビュー・自動 CI・画像照合を、[通常統合報告](../reports/issue-136-pr137-normal-consolidated-20261205.md)に記録。
+  - 親担当は公開原本から独自に描画した24ページと変更5図の単体を目視済み。独立レビューは未予約・未実施。
+
+## Phase 18: Markdown 用語検査の導入
+
+- Status: In Progress（先行版の独立最終レビューは不合格。修正差分の必須指摘は解消、Windows と利用先 CI が残る）
+- Task: T-014 / Issue #87
+- Design: `design/markdown-word-check-bootstrap-design.md`
+- PR: #88 (Draft)
+- Notes:
+  - 既定は計画だけ。明示導入は対象のコミットを専用作業場所へコピーし、その中だけに資産を配置する。元の利用先は変更しない。
+  - Linux の実属性で8資産、診断3件、外部参照なし、元の状態不変を確認。Windows の現行版と利用先の CI は未確認。
+  - 既存の用語検査は再利用する。CodexSkill 自身への導入、既存の利用先への移行、公開は含まない。

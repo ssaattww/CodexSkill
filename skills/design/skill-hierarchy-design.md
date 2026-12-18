@@ -22,6 +22,7 @@ ChatGPT wrapperは別workerまたはsub-agentを起動しない。Codex向けwra
 ```text
 親非依存core Skill
 ├─ work-context-manager
+├─ manual-reproduction-investigator
 ├─ implementation-worker
 ├─ review-worker
 └─ report-writer
@@ -53,6 +54,8 @@ consumer repository には CodexSkill checkout 自身またはその配下を指
 - `work-context-manager`
   - authority、scope、target identity、development policy、validation target、current-HEAD CI evidence、write boundaryを解決する
   - 実tool capabilityから`verification_capability`を`local_execution_available`または`remote_ci_only`として解決する
+- `manual-reproduction-investigator`
+  - 以前できた動作が現在できないとき、手動で成功を再現し、その成功に必要だった変更を比較試行で絞る。担当選定・実装・レポート保存は既存の担当に残す。
 - `implementation-worker`
   - initial implementationとreview follow-upを実行する
   - routeに共通のvalidation evidenceを返し、runtime別のCI待機規則を保持しない
@@ -131,6 +134,7 @@ CIを発火するpush前には該当local validationをGreenにする。inner lo
 development-orchestrator [親]
 ├─ restart-handover-manager
 ├─ work-context-manager
+├─ manual-reproduction-investigator [過去の成功と現在の失敗を比較する調査時のみ、選定済みの担当が使用]
 ├─ task-consistency-manager
 ├─ design-doc-maintainer
 │  ├─ codex-delegation-executor
@@ -472,6 +476,8 @@ Release時の共通file複製とrepository相対link書換は行わない。
 
 ## 標準作業手順
 
+配置未決定の新規文書は、作成前に`design-doc-maintainer`の配置指針を参照する。新規projectの初期文書と、既存projectで`task-consistency-manager`が新設する文書も対象とし、確定済みpathの通常更新には適用しない。この確認は配置のみを扱い、手順6の設計影響判定を置き換えない。
+
 1. workflow開始時にCodexSkillの鮮度を確認する。
 2. 再開時は`restart-handover-manager`で状態を復元する。
 3. `work-context-manager`でauthority、scope、target identity、development policy、validation target、write boundaryを解決する。
@@ -527,7 +533,7 @@ Release時の共通file複製とrepository相対link書換は行わない。
 | Skill | 役割 | 実行方式 |
 | --- | --- | --- |
 | `task-breakdown-planner` | issueをtaskとphaseへ分解する | 親が実行 |
-| `task-consistency-manager` | task、phase、実scopeを同期する | 親が実行 |
+| `task-consistency-manager` | task、phase、実scopeを同期する。配置未決定の新規文書は事前確認後に作成する | 親が実行 |
 | `progress-sync-manager` | report、tracking、実結果を同期する | 親が実行 |
 | `restart-handover-manager` | recorded stateから再開位置を復元する | 親が実行 |
 | `handover-memo-writer` | 別chat向けhandover memoを作成する | 親が実行 |
@@ -536,7 +542,7 @@ Release時の共通file複製とrepository相対link書換は行わない。
 
 | Skill | 役割 | 実行方式 |
 | --- | --- | --- |
-| `design-doc-maintainer` | 設計影響と更新対象を判断する | 親が実行 |
+| `design-doc-maintainer` | 設計影響と更新対象を判断し、配置未決定の新規文書には配置指針を示す | 親が実行 |
 | `design-executor` | 決定済み設計変更を編集する | 親が実行 |
 | `tdd-executor` | 対象repositoryが要求するtest-first証拠をcore Skill経由で定義する | 親が実行 |
 | `implementation-executor` | executorを管理し、`implementation-worker`を呼び出すCodex wrapper | 親が実行 |
@@ -546,7 +552,7 @@ Release時の共通file複製とrepository相対link書換は行わない。
 | Skill | 役割 | 実行方式 |
 | --- | --- | --- |
 | `review-enforcer` | reviewer identity、通常review cycle、pre-freeze reservation、独立最終review、report-attestation gateを管理するCodex wrapper | 親が実行、reviewはsub-agent |
-| `markdown-word-checker` | Markdown lintと表記ルールを検証する | 親が実行 |
+| `markdown-word-checker` | Markdown lintと表記ルールを検証し、未導入リポジトリへ安全なrepo-local bootstrapを提供する | 親が実行 |
 | `feedback-coding-standards-enforcer` | coding standardを検証する | 親が実行 |
 | `feedback-issue-intake-fallback-manager` | Issue取得失敗時に要件を確保する | 親が実行 |
 
