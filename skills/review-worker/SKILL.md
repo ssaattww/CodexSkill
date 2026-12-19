@@ -32,6 +32,14 @@ Required input includes:
 
 Inspect the accepted scope, requirements, design, entire diff, every changed file, direct dependencies, tests, configuration, workflows, reports, tracking, and current-HEAD evidence.
 
+During this first pass, group affected paths by shared failure mechanism.
+Trace their direct callers and dependencies and inspect sibling operations
+that share each mechanism. For example, follow all affected reads and writes
+of shared state across asynchronous boundaries, not just the first failing
+path. Record the groups and direct dependencies covered; mark uninspected
+required areas as `unexplored`. Return the findings together for this reviewed
+HEAD, retaining each finding's identity and severity.
+
 ### Fix verification
 
 Verify each applicable finding by identity and reviewed HEAD. Inspect the fix diff, direct impact, affected contract, and sibling cases of the same defect class. Also inspect newly changed areas for additional defects.
