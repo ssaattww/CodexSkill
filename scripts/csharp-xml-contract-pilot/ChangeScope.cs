@@ -7,7 +7,8 @@ using Microsoft.CodeAnalysis.Text;
 /// <summary>追跡済みの旧ソースと比較し、宣言のヘッダーまたはXMLコメントが変わった位置を返します。</summary>
 internal sealed class ChangeScope
 {
-    private readonly record struct DeclarationShape(string Owner, int Kind, string Header, string Documentation);
+    private readonly record struct DeclarationShape(string Owner, int Kind, string Header, string Documentation,
+        bool PartialAccessorImplementation);
 
     private static readonly StringComparer Paths = OperatingSystem.IsWindows()
         ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
@@ -86,7 +87,11 @@ internal sealed class ChangeScope
         var documentation = string.Concat(node.GetLeadingTrivia()
             .Where(t => t.GetStructure() is DocumentationCommentTriviaSyntax)
             .Select(t => t.ToFullString().ReplaceLineEndings("\n")));
-        return new(owner, node.RawKind, header, documentation);
+        var partialAccessorImplementation = node is BasePropertyDeclarationSyntax property &&
+            property.Modifiers.Any(SyntaxKind.PartialKeyword) &&
+            (boundary.IsKind(SyntaxKind.EqualsGreaterThanToken) ||
+                property.AccessorList?.Accessors.Any(a => a.Body != null || a.ExpressionBody != null) == true);
+        return new(owner, node.RawKind, header, documentation, partialAccessorImplementation);
     }
 
     private static string Tokens(IEnumerable<SyntaxToken> tokens) => string.Concat(tokens.Select(Token));

@@ -43,7 +43,7 @@ public sealed class ContractCheck : DiagnosticAnalyzer
             if (container.DeclaredAccessibility != Accessibility.Public) return;
         if (s is IMethodSymbol m && (m.PartialDefinitionPart != null ||
             m.MethodKind is not (MethodKind.Ordinary or MethodKind.Constructor or MethodKind.UserDefinedOperator or MethodKind.Conversion))) return;
-        if (s is IEventSymbol { PartialDefinitionPart: not null }) return;
+        if (s is IEventSymbol { PartialDefinitionPart: not null } or IPropertySymbol { PartialDefinitionPart: not null }) return;
         // Positional record properties and synthesized type-level constructors belong to the type's XML.
         if (s is IPropertySymbol && s.DeclaringSyntaxReferences.All(r => r.GetSyntax(ctx.CancellationToken) is ParameterSyntax)) return;
         if (s is IMethodSymbol { MethodKind: MethodKind.Constructor } && s.DeclaringSyntaxReferences.All(r => r.GetSyntax(ctx.CancellationToken) is TypeDeclarationSyntax)) return;
@@ -96,6 +96,7 @@ public sealed class ContractCheck : DiagnosticAnalyzer
     private static ISymbol? PartialImplementation(ISymbol symbol) => symbol switch {
         IMethodSymbol m => m.PartialImplementationPart,
         IEventSymbol e => e.PartialImplementationPart,
+        IPropertySymbol p => p.PartialImplementationPart,
         _ => null,
     };
 
