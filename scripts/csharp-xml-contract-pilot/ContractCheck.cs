@@ -4,6 +4,8 @@ using System.Xml.XPath;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.FlowAnalysis;
+using Microsoft.CodeAnalysis.Operations;
 using Slot = (string tag, string? name);
 
 /// <summary>変更した公開宣言のXML契約欄を、明示的な試行時だけ確認します。</summary>
@@ -28,7 +30,7 @@ public sealed class ContractCheck : DiagnosticAnalyzer
             var config = start.Options.AnalyzerConfigOptionsProvider.GlobalOptions;
             if (!config.TryGetValue("build_property.KcsXmlPilotManifest", out var input)) return;
             var scope = ChangeScope.Read(start.Compilation, start.Options.AdditionalFiles, input, start.CancellationToken);
-            start.RegisterSymbolAction(ctx => Check(ctx, scope), SymbolKind.NamedType, SymbolKind.Method, SymbolKind.Property);
+            start.RegisterSymbolAction(ctx => Check(ctx, scope), SymbolKind.NamedType, SymbolKind.Method, SymbolKind.Property, SymbolKind.Event);
         });
     }
 
@@ -39,13 +41,17 @@ public sealed class ContractCheck : DiagnosticAnalyzer
             s.DeclaringSyntaxReferences.IsEmpty) return;
         for (var container = s.ContainingType; container != null; container = container.ContainingType)
             if (container.DeclaredAccessibility != Accessibility.Public) return;
-        if (s is IMethodSymbol { MethodKind: not (MethodKind.Ordinary or MethodKind.Constructor or MethodKind.UserDefinedOperator or MethodKind.Conversion) }) return;
+        if (s is IMethodSymbol m && (m.PartialDefinitionPart != null ||
+            m.MethodKind is not (MethodKind.Ordinary or MethodKind.Constructor or MethodKind.UserDefinedOperator or MethodKind.Conversion))) return;
+        if (s is IEventSymbol { PartialDefinitionPart: not null }) return;
         // Positional record properties and synthesized type-level constructors belong to the type's XML.
         if (s is IPropertySymbol && s.DeclaringSyntaxReferences.All(r => r.GetSyntax(ctx.CancellationToken) is ParameterSyntax)) return;
         if (s is IMethodSymbol { MethodKind: MethodKind.Constructor } && s.DeclaringSyntaxReferences.All(r => r.GetSyntax(ctx.CancellationToken) is TypeDeclarationSyntax)) return;
         var where = scope.FindChangedDeclaration(s, ctx.CancellationToken);
+        if (where == null && PartialImplementation(s) is {} implementation)
+            where = scope.FindChangedDeclaration(implementation, ctx.CancellationToken);
         if (where == null) return;
-        var fields = Fields(s).ToArray();
+        var fields = ApplicableFields(s, ctx.Compilation, ctx.CancellationToken).ToArray();
         if (fields.Length == 0) return;
         var (doc, _) = ReadDoc(s, ctx.CancellationToken);
         // Existing missing-summary/XML rules retain ownership of undocumented members.
@@ -87,6 +93,82 @@ public sealed class ContractCheck : DiagnosticAnalyzer
         }
     }
 
+    private static ISymbol? PartialImplementation(ISymbol symbol) => symbol switch {
+        IMethodSymbol m => m.PartialImplementationPart,
+        IEventSymbol e => e.PartialImplementationPart,
+        _ => null,
+    };
+
+    // Only count reachable direct throws of a constructed type. Calls and nested functions have their own contract.
+    private static IEnumerable<Slot> ApplicableFields(ISymbol symbol, Compilation compilation, CancellationToken ct)
+    {
+        foreach (var field in Fields(symbol)) yield return field;
+        IEnumerable<IMethodSymbol> methods = (PartialImplementation(symbol) ?? symbol) switch {
+            IMethodSymbol m => [m],
+            IPropertySymbol p => new[] { p.GetMethod, p.SetMethod }.OfType<IMethodSymbol>()
+                .Where(m => m.DeclaredAccessibility == Accessibility.Public),
+            IEventSymbol e => new[] { e.AddMethod, e.RemoveMethod }.OfType<IMethodSymbol>(),
+            _ => []
+        };
+        var found = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var method in methods.Where(m => !m.IsAsync))
+        foreach (var reference in method.DeclaringSyntaxReferences) {
+            if (!compilation.ContainsSyntaxTree(reference.SyntaxTree)) continue;
+            var declaration = reference.GetSyntax(ct);
+            if (!declaration.DescendantNodesAndSelf().Any(n => n is ThrowStatementSyntax or ThrowExpressionSyntax))
+                continue;
+            var model = compilation.GetSemanticModel(reference.SyntaxTree);
+            if (declaration.DescendantNodes(n => n is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax))
+                .Any(n => n is YieldStatementSyntax)) continue;
+            var graph = model.GetOperation(declaration, ct) switch {
+                IMethodBodyOperation m => ControlFlowGraph.Create(m, ct),
+                IConstructorBodyOperation c => ControlFlowGraph.Create(c, ct),
+                IBlockOperation { Parent: null } b => ControlFlowGraph.Create(b, ct), // expression-bodied property getter
+                _ => null
+            };
+            if (graph == null) continue;
+            foreach (var block in graph.Blocks) {
+                if (!block.IsReachable || block.FallThroughSuccessor?.Semantics != ControlFlowBranchSemantics.Throw) continue;
+                var value = block.BranchValue;
+                while (value is IConversionOperation conversion) value = conversion.Operand;
+                if (value is not IObjectCreationOperation { Type: INamedTypeSymbol type } creation ||
+                    type.GetDocumentationCommentId() is not {} id || HandledOrUncertain(creation.Syntax, type, model, ct)) continue;
+                if (found.Add(id)) yield return ("exception", id);
+            }
+        }
+    }
+
+    private static bool HandledOrUncertain(SyntaxNode creation, INamedTypeSymbol thrown, SemanticModel model, CancellationToken ct)
+    {
+        // Exceptions raised while evaluating catch filters are swallowed by the runtime.
+        if (creation.Ancestors().Any(n => n is CatchFilterClauseSyntax)) return true;
+        // Roslyn marks catch blocks reachable even if their try is empty. Require a direct witness.
+        foreach (var handler in creation.Ancestors().OfType<CatchClauseSyntax>()) {
+            if (handler.Parent is not TryStatementSyntax owner || owner.Catches[0] != handler || handler.Filter != null ||
+                owner.Block.Statements is not [ThrowStatementSyntax { Expression: {} expr }] ||
+                model.GetOperation(expr, ct) is not IObjectCreationOperation { Type: INamedTypeSymbol actual } ||
+                (handler.Declaration is {} dec && !TypeCanBeCaught(actual, model.GetTypeInfo(dec.Type, ct).Type))) return true;
+        }
+        // A finally can replace the exception. A filtered catch might handle it. Do not guess.
+        foreach (var t in creation.Ancestors().OfType<TryStatementSyntax>()) {
+            if (t.Finally != null && !t.Finally.Span.Contains(creation.Span)) return true;
+            if (!t.Block.Span.Contains(creation.Span)) continue;
+            foreach (var c in t.Catches) {
+                var caught = c.Declaration is {} d ? model.GetTypeInfo(d.Type, ct).Type : null;
+                if (caught == null || caught.TypeKind == TypeKind.Error) return true;
+                if (TypeCanBeCaught(thrown, caught)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool TypeCanBeCaught(INamedTypeSymbol thrown, ITypeSymbol? caught)
+    {
+        for (var type = thrown; type != null; type = type.BaseType)
+            if (SymbolEqualityComparer.Default.Equals(type, caught)) return true;
+        return false;
+    }
+
     [Flags]
     private enum Pending { None = 0, ExternalXml = 1, Include = 2, UnreadableXml = 4, XPath = 8 }
 
@@ -110,17 +192,20 @@ public sealed class ContractCheck : DiagnosticAnalyzer
     }
 
     private static bool IsSlot(XElement e, Slot s) =>
-        e.Name == s.tag && (s.name == null || (string?)e.Attribute("name") == s.name);
+        e.Name == s.tag && (s.name == null || (string?)e.Attribute(s.tag == "exception" ? "cref" : "name") == s.name);
 
     // The SDK renders the first returns/value, and the first param/typeparam for a given name.
     private static XElement? FirstSlot(XElement doc, Slot field) =>
         doc.Elements(field.tag).FirstOrDefault(e => IsSlot(e, field));
 
     private static bool AnyMatch(XElement doc, IEnumerable<Slot> fields) =>
-        fields.Any(f => FirstSlot(doc, f) is {} e &&
-           (!string.IsNullOrWhiteSpace(e.Value) || e.Descendants().Any(n =>
-               (n.Name == "see" && (n.Attribute("cref") != null || n.Attribute("langword") != null || IsLink(n)))
-               || ((n.Name == "paramref" || n.Name == "typeparamref") && n.Attribute("name") != null))));
+        fields.Any(f => {
+            var matches = doc.Elements(f.tag).Where(e => IsSlot(e, f));
+            return (f.tag == "exception" ? matches : matches.Take(1)).Any(e =>
+                !string.IsNullOrWhiteSpace(e.Value) || e.Descendants().Any(n =>
+                    (n.Name == "see" && (n.Attribute("cref") != null || n.Attribute("langword") != null || IsLink(n)))
+                    || ((n.Name == "paramref" || n.Name == "typeparamref") && n.Attribute("name") != null)));
+        });
 
     private static bool IsLink(XElement see) =>
         (string?)see.Attribute("href") is {} url && !string.IsNullOrWhiteSpace(url) &&
@@ -140,7 +225,7 @@ public sealed class ContractCheck : DiagnosticAnalyzer
         var definition = owner.OriginalDefinition;
         if (!path.Add(definition)) return null;
         try {
-            var fields = Fields(owner).ToArray();
+            var fields = ApplicableFields(owner, compilation, cancellationToken).ToArray();
             var pendingFirst = Pending.None;
             var pendingAnySlot = Pending.None;
             var pendingAnywhere = Pending.None;
@@ -153,7 +238,7 @@ public sealed class ContractCheck : DiagnosticAnalyzer
                     pendingFirst |= unresolved;
                 } else if (ContextElement(location, doc) is {} slot) {
                     if (fields.Any(f => IsSlot(slot, f))) pendingAnySlot |= unresolved;
-                    if (fields.Any(f => FirstSlot(doc, f) == slot)) pendingFirst |= unresolved;
+                    if (fields.Any(f => f.tag == "exception" ? IsSlot(slot, f) : FirstSlot(doc, f) == slot)) pendingFirst |= unresolved;
                 }
             }
 
@@ -186,7 +271,7 @@ public sealed class ContractCheck : DiagnosticAnalyzer
             if (raw == null) {
                 // An explicitly requested source may itself inherit from an undocumented override
                 // or interface implementation. Reuse that chain without requiring it to write a tag.
-                if (donor is not (IMethodSymbol or IPropertySymbol) || !ImplicitSources(donor).Any()) continue;
+                if (donor is not (IMethodSymbol or IPropertySymbol or IEventSymbol) || !ImplicitSources(donor).Any()) continue;
                 raw = new XElement("member", new XElement("inheritdoc"));
             }
             var inherited = Expand(donor is INamedTypeSymbol ? definition : donor, raw, compilation, path, cancellationToken);
@@ -272,6 +357,8 @@ public sealed class ContractCheck : DiagnosticAnalyzer
 
         var parent = ContextElement(link, doc)!;
         // With no requested path, infer the corresponding donor element and take only its contents.
+        if (parent.Name == "exception")
+            return new(inherited.Elements("exception").Where(e => (string?)e.Attribute("cref") == (string?)parent.Attribute("cref")).SelectMany(e => e.Nodes()).ToArray());
         if (IsContract(parent)) {
             var mapped = bindings.Where(b => IsSlot(parent, b.Local)).Select(b => b.Donor).ToArray();
             return new(inherited.Elements().Where(e => mapped.Any(s => IsSlot(e, s))).SelectMany(e => e.Nodes()).ToArray());
@@ -329,6 +416,7 @@ public sealed class ContractCheck : DiagnosticAnalyzer
         ISymbol? parent = s switch {
             IMethodSymbol m => m.OverriddenMethod,
             IPropertySymbol p => p.OverriddenProperty,
+            IEventSymbol e => e.OverriddenEvent,
             _ => null
         };
         if (parent != null) yield return parent;

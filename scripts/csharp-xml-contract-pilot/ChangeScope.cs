@@ -40,7 +40,8 @@ internal sealed class ChangeScope
                 cancellationToken: cancellationToken).GetRoot(cancellationToken);
             scope.previous[cells[0]] = oldRoot.DescendantNodes()
                 .Where(node => node is BaseTypeDeclarationSyntax or DelegateDeclarationSyntax or
-                    BaseMethodDeclarationSyntax or PropertyDeclarationSyntax or IndexerDeclarationSyntax)
+                    BaseMethodDeclarationSyntax or PropertyDeclarationSyntax or IndexerDeclarationSyntax or
+                    EventDeclarationSyntax or EventFieldDeclarationSyntax)
                 .Select(Shape).ToHashSet();
         }
         return scope;
@@ -55,6 +56,8 @@ internal sealed class ChangeScope
         foreach (var reference in symbol.DeclaringSyntaxReferences) {
             if (!previous.TryGetValue(reference.SyntaxTree.FilePath, out var baseline)) continue;
             var declaration = reference.GetSyntax(cancellationToken);
+            if (declaration is VariableDeclaratorSyntax { Parent.Parent: EventFieldDeclarationSyntax eventField })
+                declaration = eventField;
             if (baseline.Contains(Shape(declaration))) continue;
             return symbol.Locations.FirstOrDefault(l => l.SourceTree == reference.SyntaxTree &&
                 declaration.Span.Contains(l.SourceSpan)) ?? declaration.GetLocation();
@@ -75,6 +78,7 @@ internal sealed class ChangeScope
             BaseMethodDeclarationSyntax m => m.Body?.OpenBraceToken ?? m.ExpressionBody?.ArrowToken ?? default,
             PropertyDeclarationSyntax p => p.AccessorList?.OpenBraceToken ?? p.ExpressionBody?.ArrowToken ?? default,
             IndexerDeclarationSyntax i => i.AccessorList?.OpenBraceToken ?? i.ExpressionBody?.ArrowToken ?? default,
+            EventDeclarationSyntax e => e.AccessorList?.OpenBraceToken ?? default,
             _ => default
         };
         var header = Tokens(node.DescendantTokens().TakeWhile(token =>
