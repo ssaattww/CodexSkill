@@ -1,0 +1,26 @@
+<Project>
+  <PropertyGroup>
+    <KcsXmlPilotLoaded>$(KcsXmlPilotSession)</KcsXmlPilotLoaded>
+  </PropertyGroup>
+
+  <Target Name="KcsXmlPilotConfigure" BeforeTargets="PrepareForBuild" Condition="'$(IsTestProject)' != 'true'">
+    <Error Condition="!Exists('$(KcsXmlPilotAnalyzer)') or !Exists('$(KcsXmlPilotManifest)')" Text="XML pilot inputs are missing." />
+    <Error Condition="'$(KcsXmlPilotSarif)' != '' and '$(ErrorLog)' != ''"
+      Text="The pilot did not replace an existing SARIF output." />
+    <Error Condition="'$(RunAnalyzers)' == 'false' or '$(RunAnalyzersDuringBuild)' == 'false' or '$(GenerateMSBuildEditorConfigFile)' == 'false'"
+      Text="XML pilot requires build analyzers and their generated configuration." />
+
+    <PropertyGroup>
+      <ErrorLog Condition="'$(KcsXmlPilotSarif)' != ''">$(KcsXmlPilotSarif)</ErrorLog>
+    </PropertyGroup>
+    <ItemGroup>
+      <DocFileItem Include="$(KcsXmlPilotManifest).$(TargetFramework).xml"
+        Condition="'@(DocFileItem)' == '' and '$(KcsXmlPilotGenerateXml)' == 'true'" />
+      <Analyzer Include="$(KcsXmlPilotAnalyzer)" />
+      <AdditionalFiles Include="$(KcsXmlPilotManifest)" />
+      <CompilerVisibleProperty Include="KcsXmlPilotManifest" />
+    </ItemGroup>
+    <Error Condition="'@(DocFileItem)' == ''"
+      Text="XML pilot requires existing XML documentation generation. In an isolated copy, optionally run with --generate-xml." />
+  </Target>
+</Project>

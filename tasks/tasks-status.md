@@ -2,9 +2,19 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-12-16
+- Updated: 2026-12-18
 
 ## In Progress
+
+- T-015: Issue #148 変更した公開C#宣言のXML検査を任意試行する
+  - Status: In Progress（既定OFFの隔離試行、レビュー用候補）
+  - Phase: Phase 19
+  - Issue: #148（親 #42）
+  - Estimate: S
+  - Depends on: .NET 10 SDK、V6のXML契約判定、利用側のGit差分
+  - Scope: 変更した非テスト公開宣言の確定不足と解決保留を区別。既存CI、配布、親 #42 全件は対象外
+  - Exit Criteria: 既定OFF、未変更・テストの対象外、固定実プロジェクトの確定不足・解決保留を確認し、独立レビューを通す
+  - Output: [試行の使い方](../scripts/csharp-xml-contract-pilot/README.md)
 
 - T-014: 他のリポジトリへ Markdown 用語検査を導入する
   - Status: Linux の専用作業場所への導入と診断を確認。先行版の独立最終レビューは不合格。修正差分の必須指摘は解消。Windows 実機、既存の利用先への反映、利用先の CI は未確認
