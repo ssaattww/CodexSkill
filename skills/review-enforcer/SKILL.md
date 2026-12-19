@@ -81,11 +81,21 @@ If the independent review finds required changes, keep its evidence and the same
 
 ## Codex reviewer lifecycle
 
+Apply the caller's [review budget](../execution-cost-stabilizer/SKILL.md#review-budget) before starting and while waiting for each initial review, fix verification, or independent closure. A return through implementation does not reset it.
+
 ### Normal review cycle
 
 Use one dedicated reviewer sub-agent for initial review and fix verification while available. Create that reviewer through `sub-agent-task-manager` with decomposition forbidden and normal persistence. Preserve truthful decomposability, finding identity, reviewed HEAD, selected criteria, held/unexplored items, fix context, reviewer identity, and original runtime-profile/observability evidence.
 
 Persist normal-review and fix-verification reports, synchronize tracking, and commit all resulting repository changes before selecting the independent-final-review target. Push and CI waiting remain separate, verification-route-owned states.
+
+### Synchronize fixes by review batch
+
+Treat the required findings from one reviewer response on one reviewed HEAD as one batch. Keep one entry per finding ID in the completeness matrix, with its source severity, required actions, evidence, and disposition. Do not mark a finding closed from the implementation report.
+
+Before the next fix verification, synchronize the normal reports, task and phase tracking, and any required normal handoff together once for the batch. Use one review-target commit for those records rather than an administrative commit per finding. Keep any separate implementation, test, or checkpoint commits required by repository policy.
+
+If work stops early, record the incomplete batch, missing evidence, and next action at the handoff. Resume the existing batch rather than opening another. Do not request closure with a missing matrix cell. Do not combine different review rounds or transfer a verdict to a different HEAD. Batching does not authorize repository writes during a freeze.
 
 ### Independent final review
 
@@ -114,7 +124,7 @@ If independent-final-review profile or role planning proposes Sol `xhigh`, Sol `
 6. Return required findings to the implementation flow.
 7. Reuse the normal reviewer for fix verification when available. For Astra, first obtain and enforce `sub-agent-task-manager`'s authorization-only result for this work-starting operation. Preserve original exact/unverified runtime-profile evidence; record `application_status: reused_existing_agent_profile` only for an invoked continuation.
 8. Before requesting finding closure, require a finding-by-finding completeness matrix covering every required action, production path, actual composition fixture, and focused evidence. Do not dispatch closure review while any cell is incomplete.
-9. After each fix, require route-appropriate validation, report/tracking synchronization, and a review-target commit before another normal-review round. On `local_execution_available`, do not wait for CI in this loop; on `remote_ci_only`, record matching current-HEAD CI after authorized push when required for formal verification.
+9. Validate the fixes through the required route and [synchronize the batch](#synchronize-fixes-by-review-batch) before the next normal fix verification. On `local_execution_available`, do not wait for CI in this loop; on `remote_ci_only`, record matching current-HEAD CI after authorized push when required for formal verification.
 10. After convergence, verify that the parent completed end-of-Issue Skill-gap decision, any in-scope `skill-authoring-wrapper` work, feedback classification/ledger synchronization, normal handoff persistence, reports, and tracking.
 11. If step 10 creates/discovers repository change, require route-appropriate validation, commit, and another normal review/fix-verification round. Do not freeze yet.
 12. Only after normal convergence with all pre-freeze work included, ensure every non-final repository change is committed. On local route, require the repository-defined full local gate before final push. Call `report-output-manager` reservation-only phase exactly once; record `reservation_owner: review-enforcer`, stable `reservation_identity`, `pre_reserved_report_path`, reservation evidence, and `reservation_state: metadata_only`; then freeze implementation HEAD.
