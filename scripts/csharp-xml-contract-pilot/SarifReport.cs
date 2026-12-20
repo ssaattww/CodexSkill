@@ -32,7 +32,14 @@ internal static class SarifReport
                 }
             }
 
-            foreach (var framework in frameworks.Except(reports.Keys, StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase))
+            var products = Directory.EnumerateFiles(args[1], "*.product-project")
+                .Select(path => Path.GetFileNameWithoutExtension(path));
+            var excluded = Directory.EnumerateFiles(args[1], "*.test-project")
+                .Select(path => Path.GetFileNameWithoutExtension(path))
+                .Except(products, StringComparer.OrdinalIgnoreCase);
+            var missing = frameworks.Except(reports.Keys.Concat(excluded), StringComparer.OrdinalIgnoreCase)
+                .Order(StringComparer.OrdinalIgnoreCase).ToArray();
+            foreach (var framework in missing)
                 runs.Add(Missing(framework));
 
             if (runs.Count == 0) return 0;
@@ -44,7 +51,7 @@ internal static class SarifReport
             };
             using var output = File.Open(args[0], FileMode.CreateNew, FileAccess.Write);
             JsonSerializer.Serialize(output, merged);
-            return 0;
+            return missing.Length == 0 ? 0 : 2;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
         {

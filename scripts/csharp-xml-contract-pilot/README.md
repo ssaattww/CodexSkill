@@ -31,6 +31,8 @@ bash /path/to/CodexSkill/scripts/csharp-xml-contract-pilot/run.sh \
 
 保留も確認するには、既存ディレクトリの新しいファイルを `KCS_XML_PILOT_SARIF` に指定します。既存の結果ファイルやプロジェクトの出力設定は上書きしません。複数のターゲットフレームワークをビルドするときは、それぞれの検査結果を指定した1ファイルにまとめます。途中でビルドが失敗した場合も、取得できた結果を保存します。複数対象の `run.id` はターゲットフレームワーク名です。結果を取得できなかった対象は `toolNotifications` に理由を記録し、`results` は付けません。`results: []` は取得できた結果に診断がない場合です。
 
+`TargetFrameworks` を使うプロジェクトで SARIF を指定し、非テストの対象に未検査があれば、ビルドに成功しても終了コードは `2` です。ビルド自体が失敗したときは、その終了コードを返します。今回のビルドで製品と判定した対象は、単独で評価するとテスト設定になる場合も検査が必要です。ビルド中に製品と判定されず、MSBuild がテストと確認した対象は未検査に数えません。
+
 ```sh
 KCS_XML_PILOT_SARIF=/tmp/contract-pilot.sarif \
   bash /path/to/CodexSkill/scripts/csharp-xml-contract-pilot/run.sh \

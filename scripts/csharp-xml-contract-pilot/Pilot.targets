@@ -3,7 +3,14 @@
     <KcsXmlPilotLoaded>$(KcsXmlPilotSession)</KcsXmlPilotLoaded>
   </PropertyGroup>
 
+  <Target Name="KcsXmlPilotExcludeTestFramework" BeforeTargets="PrepareForBuild"
+    Condition="'$(IsTestProject)' == 'true' and '$(KcsXmlPilotSarifDirectory)' != ''">
+    <Touch Files="$(KcsXmlPilotSarifDirectory)/$(TargetFramework).test-project" AlwaysCreate="true" />
+  </Target>
+
   <Target Name="KcsXmlPilotConfigure" BeforeTargets="PrepareForBuild" Condition="'$(IsTestProject)' != 'true'">
+    <Touch Files="$(KcsXmlPilotSarifDirectory)/$(TargetFramework).product-project" AlwaysCreate="true"
+      Condition="'$(KcsXmlPilotSarifDirectory)' != ''" />
     <Error Condition="!Exists('$(KcsXmlPilotAnalyzer)') or !Exists('$(KcsXmlPilotManifest)')" Text="XML pilot inputs are missing." />
     <Error Condition="'$(KcsXmlPilotSarif)' != '' and '$(ErrorLog)' != ''"
       Text="The pilot did not replace an existing SARIF output." />

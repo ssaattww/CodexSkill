@@ -110,7 +110,25 @@ if [[ "$loaded" != "$session" ]]; then
 fi
 status=0
 "${args[@]}" "$dotnet" build "$project" --no-restore || status=$?
-if [[ -n "$sarif_dir" ]] && ! "$dotnet" "$analyzer" "$sarif" "$sarif_dir" "$frameworks"; then
-    if (( status == 0 )); then status=2; fi
+if [[ -n "$sarif_dir" ]]; then
+    # Some projects dispatch only selected inner builds, so their test targets may not reach PrepareForBuild.
+    declare -A seen=()
+    while IFS= read -r -d ';' framework; do
+        framework=${framework#"${framework%%[![:space:]]*}"}
+        framework=${framework%"${framework##*[![:space:]]}"}
+        [[ "$framework" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]] || continue
+        key=${framework,,}
+        [[ ! ${seen[$key]+checked} ]] || continue
+        seen[$key]=1
+        [[ ! -f "$sarif_dir/$framework.sarif" && ! -f "$sarif_dir/$framework.test-project" &&
+            ! -f "$sarif_dir/$framework.product-project" ]] || continue
+        if is_test=$("${args[@]}" "$dotnet" msbuild "$project" -nologo "-p:TargetFramework=$framework" -getProperty:IsTestProject) &&
+            [[ ${is_test,,} == true ]]; then
+            touch -- "$sarif_dir/$framework.test-project" || :
+        fi
+    done < <(printf '%s;' "$frameworks")
+    if ! "$dotnet" "$analyzer" "$sarif" "$sarif_dir" "$frameworks"; then
+        if (( status == 0 )); then status=2; fi
+    fi
 fi
 exit "$status"
