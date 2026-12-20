@@ -71,7 +71,7 @@ fi
 check_path "$extensions"
 "$dotnet" build "$pilot/Pilot.csproj" --configfile "$pilot/NuGet.Config" --artifacts-path "$scratch/build" --disable-build-servers -v:q
 
-generate=false sarif=''
+generate=false sarif='' sarif_dir='' frameworks=''
 if [[ ${4:-} == --generate-xml ]]; then generate=true; fi
 if [[ -n ${KCS_XML_PILOT_SARIF:-} ]]; then
     sarif=$(realpath -m -- "$KCS_XML_PILOT_SARIF")
@@ -80,6 +80,12 @@ if [[ -n ${KCS_XML_PILOT_SARIF:-} ]]; then
         exit 2
     fi
     check_path "$sarif"
+    cross_targeting=$("$dotnet" msbuild "$project" -nologo -getProperty:IsCrossTargetingBuild)
+    if [[ "$cross_targeting" == true ]]; then
+        frameworks=$("$dotnet" msbuild "$project" -nologo -getProperty:TargetFrameworks)
+        sarif_dir="$scratch/sarif"
+        mkdir -- "$sarif_dir"
+    fi
 fi
 
 # Publish a complete, run-scoped import in this project's existing generated directory.
@@ -93,13 +99,18 @@ cat > "$shim" <<XML
 XML
 ln -- "$shim" "$shim.targets"
 installed="$shim.targets"
+analyzer="$scratch/build/bin/Pilot/debug/CodexSkill.CSharpXmlContractPilot.dll"
 args=(env "KcsXmlPilotSession=$session" "KcsXmlPilotProject=$project" "KcsXmlPilotTargets=$pilot/Pilot.targets"
-    "KcsXmlPilotAnalyzer=$scratch/build/bin/Pilot/debug/CodexSkill.CSharpXmlContractPilot.dll"
-    "KcsXmlPilotManifest=$manifest"
-    "KcsXmlPilotGenerateXml=$generate" "KcsXmlPilotSarif=$sarif")
+    "KcsXmlPilotAnalyzer=$analyzer" "KcsXmlPilotManifest=$manifest"
+    "KcsXmlPilotGenerateXml=$generate" "KcsXmlPilotSarif=$sarif" "KcsXmlPilotSarifDirectory=$sarif_dir")
 loaded=$("${args[@]}" "$dotnet" msbuild "$project" -nologo -getProperty:KcsXmlPilotLoaded)
 if [[ "$loaded" != "$session" ]]; then
     printf '%s\n' 'The selected project did not import the pilot. The selected project was not built.' >&2
     exit 2
 fi
-"${args[@]}" "$dotnet" build "$project" --no-restore
+status=0
+"${args[@]}" "$dotnet" build "$project" --no-restore || status=$?
+if [[ -n "$sarif_dir" ]] && ! "$dotnet" "$analyzer" "$sarif" "$sarif_dir" "$frameworks"; then
+    if (( status == 0 )); then status=2; fi
+fi
+exit "$status"

@@ -12,6 +12,7 @@
 
     <PropertyGroup>
       <ErrorLog Condition="'$(KcsXmlPilotSarif)' != ''">$(KcsXmlPilotSarif)</ErrorLog>
+      <ErrorLog Condition="'$(KcsXmlPilotSarifDirectory)' != ''">$(KcsXmlPilotSarifDirectory)/$(TargetFramework).sarif</ErrorLog>
     </PropertyGroup>
     <ItemGroup>
       <DocFileItem Include="$(KcsXmlPilotManifest).$(TargetFramework).xml"
