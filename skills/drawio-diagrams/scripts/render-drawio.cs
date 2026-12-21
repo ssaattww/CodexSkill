@@ -83,7 +83,7 @@ try
     var svg = Convert.FromBase64String(packed.Groups[1].Value);
     var candidate = Path.Combine(tmp, "candidate.dio.svg");
     File.WriteAllBytes(candidate, svg);
-    var reloaded = await Prepare("reloaded", ReadModel(candidate), "png");
+    var reloaded = await Prepare("reloaded", ReadModel(candidate, isGeneratedSvg: true), "png");
     if ((original.Width, original.Height) != (reloaded.Width, reloaded.Height))
         throw new InvalidDataException("SVG 読み戻し後に図の寸法が変わりました。");
     var size = FormattableString.Invariant($"--window-size={original.Width},{original.Height}");
@@ -168,10 +168,12 @@ static XDocument LoadXml(string value)
     return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
 }
 
-static string ReadModel(string file)
+static string ReadModel(string file, bool isGeneratedSvg = false)
 {
     if (new FileInfo(file).Length > 6 * 1024 * 1024)
-        throw new InvalidDataException("入力が 6 MiB を超えています。");
+        throw new InvalidDataException(isGeneratedSvg
+            ? "生成した SVG が 6 MiB を超えたため、編集モデルを読み戻せません。図形やラベルを減らして再実行してください。"
+            : "入力が 6 MiB を超えています。");
     var original = File.ReadAllText(file);
     // Safely strip only the exact standard Draw.io SVG declaration; never resolve a DTD.
     const string svg11 = """<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">""";
