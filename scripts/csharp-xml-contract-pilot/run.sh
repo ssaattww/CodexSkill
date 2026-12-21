@@ -83,9 +83,12 @@ if [[ -n ${KCS_XML_PILOT_SARIF:-} ]]; then
     cross_targeting=$("$dotnet" msbuild "$project" -nologo -getProperty:IsCrossTargetingBuild)
     if [[ "$cross_targeting" == true ]]; then
         frameworks=$("$dotnet" msbuild "$project" -nologo -getProperty:TargetFrameworks)
-        sarif_dir="$scratch/sarif"
-        mkdir -- "$sarif_dir"
+    else
+        frameworks=$("$dotnet" msbuild "$project" -nologo -getProperty:TargetFramework)
+        frameworks=${frameworks:-project}
     fi
+    sarif_dir="$scratch/sarif"
+    mkdir -- "$sarif_dir"
 fi
 
 # Publish a complete, run-scoped import in this project's existing generated directory.
@@ -122,7 +125,9 @@ if [[ -n "$sarif_dir" ]]; then
         seen[$key]=1
         [[ ! -f "$sarif_dir/$framework.sarif" && ! -f "$sarif_dir/$framework.test-project" &&
             ! -f "$sarif_dir/$framework.product-project" ]] || continue
-        if is_test=$("${args[@]}" "$dotnet" msbuild "$project" -nologo "-p:TargetFramework=$framework" -getProperty:IsTestProject) &&
+        test_args=()
+        if [[ "$cross_targeting" == true ]]; then test_args+=("-p:TargetFramework=$framework"); fi
+        if is_test=$("${args[@]}" "$dotnet" msbuild "$project" -nologo "${test_args[@]}" -getProperty:IsTestProject) &&
             [[ ${is_test,,} == true ]]; then
             touch -- "$sarif_dir/$framework.test-project" || :
         fi

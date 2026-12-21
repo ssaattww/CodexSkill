@@ -1,15 +1,17 @@
 <Project>
   <PropertyGroup>
     <KcsXmlPilotLoaded>$(KcsXmlPilotSession)</KcsXmlPilotLoaded>
+    <KcsXmlPilotReportKey Condition="'$(TargetFramework)' != ''">$(TargetFramework)</KcsXmlPilotReportKey>
+    <KcsXmlPilotReportKey Condition="'$(TargetFramework)' == ''">project</KcsXmlPilotReportKey>
   </PropertyGroup>
 
   <Target Name="KcsXmlPilotExcludeTestFramework" BeforeTargets="PrepareForBuild"
     Condition="'$(IsTestProject)' == 'true' and '$(KcsXmlPilotSarifDirectory)' != ''">
-    <Touch Files="$(KcsXmlPilotSarifDirectory)/$(TargetFramework).test-project" AlwaysCreate="true" />
+    <Touch Files="$(KcsXmlPilotSarifDirectory)/$(KcsXmlPilotReportKey).test-project" AlwaysCreate="true" />
   </Target>
 
   <Target Name="KcsXmlPilotConfigure" BeforeTargets="PrepareForBuild" Condition="'$(IsTestProject)' != 'true'">
-    <Touch Files="$(KcsXmlPilotSarifDirectory)/$(TargetFramework).product-project" AlwaysCreate="true"
+    <Touch Files="$(KcsXmlPilotSarifDirectory)/$(KcsXmlPilotReportKey).product-project" AlwaysCreate="true"
       Condition="'$(KcsXmlPilotSarifDirectory)' != ''" />
     <Error Condition="!Exists('$(KcsXmlPilotAnalyzer)') or !Exists('$(KcsXmlPilotManifest)')" Text="XML pilot inputs are missing." />
     <Error Condition="'$(KcsXmlPilotSarif)' != '' and '$(ErrorLog)' != ''"
@@ -19,7 +21,7 @@
 
     <PropertyGroup>
       <ErrorLog Condition="'$(KcsXmlPilotSarif)' != ''">$(KcsXmlPilotSarif)</ErrorLog>
-      <ErrorLog Condition="'$(KcsXmlPilotSarifDirectory)' != ''">$(KcsXmlPilotSarifDirectory)/$(TargetFramework).sarif</ErrorLog>
+      <ErrorLog Condition="'$(KcsXmlPilotSarifDirectory)' != ''">$(KcsXmlPilotSarifDirectory)/$(KcsXmlPilotReportKey).sarif</ErrorLog>
     </PropertyGroup>
     <ItemGroup>
       <DocFileItem Include="$(KcsXmlPilotManifest).$(TargetFramework).xml"
