@@ -1,6 +1,6 @@
 ---
 name: feedback-coding-standards-enforcer
-description: Enforce repository coding standards such as required documentation comments and API-surface hygiene before review and commit. Use when code changes may introduce public/protected APIs or style-contract violations.
+description: Enforce repository coding standards such as required documentation comments and API-surface hygiene before review and commit. Use when code changes affect C# declarations, including private ones, or other coding standards.
 ---
 
 # Coding Standards Enforcer
@@ -22,7 +22,7 @@ Run this skill as: `parent`
 
 Before running this skill, gather:
 
-- changed files
+- changed files and C# declarations
 - API-surface changes when applicable
 - repository-specific standards to enforce
 - current validation or analyzer setup if any
@@ -31,7 +31,8 @@ Before running this skill, gather:
 
 Run this skill:
 
-- before review when API surface changed
+- before review when C# declarations, their XML documentation, or other API
+  surface changed
 - before commit for standards-sensitive repositories
 - when repeated style/documentation regressions appear
 
@@ -39,11 +40,14 @@ Run this skill:
 
 Check standards relevant to the repository, including:
 
-- public/protected member documentation requirements
+- C# XML summary requirements, including private declarations
 - API naming and visibility consistency
 - repository-specific style or analyzer requirements
 
-For C# API changes, explicitly verify required XML documentation comments exist for new/changed public/protected members.
+Check for a Japanese XML `<summary>` on each new or changed C# class, method,
+and property, including private declarations and XML-only changes. Follow the
+[source documentation policy](../review-enforcer/references/source-documentation-policy.md)
+and retain stricter project requirements.
 
 ## Enforcement flow
 

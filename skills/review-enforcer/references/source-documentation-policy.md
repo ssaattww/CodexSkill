@@ -7,54 +7,47 @@ This reference defines documentation rules the reviewer should apply. It does
 not replace repository-specific design documents; when a design document gives a
 stricter rule, use the design document as the source of truth.
 
-## Production XML Documentation Rules
+## C# XML Documentation Rules
 
-Write XML summaries for public, protected, and internal API surface.
+Write a Japanese XML `<summary>` for every C# class, method, and property,
+regardless of accessibility. Explicitly or implicitly private declarations
+need a summary too, including small helpers. Code identifiers and technical
+names can stay as written.
 
-This includes:
+Keep XML summaries for the rest of the public, protected, and internal API
+surface (including records, interfaces, and enums) and for configuration schema,
+DTO, UI state, and serialization schema properties. This rule does not replace
+project requirements for additional XML tags.
 
-- classes
-- records
-- interfaces
-- enums
-- public/protected/internal properties
-- public/protected/internal methods
-- configuration schema properties
-- DTO properties
-- UI state properties
-- serialization schema properties
-
-Private methods usually do not need XML documentation.
-
-Add XML documentation to private methods when they are a boundary or ordering
-point that future edits can easily break, such as:
-
-- dispatch ordering
-- flush ordering
-- profile switch application
-- diagnostics schema construction
-- capture file or replay schema handling
-- schema conversion
-- Kalman or identity-assignment boundaries
-
-A good summary should describe the contract a maintainer must preserve, not only
-repeat the method name.
-
-Prefer:
+Describe what a maintainer must preserve, not just what the declaration is
+called. For example, the private class, property, and method below each explain
+their contract:
 
 ```csharp
-/// <summary>
-/// Applies the active profile only after the engine emits ProfileSwitched, then keeps publisher and snapshot state aligned.
-/// </summary>
+/// <summary>観測フレームの受理順を管理する処理をまとめます。</summary>
+public sealed class FrameTracker
+{
+    /// <summary>処理済みの観測が再送されても状態を巻き戻さないようにします。</summary>
+    private sealed class FrameOrder
+    {
+        /// <summary>最後に受理した番号です。まだ受理していない場合は -1 です。</summary>
+        private long LastAcceptedFrame { get; set; } = -1;
+
+        /// <summary>重複や逆順の観測を拒否し、より新しい番号だけを記録します。</summary>
+        private bool TryAccept(long frame)
+        {
+            if (frame <= LastAcceptedFrame)
+                return false;
+
+            LastAcceptedFrame = frame;
+            return true;
+        }
+    }
+}
 ```
 
-Avoid:
-
-```csharp
-/// <summary>
-/// Handles profile switching.
-/// </summary>
-```
+A summary such as `フレームを処理します。` is too vague because it does not say
+what happens when a frame is repeated.
 
 When a property represents an external setting, include the operational meaning
 of null, zero, empty string, units, or default values when that meaning matters.
@@ -68,7 +61,7 @@ Use this shape:
 
 ```csharp
 /// <summary>
-/// Verifies that a profile switch request resolves the named profile and applies it through the coordinator.
+/// 要求された名前のプロファイルが解決され、調整役を通じて適用されることを確認します。
 /// </summary>
 [Fact]
 public void RequestProfileSwitch_ResolvesNamedProfileAndAppliesItThroughCoordinator()
@@ -77,18 +70,15 @@ public void RequestProfileSwitch_ResolvesNamedProfileAndAppliesItThroughCoordina
 The summary should say what behavior the test proves. It should not merely
 repeat the method name with spaces.
 
-Test classes should have XML summaries when they group a meaningful contract or
-behavior area.
-
-Shared fixtures, helper classes, and test doubles should have XML summaries when
-multiple tests depend on them.
+A test class summary should name the behavior it covers. A fixture, helper
+class, or test double summary should explain what it provides to the tests.
 
 Do not use a normal comment as the primary explanation for a test method.
 
 Avoid:
 
 ```csharp
-// Verifies that missing active profiles fail with the profile name.
+// 存在しないプロファイル名を指定すると解決に失敗します。
 [Fact]
 public void Resolve_WithMissingActiveProfile_Throws()
 ```
@@ -97,7 +87,7 @@ Prefer:
 
 ```csharp
 /// <summary>
-/// Verifies that resolving a missing active profile fails with the missing profile name.
+/// 存在しないプロファイルを解決すると、その名前を含むエラーになることを確認します。
 /// </summary>
 [Fact]
 public void Resolve_WithMissingActiveProfile_Throws()

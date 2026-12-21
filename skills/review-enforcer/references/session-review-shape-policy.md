@@ -8,8 +8,8 @@ review scope:
 
 - [source-layout-policy.md](source-layout-policy.md): file naming, folder
   placement, and partial type layout.
-- [source-documentation-policy.md](source-documentation-policy.md): production
-  XML documentation, test documentation, and inline comments.
+- [source-documentation-policy.md](source-documentation-policy.md): C# XML
+  documentation, test documentation, and inline comments.
 
 Repository-specific design documents are still the source of truth when they
 define stricter rules.
@@ -27,7 +27,9 @@ Load `source-layout-policy.md` when the diff includes:
 
 Load `source-documentation-policy.md` when the diff includes:
 
-- public, protected, or internal API surface
+- C# classes, methods, or properties (including private ones), or changes to
+  their XML documentation
+- other public, protected, or internal API surface
 - configuration schemas, DTOs, serialization models, or UI state
 - test methods, test classes, fixtures, helpers, or test doubles
 - normal comments immediately above types, members, `[Fact]`, or `[Theory]`
@@ -44,7 +46,9 @@ Treat these as blocking findings:
   `Type/Responsibility.cs` should be used
 - a design document names a file path that no longer matches the real source
   layout
-- a public, protected, or internal API lacks required XML documentation
+- a C# class, method, or property in scope lacks a Japanese XML summary,
+  including a private declaration
+- another public, protected, or internal API lacks required XML documentation
 - a configuration schema or DTO property lacks required XML documentation
 - a `[Fact]` or `[Theory]` does not have an XML summary immediately above it
 - a test method still uses a normal comment as its primary "what this verifies"
@@ -54,8 +58,7 @@ Treat these as blocking findings:
 Treat these as non-blocking concerns unless the repository has a stricter local
 rule:
 
-- missing XML documentation on tiny private helpers
-- missing comments on obvious arithmetic helpers
+- missing inline explanations inside straightforward arithmetic code
 - wording that could be clearer but already preserves the correct contract
 - inline comments that are slightly inconsistent but not misleading
 
@@ -75,8 +78,9 @@ Before closing a review that touches source layout or comments, check:
 - Dotted names are framework/toolchain owned only.
 - Large partial types use `TypeName/Responsibility.cs`.
 - Namespaces and public contracts did not change due to file moves.
-- Public, protected, and internal API surface has XML summaries.
+- C# classes, methods, and properties in scope have Japanese XML summaries,
+  including private declarations.
+- Other public, protected, and internal API surface has XML summaries.
 - Configuration schema and DTO properties have XML summaries.
-- Important private boundary methods have XML summaries.
 - Every `[Fact]` and `[Theory]` has an XML summary immediately above it.
 - Normal comments are local implementation notes, not member contracts.
