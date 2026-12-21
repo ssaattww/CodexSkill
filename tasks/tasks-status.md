@@ -2,9 +2,21 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-12-16
+- Updated: 2026-12-22
 
 ## In Progress
+
+- T-017: Issue #42 の C# XML 要約を非公開宣言も含めて検査する
+  - Status: 実装済み。通常担当の限定再確認は `pass_with_held`、必須残件0件。追跡・引き継ぎ差分の通常確認と独立最終レビュー前の検証が残る
+  - Phase: Phase 21
+  - Issue: #42
+  - PR: この候補は未公開（子 Issue #148／PR #149 は対象外）
+  - Estimate: S（この工程に残る追跡差分確認・検証。独立レビュー・公開の時間は含まない）
+  - Depends on: .NET 10 SDK、対象 C# プロジェクトの MSBuild 検査、修正前候補 `f3a6ba054e2e251d3f35820f9aad827d7ca25ec5`
+  - Scope: クラス・メソッド・プロパティの XML 要約の検査、通常レビューと事前検査で読む単一規定。日本語の文意と追加の XML タグはレビューで確認
+  - Verification: `local_execution_available`。技術 HEAD `b471c235c4ac71e3f1f236cb30de0062db6ec613` の Linux 実ビルド10ケースと配布・構造3項目、通常報告を追加した `25549536a8bf1564d1c7c64eca40b5963cc4b519` の既存検証4/4が成功。公開・CI待機なし
+  - Output: [通常報告](../reports/issue-42-normal-review-finding-closure-20261221184322.md)、[通常引き継ぎ](../reports/handoffs/issue-42-normal-handoff-20261222035429.json)
+  - Exit Criteria: 追跡・引き継ぎだけの差分を検証し通常差分確認を終える。親が独立最終レビュー前の条件を確認し、予約・凍結・独立レビューへ進む。Windows、既存利用先への導入、実 ChatGPT／Codex セッションは未確認
 
 - T-014: 他のリポジトリへ Markdown 用語検査を導入する
   - Status: Linux の専用作業場所への導入と診断を確認。先行版の独立最終レビューは不合格。修正差分の必須指摘は解消。Windows 実機、既存の利用先への反映、利用先の CI は未確認

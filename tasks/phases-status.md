@@ -2,7 +2,7 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-12-16
+- Updated: 2026-12-22
 
 ## Phase 1: 契約・設計
 
@@ -220,3 +220,13 @@
   - 既定は計画だけ。明示導入は対象のコミットを専用作業場所へコピーし、その中だけに資産を配置する。元の利用先は変更しない。
   - Linux の実属性で8資産、診断3件、外部参照なし、元の状態不変を確認。Windows の現行版と利用先の CI は未確認。
   - 既存の用語検査は再利用する。CodexSkill 自身への導入、既存の利用先への移行、公開は含まない。
+
+## Phase 21: Issue #42 C# XML 要約の検査とレビュー規定
+
+- Status: In Progress（技術版の通常指摘2件は解消。追跡・引き継ぎの通常差分確認と独立最終レビュー前の検証が残る）
+- Task: T-017 / Issue #42
+- PR: 未公開。この工程は子 Issue #148（T-015 / Phase 19、PR #149）と別
+- Notes:
+  - 明示・暗黙の非公開宣言を含め、XML 要約のない三種類を実コンパイルで拒否する。日本語の文意はレビューし、private だけの追加と XML だけの削除にも同じ規定を使う。
+  - 技術版の通常限定確認は `pass_with_held`（必須残件0件）。[通常報告](../reports/issue-42-normal-review-finding-closure-20261221184322.md) と [通常引き継ぎ](../reports/handoffs/issue-42-normal-handoff-20261222035429.json) を参照。
+  - 現段階は `local_execution_available`、未公開、CI未実施。追跡の固定版を検証し、親が通常差分確認後に独立最終レビューの予約・凍結を扱う。独立レビュー・公開・マージはまだ行っていない。
