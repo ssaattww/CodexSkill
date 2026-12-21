@@ -524,22 +524,72 @@
             "source_severity": "P1",
             "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
             "disposition": "addressed",
-            "location": "review-worker/scripts/csharp-xml-summary/; initial candidate had no project lint",
+            "location": "scripts/run_validation.py:113–122",
             "description": "Markdown policy alone did not enforce XML",
             "impact": "Explicit/implicit private class, method and property without documentation passed unnoticed",
             "required_action": "Real project compile must reject missing summaries with documented controls passing",
-            "evidence": "KCS0043 on 6 explicit/implicit declarations; reviewer 8 with empty/nested; same sources pass without the import; documented control passes; added regular-build and invalid-config checks."
+            "evidence": "In an isolated reviewer copy, an untracked probe at skills/review-worker/references/XmlPrivateMissingProbe.cs omitted summaries for one implicitly private nested class, one method, and one property. Both source.json and the worker ZIP included the probe; all four existing validation steps exited 0. The probe was not a tracked file at the initial reviewed HEAD.",
+            "initial_source": {
+              "kind": "initial_normal_review_finding",
+              "finding_id": "CSK42-NR-01",
+              "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+              "reviewed_tree": "9517351fcc888206e79575771b39c5c43889de72",
+              "base": "0db7ff30b709c5f7e13efd24b47acf7129069b3b",
+              "source": "Initial normal-review result returned to the parent and reconfirmed by its author. No separate repository report was created for this initial result.",
+              "locations": [
+                "scripts/run_validation.py:113–122",
+                "Issue #42 (requirement)"
+              ]
+            },
+            "closure": {
+              "reviewed_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+              "report_commit": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+              "report_path": "reports/issue-42-normal-review-finding-closure-20261221184322.md",
+              "report_line": 39,
+              "locations": [
+                "skills/review-worker/scripts/csharp-xml-summary/XmlSummaryAnalyzer.cs",
+                "skills/review-worker/scripts/csharp-xml-summary/CSharpXmlSummary.targets",
+                "skills/review-worker/scripts/csharp-xml-summary/README.md"
+              ],
+              "evidence": "KCS0043 on 6 explicit/implicit declarations; reviewer 8 with empty/nested; same sources pass without the import; documented control passes; added regular-build and invalid-config checks."
+            }
           },
           {
             "id": "CSK42-NR-02",
             "source_severity": "P2",
             "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
             "disposition": "addressed",
-            "location": "review-worker/SKILL.md and feedback-coding-standards-enforcer/SKILL.md",
+            "location": "skills/review-enforcer/references/session-review-shape-policy.md:28–35,49–53",
             "description": "Normal entry and precheck did not load the one policy",
             "impact": "Private-only and XML-only changes could be missed",
             "required_action": "Both production review entries must read the one policy and retain required findings on private additions and documentation-only removals",
-            "evidence": "Both routes resolve the same policy; private additions and XML-only removals each trigger 3 diagnostics; reviewer reproduces one XML-only removal without changing the declaration."
+            "evidence": "git grep and static inspection of the Codex and ChatGPT normal-review entry paths showed no mandatory path to the policy. The standalone coding standards Skill already expressed the check but was not connected to the mandatory flow. This was not a live run in a separate reviewer session.",
+            "initial_source": {
+              "kind": "initial_normal_review_finding",
+              "finding_id": "CSK42-NR-02",
+              "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+              "reviewed_tree": "9517351fcc888206e79575771b39c5c43889de72",
+              "base": "0db7ff30b709c5f7e13efd24b47acf7129069b3b",
+              "source": "Initial normal-review result returned to the parent and reconfirmed by its author. No separate repository report was created for this initial result.",
+              "locations": [
+                "skills/review-enforcer/references/session-review-shape-policy.md:28–35,49–53",
+                "skills/review-enforcer/SKILL.md:108–117",
+                "skills/chat-review-worker/SKILL.md:74–78",
+                "skills/feedback-coding-standards-enforcer/SKILL.md:30–50"
+              ]
+            },
+            "closure": {
+              "reviewed_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+              "report_commit": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+              "report_path": "reports/issue-42-normal-review-finding-closure-20261221184322.md",
+              "report_line": 40,
+              "locations": [
+                "skills/chat-review-worker/SKILL.md:78 → skills/review-worker/SKILL.md:60–65",
+                "skills/review-enforcer/SKILL.md:110 → skills/feedback-coding-standards-enforcer/SKILL.md:47–54",
+                "skills/review-worker/references/source-documentation-policy.md:55–73"
+              ],
+              "evidence": "Both routes resolve the same policy; private additions and XML-only removals each trigger 3 diagnostics; reviewer reproduces one XML-only removal without changing the declaration."
+            }
           }
         ],
         "non_goals": [
@@ -565,22 +615,72 @@
             "source_severity": "P1",
             "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
             "disposition": "addressed",
-            "location": "review-worker/scripts/csharp-xml-summary/; initial candidate had no project lint",
+            "location": "scripts/run_validation.py:113–122",
             "description": "Markdown policy alone did not enforce XML",
             "impact": "Explicit/implicit private class, method and property without documentation passed unnoticed",
             "required_action": "Real project compile must reject missing summaries with documented controls passing",
-            "evidence": "KCS0043 on 6 explicit/implicit declarations; reviewer 8 with empty/nested; same sources pass without the import; documented control passes; added regular-build and invalid-config checks."
+            "evidence": "In an isolated reviewer copy, an untracked probe at skills/review-worker/references/XmlPrivateMissingProbe.cs omitted summaries for one implicitly private nested class, one method, and one property. Both source.json and the worker ZIP included the probe; all four existing validation steps exited 0. The probe was not a tracked file at the initial reviewed HEAD.",
+            "initial_source": {
+              "kind": "initial_normal_review_finding",
+              "finding_id": "CSK42-NR-01",
+              "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+              "reviewed_tree": "9517351fcc888206e79575771b39c5c43889de72",
+              "base": "0db7ff30b709c5f7e13efd24b47acf7129069b3b",
+              "source": "Initial normal-review result returned to the parent and reconfirmed by its author. No separate repository report was created for this initial result.",
+              "locations": [
+                "scripts/run_validation.py:113–122",
+                "Issue #42 (requirement)"
+              ]
+            },
+            "closure": {
+              "reviewed_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+              "report_commit": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+              "report_path": "reports/issue-42-normal-review-finding-closure-20261221184322.md",
+              "report_line": 39,
+              "locations": [
+                "skills/review-worker/scripts/csharp-xml-summary/XmlSummaryAnalyzer.cs",
+                "skills/review-worker/scripts/csharp-xml-summary/CSharpXmlSummary.targets",
+                "skills/review-worker/scripts/csharp-xml-summary/README.md"
+              ],
+              "evidence": "KCS0043 on 6 explicit/implicit declarations; reviewer 8 with empty/nested; same sources pass without the import; documented control passes; added regular-build and invalid-config checks."
+            }
           },
           {
             "id": "CSK42-NR-02",
             "source_severity": "P2",
             "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
             "disposition": "addressed",
-            "location": "review-worker/SKILL.md and feedback-coding-standards-enforcer/SKILL.md",
+            "location": "skills/review-enforcer/references/session-review-shape-policy.md:28–35,49–53",
             "description": "Normal entry and precheck did not load the one policy",
             "impact": "Private-only and XML-only changes could be missed",
             "required_action": "Both production review entries must read the one policy and retain required findings on private additions and documentation-only removals",
-            "evidence": "Both routes resolve the same policy; private additions and XML-only removals each trigger 3 diagnostics; reviewer reproduces one XML-only removal without changing the declaration."
+            "evidence": "git grep and static inspection of the Codex and ChatGPT normal-review entry paths showed no mandatory path to the policy. The standalone coding standards Skill already expressed the check but was not connected to the mandatory flow. This was not a live run in a separate reviewer session.",
+            "initial_source": {
+              "kind": "initial_normal_review_finding",
+              "finding_id": "CSK42-NR-02",
+              "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+              "reviewed_tree": "9517351fcc888206e79575771b39c5c43889de72",
+              "base": "0db7ff30b709c5f7e13efd24b47acf7129069b3b",
+              "source": "Initial normal-review result returned to the parent and reconfirmed by its author. No separate repository report was created for this initial result.",
+              "locations": [
+                "skills/review-enforcer/references/session-review-shape-policy.md:28–35,49–53",
+                "skills/review-enforcer/SKILL.md:108–117",
+                "skills/chat-review-worker/SKILL.md:74–78",
+                "skills/feedback-coding-standards-enforcer/SKILL.md:30–50"
+              ]
+            },
+            "closure": {
+              "reviewed_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+              "report_commit": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+              "report_path": "reports/issue-42-normal-review-finding-closure-20261221184322.md",
+              "report_line": 40,
+              "locations": [
+                "skills/chat-review-worker/SKILL.md:78 → skills/review-worker/SKILL.md:60–65",
+                "skills/review-enforcer/SKILL.md:110 → skills/feedback-coding-standards-enforcer/SKILL.md:47–54",
+                "skills/review-worker/references/source-documentation-policy.md:55–73"
+              ],
+              "evidence": "Both routes resolve the same policy; private additions and XML-only removals each trigger 3 diagnostics; reviewer reproduces one XML-only removal without changing the declaration."
+            }
           }
         ],
         "held": [
@@ -626,22 +726,72 @@
             "source_severity": "P1",
             "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
             "disposition": "addressed",
-            "location": "review-worker/scripts/csharp-xml-summary/; initial candidate had no project lint",
+            "location": "scripts/run_validation.py:113–122",
             "description": "Markdown policy alone did not enforce XML",
             "impact": "Explicit/implicit private class, method and property without documentation passed unnoticed",
             "required_action": "Real project compile must reject missing summaries with documented controls passing",
-            "evidence": "KCS0043 on 6 explicit/implicit declarations; reviewer 8 with empty/nested; same sources pass without the import; documented control passes; added regular-build and invalid-config checks."
+            "evidence": "In an isolated reviewer copy, an untracked probe at skills/review-worker/references/XmlPrivateMissingProbe.cs omitted summaries for one implicitly private nested class, one method, and one property. Both source.json and the worker ZIP included the probe; all four existing validation steps exited 0. The probe was not a tracked file at the initial reviewed HEAD.",
+            "initial_source": {
+              "kind": "initial_normal_review_finding",
+              "finding_id": "CSK42-NR-01",
+              "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+              "reviewed_tree": "9517351fcc888206e79575771b39c5c43889de72",
+              "base": "0db7ff30b709c5f7e13efd24b47acf7129069b3b",
+              "source": "Initial normal-review result returned to the parent and reconfirmed by its author. No separate repository report was created for this initial result.",
+              "locations": [
+                "scripts/run_validation.py:113–122",
+                "Issue #42 (requirement)"
+              ]
+            },
+            "closure": {
+              "reviewed_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+              "report_commit": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+              "report_path": "reports/issue-42-normal-review-finding-closure-20261221184322.md",
+              "report_line": 39,
+              "locations": [
+                "skills/review-worker/scripts/csharp-xml-summary/XmlSummaryAnalyzer.cs",
+                "skills/review-worker/scripts/csharp-xml-summary/CSharpXmlSummary.targets",
+                "skills/review-worker/scripts/csharp-xml-summary/README.md"
+              ],
+              "evidence": "KCS0043 on 6 explicit/implicit declarations; reviewer 8 with empty/nested; same sources pass without the import; documented control passes; added regular-build and invalid-config checks."
+            }
           },
           {
             "id": "CSK42-NR-02",
             "source_severity": "P2",
             "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
             "disposition": "addressed",
-            "location": "review-worker/SKILL.md and feedback-coding-standards-enforcer/SKILL.md",
+            "location": "skills/review-enforcer/references/session-review-shape-policy.md:28–35,49–53",
             "description": "Normal entry and precheck did not load the one policy",
             "impact": "Private-only and XML-only changes could be missed",
             "required_action": "Both production review entries must read the one policy and retain required findings on private additions and documentation-only removals",
-            "evidence": "Both routes resolve the same policy; private additions and XML-only removals each trigger 3 diagnostics; reviewer reproduces one XML-only removal without changing the declaration."
+            "evidence": "git grep and static inspection of the Codex and ChatGPT normal-review entry paths showed no mandatory path to the policy. The standalone coding standards Skill already expressed the check but was not connected to the mandatory flow. This was not a live run in a separate reviewer session.",
+            "initial_source": {
+              "kind": "initial_normal_review_finding",
+              "finding_id": "CSK42-NR-02",
+              "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+              "reviewed_tree": "9517351fcc888206e79575771b39c5c43889de72",
+              "base": "0db7ff30b709c5f7e13efd24b47acf7129069b3b",
+              "source": "Initial normal-review result returned to the parent and reconfirmed by its author. No separate repository report was created for this initial result.",
+              "locations": [
+                "skills/review-enforcer/references/session-review-shape-policy.md:28–35,49–53",
+                "skills/review-enforcer/SKILL.md:108–117",
+                "skills/chat-review-worker/SKILL.md:74–78",
+                "skills/feedback-coding-standards-enforcer/SKILL.md:30–50"
+              ]
+            },
+            "closure": {
+              "reviewed_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+              "report_commit": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+              "report_path": "reports/issue-42-normal-review-finding-closure-20261221184322.md",
+              "report_line": 40,
+              "locations": [
+                "skills/chat-review-worker/SKILL.md:78 → skills/review-worker/SKILL.md:60–65",
+                "skills/review-enforcer/SKILL.md:110 → skills/feedback-coding-standards-enforcer/SKILL.md:47–54",
+                "skills/review-worker/references/source-documentation-policy.md:55–73"
+              ],
+              "evidence": "Both routes resolve the same policy; private additions and XML-only removals each trigger 3 diagnostics; reviewer reproduces one XML-only removal without changing the declaration."
+            }
           }
         ],
         "feedback": "Parent classified no new cross-cutting feedback; existing FP unchanged.",
