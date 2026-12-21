@@ -13,6 +13,10 @@ reviewer still applies the test documentation rules. A production build fails if
 the configured file is not the built analyzer assembly or if the compiler reports an
 analyzer load or execution failure.
 
+Leave analyzer failure diagnostics
+enabled in lint builds. The import rejects `WarningLevel=0` and failure codes
+in `NoWarn` or `WarningsNotAsErrors` without changing ordinary warning settings.
+
 ## Verify a project
 
 Use the same .NET 10 SDK to build the analyzer and the project. Provide
