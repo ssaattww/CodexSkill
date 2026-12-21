@@ -76,7 +76,7 @@ function preservesProse(engine, before, after, relativePath, quotedLines) {
     const end = line.indexOf(":", prefix.length);
     return end === -1 || !quotedLines.has(line.slice(prefix.length, end));
   }).join("\n");
-  if (!spell && expected === "Markdown whitelist violations:\n") expected = "";
+  if (!spell && /^Markdown whitelist violations:\r?\n$/.test(expected)) expected = "";
   return before.status === (before[stream] ? 1 : 0) && after.status === (expected ? 1 : 0)
     && after[stream] === expected;
 }

@@ -145,6 +145,15 @@ function verify(inputLines, eol, onlyQuote) {
     }
     evidence.results[name] = { before, after };
   }
+  if (onlyQuote) {
+    // Windows Sudachi writes CRLF diagnostics even when the document uses LF.
+    const windowsBaseline = { ...normal.results, sudachi: {
+      ...normal.results.sudachi, stderr: normal.results.sudachi.stderr.replace(/\r?\n/g, "\r\n")
+    } };
+    const replayed = checkAttributedQuote({ ...request, bytes }, pin,
+      (input) => input.equals(bytes) ? windowsBaseline : approved.results);
+    assert.deepEqual(replayed, approved, "quote-only Sudachi output with CRLF");
+  }
   assert.deepEqual(fs.readFileSync(path.join(root, relativePath)), bytes);
   return evidence;
 }
