@@ -65,8 +65,10 @@ source violates the applicable XML documentation rule. A change confined to
 private declarations or to XML comments does not waive this check.
 
 Use the [C# XML summary lint](../scripts/csharp-xml-summary/README.md) on the
-actual affected project when a local .NET 10 SDK can build it. A reported
-missing or empty summary on an affected declaration is a required finding.
+actual affected production project when a local .NET 10 SDK can build it.
+For projects marked `IsTestProject=true`, apply the Test Documentation Rules
+below rather than running the analyzer. A missing or empty summary reported on
+an affected declaration is a required finding.
 Record pre-existing findings elsewhere separately. If the lint cannot run,
 record why and still inspect the relevant declarations in the reviewed
 source. The lint checks presence and content, not Japanese wording or the

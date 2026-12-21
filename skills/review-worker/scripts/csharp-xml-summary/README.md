@@ -8,6 +8,11 @@ missing or empty XML summary as compiler error `KCS0043`. It ignores generated
 C# source and does not determine the language or adequacy of the summary.
 Other XML tags remain the responsibility of the project and the reviewer.
 
+Projects marked `IsTestProject=true` skip the analyzer and its checks; the
+reviewer still applies the test documentation rules. A production build fails if
+the configured file is not the built analyzer assembly or if the compiler reports an
+analyzer load or execution failure.
+
 ## Verify a project
 
 Use the same .NET 10 SDK to build the analyzer and the project. Provide

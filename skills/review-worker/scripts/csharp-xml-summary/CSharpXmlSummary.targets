@@ -1,12 +1,20 @@
-<Project>
-  <ItemGroup Condition="'$(Language)' == 'C#' and '$(DesignTimeBuild)' != 'true'">
-    <Analyzer Include="$(CodexSkillXmlSummaryAnalyzer)" />
-  </ItemGroup>
+<Project TreatAsLocalProperty="WarningsAsErrors">
   <Target Name="VerifyCodexSkillXmlSummaryIsEnabled" BeforeTargets="CoreCompile"
-          Condition="'$(Language)' == 'C#' and '$(DesignTimeBuild)' != 'true'">
+          Condition="'$(Language)' == 'C#' and '$(DesignTimeBuild)' != 'true' and '$(IsTestProject)' != 'true'">
     <Error Condition="!Exists('$(CodexSkillXmlSummaryAnalyzer)')"
            Text="CodexSkill: set CodexSkillXmlSummaryAnalyzer to the full path of the built XML summary analyzer." />
     <Error Condition="'$(RunAnalyzers)' == 'false' or ('$(RunAnalyzers)' != 'true' and '$(RunAnalyzersDuringBuild)' == 'false') or '$(SkipCompilerExecution)' == 'true'"
            Text="CodexSkill: C# XML summary validation requires compiler and analyzer execution." />
+    <GetAssemblyIdentity AssemblyFiles="$(CodexSkillXmlSummaryAnalyzer)">
+      <Output TaskParameter="Assemblies" ItemName="_CodexSkillSummaryAnalyzerIdentity" />
+    </GetAssemblyIdentity>
+    <Error Condition="'@(_CodexSkillSummaryAnalyzerIdentity->'%(Name)')' != 'CodexSkill.CSharpXmlSummary'"
+           Text="CodexSkill: CodexSkillXmlSummaryAnalyzer must identify the built CodexSkill.CSharpXmlSummary assembly." />
+    <PropertyGroup>
+      <WarningsAsErrors>$(WarningsAsErrors);CS8032;CS8033;CS8034;CS8040;CS8850;CS9057;AD0001;AD0002</WarningsAsErrors>
+    </PropertyGroup>
+    <ItemGroup>
+      <Analyzer Include="$(CodexSkillXmlSummaryAnalyzer)" />
+    </ItemGroup>
   </Target>
 </Project>
