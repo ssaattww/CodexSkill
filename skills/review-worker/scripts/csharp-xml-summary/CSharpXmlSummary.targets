@@ -1,0 +1,12 @@
+<Project>
+  <ItemGroup Condition="'$(Language)' == 'C#' and '$(DesignTimeBuild)' != 'true'">
+    <Analyzer Include="$(CodexSkillXmlSummaryAnalyzer)" />
+  </ItemGroup>
+  <Target Name="VerifyCodexSkillXmlSummaryIsEnabled" BeforeTargets="CoreCompile"
+          Condition="'$(Language)' == 'C#' and '$(DesignTimeBuild)' != 'true'">
+    <Error Condition="!Exists('$(CodexSkillXmlSummaryAnalyzer)')"
+           Text="CodexSkill: set CodexSkillXmlSummaryAnalyzer to the full path of the built XML summary analyzer." />
+    <Error Condition="'$(RunAnalyzers)' == 'false' or ('$(RunAnalyzers)' != 'true' and '$(RunAnalyzersDuringBuild)' == 'false') or '$(SkipCompilerExecution)' == 'true'"
+           Text="CodexSkill: C# XML summary validation requires compiler and analyzer execution." />
+  </Target>
+</Project>

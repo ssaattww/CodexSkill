@@ -44,15 +44,14 @@ Check standards relevant to the repository, including:
 - API naming and visibility consistency
 - repository-specific style or analyzer requirements
 
-Check for a Japanese XML `<summary>` on each new or changed C# class, method,
-and property, including private declarations and XML-only changes. Follow the
-[source documentation policy](../review-enforcer/references/source-documentation-policy.md)
+For a C# diff, open the
+[source documentation policy](../review-worker/references/source-documentation-policy.md)
 and retain stricter project requirements.
 
 ## Enforcement flow
 
 1. identify changed files and API-surface diffs
-2. detect standards violations as a `sub-agent` task through `sub-agent-task-manager`
+2. detect standards violations as a `sub-agent` task through `sub-agent-task-manager`; for any C# diff, follow the review procedure in the linked source documentation policy, including the real project lint when executable
 3. fix or record each violation
 4. run configured validation commands as `sub-agent` verification when they are used as evidence
 5. record evidence in `reports/`

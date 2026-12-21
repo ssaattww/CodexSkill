@@ -8,7 +8,7 @@ review scope:
 
 - [source-layout-policy.md](source-layout-policy.md): file naming, folder
   placement, and partial type layout.
-- [source-documentation-policy.md](source-documentation-policy.md): C# XML
+- [source-documentation-policy.md](../../review-worker/references/source-documentation-policy.md): C# XML
   documentation, test documentation, and inline comments.
 
 Repository-specific design documents are still the source of truth when they
@@ -25,7 +25,7 @@ Load `source-layout-policy.md` when the diff includes:
 - dotted file names
 - design-doc paths that reference source layout
 
-Load `source-documentation-policy.md` when the diff includes:
+Load the [source documentation policy](../../review-worker/references/source-documentation-policy.md) when the diff includes:
 
 - C# classes, methods, or properties (including private ones), or changes to
   their XML documentation
@@ -46,8 +46,7 @@ Treat these as blocking findings:
   `Type/Responsibility.cs` should be used
 - a design document names a file path that no longer matches the real source
   layout
-- a C# class, method, or property in scope lacks a Japanese XML summary,
-  including a private declaration
+- a C# declaration in scope violates the source documentation policy
 - another public, protected, or internal API lacks required XML documentation
 - a configuration schema or DTO property lacks required XML documentation
 - a `[Fact]` or `[Theory]` does not have an XML summary immediately above it
@@ -78,8 +77,7 @@ Before closing a review that touches source layout or comments, check:
 - Dotted names are framework/toolchain owned only.
 - Large partial types use `TypeName/Responsibility.cs`.
 - Namespaces and public contracts did not change due to file moves.
-- C# classes, methods, and properties in scope have Japanese XML summaries,
-  including private declarations.
+- C# declarations in scope meet the source documentation policy.
 - Other public, protected, and internal API surface has XML summaries.
 - Configuration schema and DTO properties have XML summaries.
 - Every `[Fact]` and `[Theory]` has an XML summary immediately above it.

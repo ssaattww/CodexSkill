@@ -52,6 +52,26 @@ what happens when a frame is repeated.
 When a property represents an external setting, include the operational meaning
 of null, zero, empty string, units, or default values when that meaning matters.
 
+## Review procedure
+
+Use the base and reviewed source, not only added lines or a public API list.
+For each affected C# project, identify new or changed declarations and
+declarations whose attached XML documentation changed or disappeared.
+Resolve a documentation-only hunk to its declaration in the resulting
+source, even when the declaration line itself is unchanged.
+
+Record a required finding with the declaration location when the resulting
+source violates the applicable XML documentation rule. A change confined to
+private declarations or to XML comments does not waive this check.
+
+Use the [C# XML summary lint](../scripts/csharp-xml-summary/README.md) on the
+actual affected project when a local .NET 10 SDK can build it. A reported
+missing or empty summary on an affected declaration is a required finding.
+Record pre-existing findings elsewhere separately. If the lint cannot run,
+record why and still inspect the relevant declarations in the reviewed
+source. The lint checks presence and content, not Japanese wording or the
+project-specific additional XML tags; reviewers check those separately.
+
 ## Test Documentation Rules
 
 Every `[Fact]` and `[Theory]` test method should have an XML summary immediately
