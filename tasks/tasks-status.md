@@ -7,7 +7,7 @@
 ## In Progress
 
 - T-015: Issue #148 変更した公開C#宣言のXML検査を任意試行する
-  - Status: In Progress（既定OFFの隔離試行、レビュー用候補）
+  - Status: In Progress（既定OFFの隔離試行、通常レビュー合格。独立最終レビュー未実施）
   - Phase: Phase 19
   - Issue: #148（親 #42）
   - Estimate: S
@@ -15,6 +15,8 @@
   - Scope: 変更した非テスト公開宣言の確定不足と解決保留を区別。既存CI、配布、親 #42 全件は対象外
   - Exit Criteria: 既定OFF、未変更・テストの対象外、固定実プロジェクトの確定不足・解決保留を確認し、独立レビューを通す
   - Output: [試行の使い方](../scripts/csharp-xml-contract-pilot/README.md)
+  - PR: [#149 (Draft)](https://github.com/ssaattww/CodexSkill/pull/149)
+  - Reports: [実装](../reports/issue-148-pr149-implementation-20261221.md)、[検証](../reports/issue-148-pr149-verification-20261221.md)、[通常レビュー](../reports/issue-148-pr149-normal-review-20261221.md)
 
 - T-014: 他のリポジトリへ Markdown 用語検査を導入する
   - Status: Linux の専用作業場所への導入と診断を確認。先行版の独立最終レビューは不合格。修正差分の必須指摘は解消。Windows 実機、既存の利用先への反映、利用先の CI は未確認
