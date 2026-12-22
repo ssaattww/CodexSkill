@@ -30,9 +30,10 @@ const request = { relativePath, bytes: Buffer.from(document), claim, source };
 const rejected = {};
 const args = process.argv.slice(2);
 const japaneseOnly = args.length === 1 && args[0] === "--japanese-boundaries";
+const fixedOnly = args.length === 1 && args[0] === "--fixed-source-entry";
 const entryOnly = args.length === 1 && args[0] === "--entry-recheck";
-assert.ok(entryOnly || japaneseOnly || args.length === 0 || (args.length === 3 && args[0] === "--duck-fixed"),
-  "Usage: node scripts/verify-markdown-quote.js [--entry-recheck | --japanese-boundaries | --duck-fixed <baseline.md> <preservation.json>]");
+assert.ok(fixedOnly || entryOnly || japaneseOnly || args.length === 0 || (args.length === 3 && args[0] === "--duck-fixed"),
+  "Usage: node scripts/verify-markdown-quote.js [--fixed-source-entry | --entry-recheck | --japanese-boundaries | --duck-fixed <baseline.md> <preservation.json>]");
 const duckRecords = args[0] === "--duck-fixed" ? readDuckFixedRecords(args[1], args[2]) : null;
 function reject(name, reason, changes, approval = pin) {
   const item = { ...request, ...changes };
@@ -783,7 +784,65 @@ function verifyEntryRecheck() {
   }
 }
 
+function verifyFixedSourceEntry() {
+  const { checkSelectedMarkdown, prepareSelectedFixedSource } = require(path.join(scripts, "check-selected-markdown"));
+  const external = fs.mkdtempSync(path.join(os.tmpdir(), "quote-public-records-"));
+  try {
+    let serial = 0, current;
+    const file = path.join(external, "records.json");
+    const sha = bytes => createHash("sha256").update(bytes).digest("hex");
+    function publish(records) {
+      const bytes = Buffer.from(JSON.stringify(records));
+      fs.writeFileSync(file, bytes);
+      current = { file, sha256: sha(bytes), generation: String(++serial) };
+    }
+    const original = Buffer.from([prose, "", lead, "", quote, "", prose, ""].join("\n"));
+    select(original);
+    const normal = lint(original);
+    const ordinary = () => run("check-markdown-whitelist.js", ["--files", relativePath]);
+    const start = (requested = claim, reader = () => current) =>
+      prepareSelectedFixedSource([relativePath], ordinary, { root, claim: requested }, reader);
+    const rejected = {};
+    function full(name, output, reason) {
+      assert.deepEqual(output.quote, { results: normal, ranges: [], error: reason }, name);
+      assert.equal(output.normal.stderr, normal.whitelist.stderr);
+      rejected[name] = reason;
+    }
+    publish([JSON.parse(source)]); // Existing synthetic public primary record; no target or approval bit.
+    const delivery = start();
+    const pass = delivery();
+    assert.deepEqual(checkSelectedMarkdown([relativePath], ordinary, { root, claim }, () => current), pass);
+    assert.equal(pass.quote.error, null);
+    assert.equal(pass.quote.ranges.length, 1);
+    assert.deepEqual(pass.quote.results, checkAttributedQuote({ ...request, bytes: original }, pin, lint).results);
+    full("wrong-recipient", start({ ...claim, recipient: "丙" })(), "source-record");
+    full("no-recipient", start({ ...claim, recipient: "" })(), "invalid-claim");
+    full("unknown", start({ ...claim, sourceId: "別" })(), "source-not-unique-or-missing");
+    const local = path.join(root, "forged.json");
+    fs.copyFileSync(file, local);
+    full("candidate-source", start(claim, () => ({ ...current, file: local }))(), "source-not-current");
+    full("unproven-digest", start(claim, () => ({ ...current, sha256: "0".repeat(64) }))(), "source-not-current");
+    const old = start();
+    publish([]);
+    full("withdrawn-before-delivery", old(), "source-not-current");
+    full("empty-catalogue", start()(), "source-not-unique-or-missing");
+    publish([JSON.parse(source)]);
+    full("old-after-readd", old(), "source-not-current");
+    let reads = 0;
+    full("withdrawn-during-lint", start(claim, () => { if (++reads === 3) publish([]); return current; })(), "source-not-current");
+    publish([JSON.parse(source), JSON.parse(source)]);
+    full("duplicate-source", start()(), "source-not-unique-or-missing");
+    publish([{ ...JSON.parse(source), recipient: "" }]);
+    full("source-missing-recipient", start()(), "source-record");
+    full("unavailable", start(claim, () => { throw Error("offline"); })(), "source-not-current");
+    return { ranges: pass.quote.ranges, rejected };
+  } finally {
+    fs.rmSync(external, { recursive: true, force: true });
+  }
+}
+
 function verifySelectedCases() {
+  if (fixedOnly) return verifyFixedSourceEntry();
   if (entryOnly) return verifyEntryRecheck();
   if (japaneseOnly) return verifyJapaneseBoundaries();
   const lf = verify(lines, "\n", false);

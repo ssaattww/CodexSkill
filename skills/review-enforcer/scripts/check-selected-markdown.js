@@ -6,7 +6,8 @@ const { spawnSync } = require("node:child_process");
 
 // The hook supplies only its already-selected batch. The optional single-document
 // route is for a trusted in-process caller; the CLI cannot populate its inputs.
-function checkSelectedMarkdown(files, ordinary, quotation) {
+function checkSelectedMarkdown(files, ordinary, quotation, currentCatalogue) {
+  if (currentCatalogue !== undefined) return prepareSelectedFixedSource(files, ordinary, quotation, currentCatalogue)();
   const normal = ordinary();
   if (!quotation || quotation.claim === undefined) return { normal, quote: null };
   if (files.length !== 1 || files[0] !== quotation.claim?.path) {
@@ -49,4 +50,11 @@ if (require.main === module) {
   checkSelectedMarkdown(process.argv.slice(3), () => require("./check-markdown-whitelist"));
 }
 
-module.exports = { checkSelectedMarkdown };
+// Only the external caller supplies the configured catalogue in a separate
+// argument. A declaration (third argument) cannot name its own authority.
+function prepareSelectedFixedSource(files, ordinary, { root, claim }, currentCatalogue) {
+  return require("./check-selected-fixed-source").withFixedSource(root, claim, currentCatalogue,
+    reader => checkSelectedMarkdown(files, ordinary, { root, claim, readApprovedRecord: reader }));
+}
+
+module.exports = { checkSelectedMarkdown, prepareSelectedFixedSource };

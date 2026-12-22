@@ -96,6 +96,10 @@ Hook input contract:
 - Exclude deleted files, missing files, non-Markdown files, and repo-external paths.
 - A caller that already knows a changed record affects an existing document may pass `--recheck-file docs/example.md` (repeatable, relative to the target repo root) with a supported event. The hook runs **ordinary** focused lint for that document separately from other edits, applying the same exclusions. A path grants no quotation approval. With no option a non-Markdown-only event still skips; there is no watcher or production approval provider.
 
+**Fixed-source entry (opt-in, not installed by this change).** A trusted caller can pass the selected files, ordinary gate, declaration and a separate current-catalogue reader to `checkSelectedMarkdown`. Use `prepareSelectedFixedSource` for queued work and invoke the returned function when consuming the result. The caller reads the fixed source independently of the proposed checkout. No per-quotation approval is required. The reader supplies a generation (never reused after withdrawal), a file outside the candidate checkout and its expected SHA-256. The file is a compact UTF-8 JSON array of source records with ordered fields `sourceId, version, speaker, recipient, text`; no target line or permission flags. The supplied generation must be demonstrably current for the consuming repository. Neither Git history alone nor a path outside the checkout proves provenance or freshness.
+
+Use the per-engine quote results only when a range was verified. A declared but unverified quote remains an error; preserve ordinary diagnostics even when its source changes before delivery. Reinvoke on invalidation, including when Markdown did not change. No authority, watcher, live repository configuration or IDE result consumer is installed by this entry. The existing hook and CI keep their ordinary behavior.
+
 Hook output contract:
 
 - Return JSON.
