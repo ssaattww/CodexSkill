@@ -122,9 +122,41 @@ try {
   }`);
   const saved=process.env.NODE_OPTIONS;
   process.env.NODE_OPTIONS=[saved,'--require='+observer].filter(Boolean).join(' ');
-  try { assert.deepEqual(entries("withdrawn-mid-run",true,true),baseline); }
+  try { verifyUnavailable("withdrawn-mid-run",baseline,"source-not-current",true); }
   finally { if (saved===undefined) delete process.env.NODE_OPTIONS; else process.env.NODE_OPTIONS=saved; }
-  current(primary,"3"); fs.unlinkSync(authority); assert.deepEqual(entries("missing"),baseline);
+  function verifyUnavailable(name,normal,reason,interrupt=false) {
+    const actual=entries(name,true,interrupt);
+    assert.equal(actual.hook,"failed gate"); assert.equal(actual.ciStatus,1);
+    assert.equal(actual.ci,"needs_user_review");
+    assert.equal(actual.unknown,normal.unknown); assert.equal(actual.violations,normal.violations);
+    const stable=rows=>rows.map(row=>row.map(cell=>typeof cell==="string"?cell.replace(/ [\d.]+ms/g," TIME"):cell));
+    assert.deepEqual(stable(actual.hookStreams.slice(0,-1)),stable(normal.hookStreams));
+    for (const audit of [actual.hAudit[0],actual.cAudit]) {
+      assert.equal(audit.declarations[0].reason,reason);
+      assert.deepEqual(audit.declarations[0].ranges,[]);
+      assert.equal(audit.terminologyExit,normal.ciStatus);
+    }
+    assert.equal(actual.original,normal.ciStatus);assert.equal(actual.effective,1);
+    snapshots[name]=actual;
+  }
+  current(primary,"3"); fs.unlinkSync(authority); verifyUnavailable("missing",baseline,"source-unavailable");
+  const quiet={...JSON.parse(primary)[0],text:"確認"};
+  put(file,"確認\n\n甲 → 乙（資料@v3）\n\n> 確認\n");
+  put("tools/lint/markdown-targets.json",JSON.stringify({...target,quoteClaims:[{...claim,text:quiet.text}]}));
+  const quietNormal=entries("quiet-default",false);
+  assert.equal(quietNormal.hook,"pass");assert.equal(quietNormal.ciStatus,0);
+  function configuredQuiet(){current(Buffer.from(JSON.stringify([quiet])),"quiet");}
+  configuredQuiet(); const quietOk=entries("quiet-verified");assert.equal(quietOk.hook,"pass");assert.equal(quietOk.ciStatus,0);
+  fs.unlinkSync(authority);verifyUnavailable("quiet-missing",quietNormal,"source-unavailable");
+  configuredQuiet();fs.writeFileSync(authority,"[]");verifyUnavailable("quiet-changed",quietNormal,"source-unavailable");
+  configuredQuiet();fs.writeFileSync(prof,"{");verifyUnavailable("quiet-unreadable-profile",quietNormal,"source-unavailable");
+  configuredQuiet();
+  process.env.NODE_OPTIONS=[saved,'--require='+observer].filter(Boolean).join(' ');
+  try { verifyUnavailable("quiet-late",quietNormal,"source-not-current",true); }
+  finally { if(saved===undefined) delete process.env.NODE_OPTIONS; else process.env.NODE_OPTIONS=saved; }
+  put("tools/lint/markdown-targets.json",JSON.stringify({}));configuredQuiet();fs.unlinkSync(authority);
+  const no=entries("quiet-no-declaration");assert.equal(no.hook,"pass");assert.equal(no.ciStatus,0);assert.equal(no.cAudit,undefined);
+  put(file,original);
   put("tools/lint/markdown-targets.json", JSON.stringify({})); current(primary,"4");
   assert.deepEqual(entries("no-claim"),baseline);
   console.log(JSON.stringify({snapshots,retained:["unconfigured","wrong-recipient","self-asserted","withdrawn","withdrawn-mid-run","missing","no-claim"]},null,2));

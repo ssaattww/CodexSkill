@@ -25,12 +25,17 @@ function decide(request) {
     return value.repository===root ? value : null;
   }
   function current() {
-    const d=descriptor();
-    if (!d || !external(d.file) || sha(fs.readFileSync(d.file))!==d.sha256) return null;
-    return JSON.stringify([d.generation,d.sha256,d.file]);
+    try {
+      const d=descriptor();
+      if (!d || !external(d.file) || sha(fs.readFileSync(d.file))!==d.sha256) return null;
+      return JSON.stringify([d.generation,d.sha256,d.file]);
+    } catch { return null; }
   }
+  // A missing opt-in profile is ordinary mode. Once a profile was found,
+  // loss of its backing record is an unmet declaration, not ordinary mode.
+  try { fs.lstatSync(profile); } catch (e) { if (e.code==="ENOENT") return null; }
+  try { if (!descriptor()) return null; } catch { /* configured but unreadable */ }
   const initial=current();
-  if (!initial) return null;
   const config = path.join(root,"tools/lint/markdown-targets.json");
   const before=fs.readFileSync(config);
   const claims=JSON.parse(before).quoteClaims;
@@ -52,6 +57,7 @@ function decide(request) {
       info.reason="invalid-target"; rejected=true; continue;
     }
     info.path=file;
+    if (!initial) {info.reason="source-unavailable"; rejected=true; continue;}
     const full=path.join(root,file);
     if(fs.realpathSync(full)!==full) {info.reason="invalid-target"; rejected=true; continue;}
     if(!originals.has(file)) originals.set(file,fs.readFileSync(full));
@@ -88,7 +94,11 @@ function decide(request) {
     if(!equal(request.baseline,run(cmd,"python3",args))) return null;
     filtered=run(cmd,"python3",[...args,"--document-views"],input);
   }
-  if(!fs.readFileSync(config).equals(before) || [...originals].some(([p,b])=>!fs.readFileSync(path.join(root,p)).equals(b)) || current()!==initial) return null;
+  if(!fs.readFileSync(config).equals(before) || [...originals].some(([p,b])=>!fs.readFileSync(path.join(root,p)).equals(b))) return null;
+  if (initial && current()!==initial) {
+    filtered=request.baseline; rejected=true;
+    for (const report of reports) { report.reason="source-not-current"; report.ranges=[]; }
+  }
   const checkers=Object.fromEntries(["check-markdown-whitelist.js","check-markdown-whitelist-sudachi.py","run-cspell-markdown.js"].map(name=>[name,sha(fs.readFileSync(path.join(__dirname,name)))]));
   return {...filtered,status:rejected?1:filtered.status, audit:{adapter:"fixed-source-consumer-v2", checkerSourceSha256:checkers, declarations:reports, terminologyExit:filtered.status}};
 }

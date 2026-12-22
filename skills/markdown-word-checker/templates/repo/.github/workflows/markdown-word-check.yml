@@ -245,6 +245,15 @@ jobs:
                 cp "$CHECK_OUTPUT_DIR/result.json" "$DIAGNOSTICS_DIR/current-check/result.json"
                 cp "$CHECK_OUTPUT_DIR/stdout.log" "$DIAGNOSTICS_DIR/current-check/stdout.log"
                 cp "$CHECK_OUTPUT_DIR/stderr.log" "$DIAGNOSTICS_DIR/current-check/stderr.log"
+                if grep -q '^  "quote_audit":' "$CHECK_OUTPUT_DIR/result.json"; then
+                  for log in ordinary.stdout.log ordinary.stderr.log; do
+                    if [[ ! -f "$CHECK_OUTPUT_DIR/$log" || -L "$CHECK_OUTPUT_DIR/$log" ]]; then
+                      printf 'ordinary_log=missing_or_invalid\n'
+                      exit 1
+                    fi
+                    cp "$CHECK_OUTPUT_DIR/$log" "$DIAGNOSTICS_DIR/current-check/$log"
+                  done
+                fi
                 if ! grep -Eq '"stdout"[[:space:]]*:[[:space:]]*"stdout\.log"' "$DIAGNOSTICS_DIR/current-check/result.json" \
                   || ! grep -Eq '"stderr"[[:space:]]*:[[:space:]]*"stderr\.log"' "$DIAGNOSTICS_DIR/current-check/result.json"; then
                   printf 'result_json=invalid_log_references\n'
