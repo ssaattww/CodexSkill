@@ -314,7 +314,7 @@ PRの作成または既存PRの更新まで行ってください。mergeは利�
 └─ Report chat: chat-report-writer [必要な場合のみ]
 ```
 
-initial reviewとfix verificationは、利用可能であれば同じnormal review chatを継続する。independent final reviewだけを、implementation、review fix、normal reviewに参加していない新規chatで実施する。
+通常レビューの指摘は、その指摘を出したchatで修正確認する。independent final reviewだけを、implementation、review fix、normal reviewに参加していない新規chatで実施する。
 
 ### 初回実装
 
@@ -346,7 +346,7 @@ normal review chatは`work-context-manager`で対象を解決し、`review-worke
 PR #<number>の修正確認をしてください。
 ```
 
-初回レビューと同じnormal review chatを継続し、previous reviewed HEAD以降のfix、finding解消、regression evidence、影響範囲、新規変更領域を`review-worker`の`fix verification`で確認する。
+指摘したchatは、対象HEADで指摘の修正差分、直接の影響、同種の欠陥が起きる箇所を確認する。無関係な変更はこの修正確認に含めず、別の範囲として親に返す。
 
 修正確認が必要で元のnormal review chatを利用できない場合は、finding、reviewer identity、対象HEAD、根拠を保持し、同じchatを再開できるまで判定を未完とする。修正確認が不要なら、記録済みの判定で次へ進む。
 

@@ -220,7 +220,7 @@ Codexでも独立最終レビューを必須とし、技術レビューの意味
 5. finding、review criteria、reviewed HEAD、fix context、held、unexploredをreportへ保持する。
 6. required findingがある場合はimplementation flowへ戻す。
 7. 修正後は全モデルで `sub-agent-task-manager` の範囲条件を確認する。同じ成果物・同じ観点の小修正を再確認する場合のみ既存担当に依頼し、文脈を引き継ぐ理由を依頼文に記す。Astra の継続は追加で `authorization_only` による承認確認を通す。対象・観点などが変わる場合は親へ戻し、別のレビューとして新規担当に依頼する。
-8. `review-worker`のfix verificationでfinding解消、fix diff、直接影響、同一欠陥class、新規変更領域を確認する。
+8. `review-worker`の修正確認では、元の指摘に対応する修正差分、直接の影響、同種の欠陥が起きる箇所を確認する。無関係な変更は別の範囲として親に返す。
 9. closure依頼前に、findingごとの全required action、production実装、actual composition fixture、focused evidenceをcompleteness matrixで確認する。不足があればreviewerへ渡さない。
 10. normal review／fix verification report、implementation report、verification report、tracking、designを保存してcommitする。pushとCI waitはverification routeに従う別状態であり、local routeのreview/fix loopに含めない。
 11. required findingが解消または明示的にdispositionされるまで、bounded normal cycleを継続する。

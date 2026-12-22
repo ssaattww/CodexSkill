@@ -34,7 +34,7 @@ Inspect the accepted scope, requirements, design, entire diff, every changed fil
 
 ### Fix verification
 
-Verify each applicable finding by identity and reviewed HEAD. Inspect the fix diff, direct impact, affected contract, and sibling cases of the same defect class. Also inspect newly changed areas for additional defects.
+Verify each source finding by identity against the current reviewed HEAD. Check its fix diff, direct impact on affected contracts, and sibling cases of the same defect class. If the diff also contains an unrelated change, return it to the parent as separate scope. Do not review it or imply it passed as part of this finding's closure.
 
 Preserve each source finding's severity. A severity may change only through an explicit reclassification record containing the source severity, new severity, evidence-based reason, and approving authority. A transcription correction is an erratum, not an implicit reclassification, and must not silently rewrite historical review evidence.
 

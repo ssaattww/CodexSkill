@@ -75,7 +75,7 @@ and handoff. Connection success alone does not satisfy a validation gate.
 ## Normal review flow
 
 1. Invoke `work-context-manager` for the current committed review target, requirements, design, previous findings, reports, tracking, and matching evidence.
-2. Invoke `review-worker` for initial review or fix verification.
+2. Invoke `review-worker` for initial review or fix verification. For a fix, pass the source findings and their review targets; return unrelated changes to the parent rather than adding them to this closure.
 3. Invoke `report-writer` and persist the detailed report before the branch is considered ready for independent final review.
 4. Invoke `chat-handoff-manager` with the complete review output; do not omit findings, coverage, held, unexplored, or reviewed-HEAD evidence.
 5. Required fixes return to the implementation chat. Before closure review,
