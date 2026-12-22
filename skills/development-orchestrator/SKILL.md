@@ -52,6 +52,8 @@ When no explicit dispatch override exists, do not ask the user to choose an impl
 
 ## Required flow
 
+For both normal-review fixes (step 15) and independent-review returns (step 22), the parent must first [check the reported claims against the task evidence](../sub-agent-task-manager/SKILL.md#minimum-evidence-contents). Resolve contradictions before accepting completion or creating a task. Before resuming implementation, assigning a new task ID, or updating tracking, [classify the finding against the approved design and fixed task list](../task-consistency-manager/SKILL.md#required-actions). Continue only on the route that classification permits.
+
 1. Check whether `/home/ibis/AI/CodexSkill` is current enough for this run.
 2. Check `AGENTS.md` before trusting the workflow entry. If either required Skill-first instruction is missing, notify the user explicitly before selecting a task.
 3. If the local Skill repository is clean and behind its intended source, update it before continuing.
