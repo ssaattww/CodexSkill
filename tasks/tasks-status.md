@@ -16,7 +16,7 @@
   - Status: [通常レビュー](../reports/issue-27-term-footnotes-normal-review-20261222.md)は修正確認済み・必須0件。独立指摘 IF-C27-01 の通常修正確認も合格。ローカル検証4件合格。[単体の独立再確認](../reports/issue-27-term-footnotes-independent-final-review-20261222.md)で必須0件。旧版の統合判定は Phase 20、新候補は T-045 で追跡する。
 
 - T-045: 委任手順、設計書の脚注、報告言語の契約を一つの親にまとめる（Issue #24・#25・#26・#27・#29・#45）
-  - Status: 旧 main 上の6件統合版 `c192f7c8` は[独立最終レビュー](../reports/issues-24-25-26-27-29-45-independent-final-20261222.md)で必須指摘0件。新 main `7a6e2d57` を取り込んだ候補は通常・独立レビュー前。
+  - Status: 旧 main 上の6件統合版 `c192f7c8` は[独立最終レビュー](../reports/issues-24-25-26-27-29-45-independent-final-20261222.md)で必須指摘0件。新 main `7a6e2d57` を取り込んだ `c74c6a1f` は[通常レビュー](../reports/pr-153-main-integration-normal-20261222.md)で必須指摘0件。新統合版の独立最終判定は未実施。
   - Phase: Phase 45
   - Issue: #24、#25、#26、#27、#29、#45
   - PR: #153（6件反映済み。新 main の取り込みはローカル候補）
