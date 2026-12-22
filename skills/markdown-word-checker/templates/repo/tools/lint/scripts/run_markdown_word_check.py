@@ -18,6 +18,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--scope", choices=("full", "changed", "files"), default="full")
     parser.add_argument("--files", nargs="+", action="append", help="Pass all explicit files in one occurrence.")
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--trusted-quote-install", type=Path, metavar="DIR",
+                        help="Optional fixed installation selected by the trusted launcher, outside the repository.")
     args = parser.parse_args()
     if args.files and len(args.files) > 1:
         parser.error("use --files once with all paths")
@@ -28,6 +30,27 @@ def parse_args() -> argparse.Namespace:
 def git_head(root: Path) -> str | None:
     result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, text=True, capture_output=True, check=False)
     return result.stdout.strip() if result.returncode == 0 else None
+
+
+
+def verified_quote(install: Path | None, root: Path, request: dict) -> dict | None:
+    if install is None:
+        return None
+    try:
+        if not install.is_absolute():
+            return None
+        script = (install / "skills/review-enforcer/scripts/check-consumer-quote.js").resolve(strict=True)
+        if script.is_relative_to(root.resolve()) or not script.is_relative_to(install.resolve()):
+            return None
+        checked = subprocess.run(["node", str(script)], cwd=root, input=json.dumps(request), text=True,
+                                 encoding="utf-8", capture_output=True, timeout=45, check=False)
+        value = json.loads(checked.stdout) if checked.returncode == 0 else None
+        if (isinstance(value, dict) and type(value.get("status")) is int and value["status"] in (0, 1)
+                and all(isinstance(value.get(k), str) for k in ("stdout", "stderr"))):
+            return value
+    except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired):
+        pass
+    return None
 
 
 def main() -> int:
@@ -74,6 +97,13 @@ def main() -> int:
         )
     except (OSError, UnicodeError) as error:
         result = subprocess.CompletedProcess(command, 2, "", f"Checker could not run: {error}\n")
+
+    if args.trusted_quote_install and args.scope == "full" and result.returncode == 1:
+        checked = verified_quote(args.trusted_quote_install, root, {
+            "mode": "ci", "baseline": {"status": result.returncode, "stdout": result.stdout, "stderr": result.stderr},
+        })
+        if checked is not None:
+            result = subprocess.CompletedProcess(command, checked["status"], checked["stdout"], checked["stderr"])
 
     if result.returncode == 0:
         state = "pass"

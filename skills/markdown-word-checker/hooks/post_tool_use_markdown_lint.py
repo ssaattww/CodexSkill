@@ -38,6 +38,27 @@ PATCH_MOVE_RE = re.compile(r"^\*\*\* Move to: (.+)$")
 OUTPUT_LIMIT = 4000
 
 
+
+def verified_quote(install: Path | None, root: Path, request: dict) -> dict | None:
+    if install is None:
+        return None
+    try:
+        if not install.is_absolute():
+            return None
+        script = (install / "skills/review-enforcer/scripts/check-consumer-quote.js").resolve(strict=True)
+        if script.is_relative_to(root.resolve()) or not script.is_relative_to(install.resolve()):
+            return None
+        checked = subprocess.run(["node", str(script)], cwd=root, input=json.dumps(request), text=True,
+                                 encoding="utf-8", capture_output=True, timeout=45, check=False)
+        value = json.loads(checked.stdout) if checked.returncode == 0 else None
+        if (isinstance(value, dict) and type(value.get("status")) is int and value["status"] in (0, 1)
+                and all(isinstance(value.get(k), str) for k in ("stdout", "stderr"))):
+            return value
+    except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired):
+        pass
+    return None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -53,6 +74,8 @@ def main() -> int:
         help=("Also run ordinary lint on this affected Markdown path, relative to the target repository root. "
               "Does not grant a quotation exception."),
     )
+    parser.add_argument("--trusted-quote-install", type=Path, metavar="DIR",
+                        help="Optional fixed installation selected by the trusted launcher, outside the repository.")
     args = parser.parse_args()
 
     try:
@@ -126,6 +149,23 @@ def main() -> int:
         )
 
     results = [run_focused_lint(Path(args.codexskill_root), repo_root, group) for group in groups]
+    if args.trusted_quote_install:
+        for result in results:
+            commands = result["commands"]
+            if (result["state"] != "failed gate" or len(commands) != 2 or commands[0]["exit_status"] != 0
+                    or commands[1]["exit_status"] != 1):
+                continue
+            gate = commands[1]
+            checked = verified_quote(args.trusted_quote_install, repo_root, {
+                "mode": "hook", "files": commands[0]["stdout"].splitlines(),
+                "baseline": {"status": gate["exit_status"], "stdout": gate["stdout"], "stderr": gate["stderr"]},
+            })
+            if checked is not None:
+                commands.append({"command": "verified attributed quotation", "exit_status": checked["status"],
+                                 "stdout": trim(checked["stdout"]), "stderr": trim(checked["stderr"])})
+                result["state"] = "pass" if checked["status"] == 0 else "failed gate"
+                result["message"] = "Focused lint rechecked the verified quotation."
+                result["reason"] = "The last command is the effective result; the original gate is retained above."
     blocking = {"unsupported", "failed gate", "needs user review"}
     lint_result = (next((result for result in results if result["state"] in blocking), None)
                    or next((result for result in results if result["state"] == "pass"), results[0]))
