@@ -58,7 +58,8 @@ function expectedTableOutput(engine, before, path, table) {
   const prefix = (spell ? "" : "- ") + path + ":" + table.line + ":";
   const [quoteStart, quoteEnd] = table.span;
   const kept = [];
-  for (const line of output.split("\n")) {
+  for (const raw of output.split(/(?<=\n)/)) {
+    const line = raw.replace(/\r?\n$/, "");
     if (/^- \.\.\. \d+ more violations$/.test(line)) return null;
     if (line.startsWith(prefix)) {
       const span = identifyDiagnostic(engine, line.slice(prefix.length), table.row);
@@ -66,10 +67,10 @@ function expectedTableOutput(engine, before, path, table) {
       if (span[0] >= quoteStart && span[1] <= quoteEnd) continue;
       if (span[1] > quoteStart && span[0] < quoteEnd) return null;
     }
-    kept.push(line);
+    kept.push(raw);
   }
-  let contents = kept.join("\n");
-  if (!spell && contents === "Markdown whitelist violations:\n") contents = "";
+  let contents = kept.join("");
+  if (!spell && /^Markdown whitelist violations:\r?\n$/.test(contents)) contents = "";
   return { status: contents ? 1 : 0, stdout: spell ? contents : "", stderr: spell ? "" : contents };
 }
 

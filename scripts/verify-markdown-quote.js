@@ -489,6 +489,18 @@ function verifyAttributedTable() {
   const crlf = accepted(Buffer.from(tableLines.join("\r\n")));
   assert.deepEqual(crlf.original, lf.original);
   assert.deepEqual(crlf.masked, lf.masked);
+  // The report's line endings are independent of the Markdown file's line endings.
+  const windowsSudachi = results => ({ ...results, sudachi: {
+    ...results.sudachi, stderr: results.sudachi.stderr.replace(/\r?\n/g, "\r\n")
+  } });
+  const before = windowsSudachi(lf.original);
+  const after = windowsSudachi(lf.masked);
+  const replay = masked => checkAttributedQuote(request, tablePin, input => input.equals(bytes) ? before : masked);
+  assert.deepEqual(replay(after), { results: after, ranges: lf.ranges, error: null });
+  const changedEnding = { ...after, sudachi: {
+    ...after.sudachi, stderr: after.sudachi.stderr.replace("\r\n", "\n")
+  } };
+  assert.deepEqual(replay(changedEnding), { results: before, ranges: [], error: "diagnostics-changed" });
   const refused = {
     repeatedInSameCell: refusal(withRow(row.replace("postrvax", "quotervax")), "ambiguous-diagnostics"),
     repeatedInNeighbor: refusal(withRow(row.replace("leftrvax", "quotervax")), "ambiguous-diagnostics"),
