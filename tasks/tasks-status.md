@@ -2,9 +2,20 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-12-16
+- Updated: 2026-12-22
 
 ## In Progress
+
+- T-025: Issue #25・#24の委任結果と依存工程を管理する
+  - Status: 技術版の通常レビューGO、必須指摘・保留指摘0件。独立最終レビュー前
+  - Phase: Phase 25
+  - Issue: #25、#24
+  - PR: 未作成
+  - Estimate: S
+  - Depends on: 現行の開発統括・担当管理・受理時の証拠確認・既存の承認ルール
+  - Scope: 結果待ちの範囲を依存工程に限り、証拠受け入れ後に再開する
+  - Exit Criteria: 依存・非依存・受け入れ後の規定を既存経路と照合し、4検査と通常・独立レビューを確認する
+  - Output: [通常統合報告](../reports/issues-25-24-normal-consolidated-20261222.md)
 
 - T-014: 他のリポジトリへ Markdown 用語検査を導入する
   - Status: Linux の専用作業場所への導入と診断を確認。先行版の独立最終レビューは不合格。修正差分の必須指摘は解消。Windows 実機、既存の利用先への反映、利用先の CI は未確認
