@@ -2,9 +2,15 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-12-16
+- Updated: 2026-12-22
 
 ## In Progress
+
+- T-032: #32 のレビュー残件の分類（#22）と委任結果の裁定（#23）を既存スキルにまとめる
+  - Phase: Phase 32
+  - Status: ローカル候補。技術版 `dfff4040` の通常再レビューで必須指摘0件、既存検証4件成功。独立最終レビューは未実施
+  - Exit Criteria: 既存の追跡・委任の責任分担を保ち、両方の裁定条件を1候補で確認する。公開・マージは別判断
+  - Evidence: [通常報告](../reports/issue-32-normal-consolidated-20261222.md)
 
 - T-014: 他のリポジトリへ Markdown 用語検査を導入する
   - Status: Linux の専用作業場所への導入と診断を確認。先行版の独立最終レビューは不合格。修正差分の必須指摘は解消。Windows 実機、既存の利用先への反映、利用先の CI は未確認
