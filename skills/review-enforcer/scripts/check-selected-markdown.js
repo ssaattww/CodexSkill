@@ -52,7 +52,9 @@ if (require.main === module) {
 
 // Only the external caller supplies the configured catalogue in a separate
 // argument. A declaration (third argument) cannot name its own authority.
-function prepareSelectedFixedSource(files, ordinary, { root, claim }, currentCatalogue) {
+function prepareSelectedFixedSource(files, ordinary, quotation, currentCatalogue) {
+  if (quotation?.claim === undefined) return () => ({ normal: ordinary(), quote: null });
+  const { root, claim } = quotation;
   return require("./check-selected-fixed-source").withFixedSource(root, claim, currentCatalogue,
     reader => checkSelectedMarkdown(files, ordinary, { root, claim, readApprovedRecord: reader }));
 }

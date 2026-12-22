@@ -800,6 +800,25 @@ function verifyFixedSourceEntry() {
     select(original);
     const normal = lint(original);
     const ordinary = () => run("check-markdown-whitelist.js", ["--files", relativePath]);
+    // No declaration: both public entries run the ordinary checker exactly
+    // once at consumption time, without ever consulting the catalogue.
+    const expectedOrdinary = ordinary();
+    assert.equal(expectedOrdinary.status, 1);
+    for (const quotation of [undefined, null, {}]) {
+      for (const queued of [false, true]) {
+        let runs = 0, reads = 0;
+        const args = [[relativePath], () => { runs++; return ordinary(); }, quotation,
+          () => { reads++; throw Error("unexpected source read"); }];
+        let outcome;
+        if (queued) {
+          const deliver = prepareSelectedFixedSource(...args);
+          assert.deepEqual([runs, reads], [0, 0]);
+          outcome = deliver();
+        } else outcome = checkSelectedMarkdown(...args);
+        assert.deepEqual(outcome, { normal: expectedOrdinary, quote: null });
+        assert.deepEqual([runs, reads], [1, 0]);
+      }
+    }
     const start = (requested = claim, reader = () => current) =>
       prepareSelectedFixedSource([relativePath], ordinary, { root, claim: requested }, reader);
     const rejected = {};
