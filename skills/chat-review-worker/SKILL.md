@@ -27,7 +27,7 @@ All four must be installed. Do not replace them with repository-external shared 
 - `independent final review`
 - `independent final closure`
 
-Use the same normal review chat for initial review and fix verification when available. Independent final review must use a fresh chat that did not implement, fix, or perform normal review.
+Only the issuing normal review chat may verify its findings. If that chat is unavailable, leave required verification incomplete and retain its evidence for that chat to resume. Independent final review must use a fresh chat that did not implement, fix, or perform normal review.
 
 ## Runtime responsibilities
 
@@ -75,14 +75,14 @@ and handoff. Connection success alone does not satisfy a validation gate.
 ## Normal review flow
 
 1. Invoke `work-context-manager` for the current committed review target, requirements, design, previous findings, reports, tracking, and matching evidence.
-2. Invoke `review-worker` for initial review or fix verification.
+2. Invoke `review-worker` for initial review or fix verification. For a fix, pass the source findings and their review targets; return unrelated changes to the parent rather than adding them to this closure.
 3. Invoke `report-writer` and persist the detailed report before the branch is considered ready for independent final review.
 4. Invoke `chat-handoff-manager` with the complete review output; do not omit findings, coverage, held, unexplored, or reviewed-HEAD evidence.
 5. Required fixes return to the implementation chat. Before closure review,
    require the per-finding required-action / production-path / actual
    composition-fixture / focused-evidence matrix. After fixes, route-appropriate
-   validation, report, tracking, and a review-target commit, reuse the same
-   normal review chat when available. Do not require local-route CI waiting.
+   validation, report, tracking, and a review-target commit, return to the
+   issuing normal review chat. Do not require local-route CI waiting.
 
 ## Independent final review flow
 
