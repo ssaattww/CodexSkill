@@ -17,11 +17,12 @@ const REPOSITORY_ROOT = path.resolve(SCRIPT_DIR, '../../..');
 const PLANNER = path.join(SCRIPT_DIR, 'plan_markdown_word_check_bootstrap.mjs');
 
 function parseArgs(argv) {
-  const options = { target: null, expectedHead: null, withCi: false, install: false, exclusive: false, tempParent: null };
+  const options = { target: null, expectedHead: null, withCi: false, projectLayout: false, install: false, exclusive: false, tempParent: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--target' && options.target === null && argv[i + 1]) options.target = argv[++i];
     else if (arg === '--expected-head' && options.expectedHead === null && argv[i + 1]) options.expectedHead = argv[++i];
+    else if (arg === '--project-layout' && !options.projectLayout) options.projectLayout = true;
     else if (arg === '--with-ci' && !options.withCi) options.withCi = true;
     else if (arg === '--install' && !options.install) options.install = true;
     else if (arg === '--confirm-exclusive' && !options.exclusive) options.exclusive = true;
@@ -29,7 +30,7 @@ function parseArgs(argv) {
     else if (arg === '--help' && argv.length === 1) {
       process.stdout.write(
         'Usage: node bootstrap_markdown_word_check.mjs --target <worktree-root> ' +
-        '[--expected-head <40-hex-sha>] [--with-ci] [--install --confirm-exclusive] [--temp-parent <Windows-directory>]\n',
+        '[--expected-head <40-hex-sha>] [--with-ci] [--project-layout] [--install --confirm-exclusive] [--temp-parent <Windows-directory>]\n',
       );
       process.exit(0);
     } else {
@@ -53,6 +54,7 @@ function plannerArgs(options) {
   const args = [PLANNER, '--target', path.resolve(options.target)];
   if (options.expectedHead) args.push('--expected-head', options.expectedHead);
   if (options.withCi) args.push('--with-ci');
+  if (options.projectLayout) args.push('--project-layout');
   return args;
 }
 
@@ -356,7 +358,7 @@ function main() {
     }
 
     const sourcePlan = first.plan;
-    const expectedCount = options.withCi ? 8 : 7;
+    const expectedCount = 7 + (options.withCi ? 1 : 0) + (options.projectLayout ? 4 : 0);
     if (sourcePlan.status !== 'plan-ready-no-writes'
         || sourcePlan.files.length !== expectedCount) {
       process.stdout.write(first.stdout);

@@ -1,6 +1,6 @@
 ---
 name: markdown-word-checker
-description: Check Markdown wording and terminology with the target repository's lint configuration after Markdown files, Markdown lint settings, reports, task tracking, design documents, or review-facing text are created or edited.
+description: Initialize a new Git project's directory layout and Markdown whitelist on request, or check Markdown wording and terminology with the target repository's lint configuration after Markdown files, Markdown lint settings, reports, task tracking, design documents, or review-facing text are created or edited.
 ---
 
 # Markdown Word Checker
@@ -63,6 +63,38 @@ Use the planner only to inspect a new consumer repository. If `tools/lint/` or a
 The bootstrap defaults to a read-only plan. Use `--install --confirm-exclusive` with a matching `--expected-head` only after confirming sole use of the source and temporary area for the run. This creates a private checkout and installs only into that copy. Concurrent modification by another process under the same account is not supported. If sole use cannot be confirmed, use only the read-only plan. It does not change the original consumer checkout. Refuse unverified environments before writing and keep unverified leftovers rather than deleting them automatically. Linux isolation and ordinary-user Windows installation have been exercised with synthetic inputs; the consumer workflow's diagnostic artifacts have been retrieved from synthetic success and failure runs. Existing real consumer repositories were not updated. On Windows, use a dedicated folder writable only by the current user and trusted OS principals; an existing TEMP folder may not satisfy that condition. Keep whitelist and terminology approval unchanged.
 
 The detailed contract is [Markdown word-check bootstrap design](../../design/markdown-word-check-bootstrap-design.md).
+
+### New project layout
+
+For project initialization, pass `--project-layout` to the same bootstrap. The plan adds `src/.gitkeep`, `doc/.gitkeep`, `report/.gitkeep` and `tool/.gitkeep` to the seven Markdown lint files. Git can therefore preserve empty project directories. The existing whitelist template creates `tools/lint/markdown-whitelist.yaml` with `entries: []`; the project's `tool/` is separate from the lint assets under `tools/lint/`.
+
+After the user makes the initial commit, set `$skill` to the skill directory, `$repo` to the consumer worktree root, and `$sha` to its full HEAD commit SHA. Review the read-only plan:
+
+```sh
+node "$skill/scripts/bootstrap_markdown_word_check.mjs" --target "$repo" --project-layout
+```
+
+After confirming exclusive use, generate the files in a private inspection copy:
+
+- **Linux:** Set `XDG_RUNTIME_DIR` to a directory owned by the current user, with mode `0700`, on a tmpfs separate from the consumer worktree.
+
+  ```sh
+  node "$skill/scripts/bootstrap_markdown_word_check.mjs" --target "$repo" --project-layout --install --confirm-exclusive --expected-head "$sha"
+  ```
+
+- **Windows (PowerShell):** Set `$privateTemp` to a dedicated folder outside the worktree, on a local fixed NTFS volume. It must be owned by your normal user account and writable only by that account and trusted OS principals. Pass the path explicitly:
+
+  ```powershell
+  node "$skill/scripts/bootstrap_markdown_word_check.mjs" --target "$repo" --project-layout --install --confirm-exclusive --expected-head "$sha" --temp-parent "$privateTemp"
+  ```
+
+The path printed as `isolated_workspace` is for temporary inspection. Its HEAD is detached, and the Linux copy is on tmpfs. Do not use this copy as the permanent project.
+
+1. In the inspection copy, check the four `.gitkeep` files and `tools/lint/markdown-whitelist.yaml`.
+2. In your normal project checkout on persistent storage, switch to the branch that will receive the changes. Manually copy the files you want to adopt to the same relative paths, without overwriting existing files. To adopt Markdown lint as well, review the remaining files in the plan before copying them.
+3. In that checkout, run `git status --short --untracked-files=all` and confirm the four markers and whitelist before committing.
+
+The bootstrap copies only committed source files into the inspection copy. It never copies the result back, changes the original checkout or index, or creates a commit. Running against a generated copy refuses its existing destinations rather than replacing them. Running against the unchanged original produces another independent copy. Without an initial commit the command stops before writing.
 
 ### Codex PostToolUse hook helper
 
