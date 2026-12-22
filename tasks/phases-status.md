@@ -221,11 +221,29 @@
   - Linux の実属性で8資産、診断3件、外部参照なし、元の状態不変を確認。Windows の現行版と利用先の CI は未確認。
   - 既存の用語検査は再利用する。CodexSkill 自身への導入、既存の利用先への移行、公開は含まない。
 
+## Phase 25: 委任結果の確認と後続工程の再開
+
+- Status: In Progress（個別独立レビューGO、統合版はT-045）
+- Task: T-025 / Issue #25・#24
+- Notes:
+  - 技術版 `45719f21b7dc47b33ea629b29f28bde0d3a46796` で、依存工程の待機・非依存作業の継続・証拠受け入れ後の再開を確認した。
+  - 既存検証4件成功。根拠は [通常報告](../reports/issues-25-24-normal-consolidated-20261222.md) と [個別独立証明](../reports/issues-25-24-independent-final-20261222.md)。
+  - 公開CI、実運用、統合版の独立レビューは未確認。
+
 ## Phase 26: Issue #26 担当再利用の範囲
 
-- Status: In Progress（通常再レビュー合格・必須指摘0件、独立最終レビュー前）
+- Status: In Progress（個別独立レビューGO、統合版はT-045）
 - Task: T-026 / Issue #26
 - Notes:
   - 技術版 `52af71d7a2df1b317a7860da275ab1d5b0f4c836` のスキルと設計2写本を照合した。
-  - 既存検証4件成功。通常統合報告は [報告](../reports/issue-26-normal-consolidated-20261222.md)。
-  - 独立最終レビュー、公開CIと実運用は未確認。利用者判断前にmainへ統合しない。
+  - 既存検証4件成功。根拠は [通常報告](../reports/issue-26-normal-consolidated-20261222.md) と [個別独立証明](../reports/issue-26-independent-final-20261222.md)。
+  - 公開CI、実運用、統合版の独立レビューは未確認。
+
+## Phase 45: 委任手順の統合親
+
+- Status: In Progress（統合版の独立最終レビュー前）
+- Task: T-045、T-025、T-026 / Issue #24・#25・#26・#45
+- Notes:
+  - 実装担当の依頼例、既存担当への再依頼条件、委任結果が必要な工程の順に確認する。既存の承認・分割可否・レビュー担当は変更しない。
+  - 個別証明は各固定ブランチの根拠として保持する。統合版の根拠は [親の通常統合報告](../reports/issues-24-25-26-45-normal-consolidated-20261222.md)。
+  - 公開CI、実運用、mainへの取り込みは別工程。

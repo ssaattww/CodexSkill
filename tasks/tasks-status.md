@@ -6,16 +6,38 @@
 
 ## In Progress
 
+- T-045: Issue #24・#25・#26・#45 の委任手順を一つの親候補にまとめる
+  - Status: 個別の通常レビュー合格（必須0件）。統合版を固定し、独立最終レビューに回す
+  - Phase: Phase 45
+  - Issue: #24、#25、#26、#45
+  - PR: 未作成
+  - Estimate: S
+  - Depends on: T-025、T-026の個別証明、#45の依頼例の通常レビュー
+  - Scope: 実装担当を指定する依頼例、既存担当への再依頼条件、採用前の委任結果と依存工程の扱い
+  - Exit Criteria: 旧証明・通常報告を保持し、統合版の既存4検査、設計2写本・リンク、独立最終レビューを確認する
+  - Output: [親の通常統合報告](../reports/issues-24-25-26-45-normal-consolidated-20261222.md)
+
 - T-026: Issue #26 担当再利用の範囲を限定する
-  - Status: 技術版の通常再レビュー合格、必須指摘0件。独立最終レビュー前の固定
+  - Status: 個別の独立最終レビューGO（必須0件）。統合版はT-045で確認する
   - Phase: Phase 26
   - Issue: #26
-  - PR: 未作成
+  - PR: 親候補T-045に統合、未作成
   - Estimate: S
   - Depends on: 担当管理、開発統括、レビュー管理、階層設計の契約
   - Scope: 同じ成果物・観点の小修正と新規担当の境界、Astra追加承認の維持
   - Exit Criteria: 両写本の整合と既存4検査、通常・独立レビュー、公開CIを確認し、mainへの統合は利用者判断
-  - Output: `reports/issue-26-normal-consolidated-20261222.md`
+  - Output: [通常報告](../reports/issue-26-normal-consolidated-20261222.md)、[個別独立証明](../reports/issue-26-independent-final-20261222.md)
+
+- T-025: Issue #25・#24の委任結果と依存工程を管理する
+  - Status: 個別の独立最終レビューGO（必須0件）。統合版はT-045で確認する
+  - Phase: Phase 25
+  - Issue: #25、#24
+  - PR: 親候補T-045に統合、未作成
+  - Estimate: S
+  - Depends on: 現行の開発統括・担当管理・受理時の証拠確認・既存の承認ルール
+  - Scope: 結果待ちの範囲を依存工程に限り、証拠受け入れ後に再開する
+  - Exit Criteria: 依存・非依存・受け入れ後の規定を既存経路と照合し、4検査と通常・独立レビューを確認する
+  - Output: [通常報告](../reports/issues-25-24-normal-consolidated-20261222.md)、[個別独立証明](../reports/issues-25-24-independent-final-20261222.md)
 
 - T-014: 他のリポジトリへ Markdown 用語検査を導入する
   - Status: Linux の専用作業場所への導入と診断を確認。先行版の独立最終レビューは不合格。修正差分の必須指摘は解消。Windows 実機、既存の利用先への反映、利用先の CI は未確認
