@@ -224,4 +224,5 @@
 ## Phase 32: レビュー残件と委任結果の裁定
 
 - Task: T-032 / #32（#22・#23 を統合）
-- Status: 初回独立レビューの差し戻し1件を修正し、[通常確認結果](../reports/issue-32-normal-consolidated-20261222.md)を記録。残りは同じ独立担当の指摘確認
+- Status: 初回独立レビューの差し戻し1件を修正し、[通常確認結果](../reports/issue-32-normal-consolidated-20261222.md)を記録。同じ独立担当が指摘を閉じ、#32 の個別確認は完了
+- 統合: T-028 / #28 を同じ親候補に含めた。[統合報告](../reports/issues-32-28-integration-normal-20261222.md)を参照。残りは親全体の確認
