@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
 
 namespace CodexSkill.CSharpXmlSummary;
 
@@ -71,6 +72,8 @@ public sealed class XmlSummaryAnalyzer : DiagnosticAnalyzer
         if (!declaration.GetLeadingTrivia().Any(trivia => trivia.GetStructure() is DocumentationCommentTriviaSyntax))
             return false;
         var symbol = model.GetDeclaredSymbol(declaration, token);
+        if (symbol is not null && declaration is MemberDeclarationSyntax member && member.Modifiers.Any(SyntaxKind.PartialKeyword))
+            symbol = WithoutOtherPartsDocumentation(model, declaration, symbol, token);
         if (symbol is null)
             return false;
         var xml = symbol.GetDocumentationCommentXml(expandIncludes: true, cancellationToken: token);
@@ -86,6 +89,37 @@ public sealed class XmlSummaryAnalyzer : DiagnosticAnalyzer
             // 不正な文書では、コンパイラが member 要素の代わりに警告コメントだけを返す場合があります。
             return false;
         }
+    }
+
+    /// <summary>別の部分宣言の要約で現在の宣言が合格しないように、その文書だけを解析用コピーで除きます。</summary>
+    private static ISymbol? WithoutOtherPartsDocumentation(
+        SemanticModel model, SyntaxNode declaration, ISymbol symbol, CancellationToken token)
+    {
+        var counterpart = symbol switch
+        {
+            IMethodSymbol method => (ISymbol?)(method.PartialDefinitionPart ?? method.PartialImplementationPart),
+            IPropertySymbol property => property.PartialDefinitionPart ?? property.PartialImplementationPart,
+            _ => null
+        };
+        var references = symbol.DeclaringSyntaxReferences.Concat(counterpart?.DeclaringSyntaxReferences ?? []);
+        var compilation = model.Compilation;
+        var current = declaration.SyntaxTree;
+        foreach (var group in references.Where(r => r.SyntaxTree != declaration.SyntaxTree || r.Span != declaration.Span)
+                     .GroupBy(r => r.SyntaxTree))
+        {
+            var original = group.Key;
+            var changes = group.SelectMany(r => r.GetSyntax(token).GetLeadingTrivia())
+                .Where(t => t.GetStructure() is DocumentationCommentTriviaSyntax)
+                .Select(t => new TextChange(t.FullSpan,
+                    string.Concat(t.ToFullString().Select(c => c is '\r' or '\n' ? c : ' ')))).ToArray();
+            if (changes.Length == 0) continue;
+            var edited = original.WithChangedText(original.GetText(token).WithChanges(changes));
+            compilation = compilation.ReplaceSyntaxTree(original, edited);
+            if (current == original) current = edited;
+        }
+        if (compilation == model.Compilation) return symbol;
+        // 置換は同じ長さで改行も保持するため、宣言の位置は変わりません。
+        return compilation.GetSemanticModel(current).GetDeclaredSymbol(current.GetRoot(token).FindNode(declaration.Span), token);
     }
 
     /// <summary>空要素・開始終了タグの表記差を無視し、表示内容を持つ参照だけを受理します。</summary>
