@@ -50,7 +50,12 @@ Check whether the current work item has:
 
 ## Required actions
 
-If the task is missing, add or revise tracking before implementation continues.
+For a review finding, compare the reported behavior with the approved design and fixed task list before assigning a new task ID:
+- If an existing task covers the behavior, return the finding to that task for correction and verification.
+- If the design is insufficient, use `design-doc-maintainer` to resolve it, then rebuild the fixed list of remaining work through completion before updating tracking. If the approved design is already sufficient but the list omits required work, reconcile the remaining list against that design first.
+- If the request expands the agreed scope, record it separately for a scope decision; do not add it to the current task list.
+
+For accepted work missing from tracking, add or revise its entry before implementation continues.
 
 If the task is too large, split it into smaller tasks.
 
