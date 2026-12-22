@@ -355,7 +355,7 @@ def run_focused_lint(codexskill_root: Path, repo_root: Path, markdown_files: lis
             risk="Skipped because the repo target configuration excluded the edited files.",
         )
 
-    whitelist_command = ["node", str(scripts_root / "check-markdown-whitelist.js"), "--files", *filtered_files]
+    whitelist_command = ["node", str(scripts_root / "check-selected-markdown.js"), "--files", *filtered_files]
     whitelist_result = run_command(whitelist_command, repo_root)
     commands.append(whitelist_result)
 

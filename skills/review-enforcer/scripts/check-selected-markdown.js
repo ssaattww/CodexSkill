@@ -1,0 +1,52 @@
+"use strict";
+
+const path = require("node:path");
+const fs = require("node:fs");
+const { spawnSync } = require("node:child_process");
+
+// The hook supplies only its already-selected batch. The optional single-document
+// route is for a trusted in-process caller; the CLI cannot populate its inputs.
+function checkSelectedMarkdown(files, ordinary, quotation) {
+  const normal = ordinary();
+  if (!quotation || quotation.claim === undefined) return { normal, quote: null };
+  if (files.length !== 1 || files[0] !== quotation.claim?.path) {
+    return { normal, quote: { ranges: [], error: "target-mismatch" } };
+  }
+  const { root, claim, readApprovedRecord } = quotation;
+  const relativePath = files[0];
+  if (!relativePath.endsWith(".md") || /[\\:\p{C}]/u.test(relativePath)
+      || relativePath.split("/").some(part => ["", ".", ".."].includes(part))) {
+    return { normal, quote: { ranges: [], error: "target-mismatch" } };
+  }
+  try {
+    return { normal, quote: inspectQuote(root, relativePath, claim, readApprovedRecord) };
+  } catch {
+    return { normal, quote: { ranges: [], error: "quote-check-unavailable" } };
+  }
+}
+
+function inspectQuote(root, relativePath, claim, readApprovedRecord) {
+  const bytes = fs.readFileSync(path.join(root, relativePath));
+  const lint = input => {
+    const run = (command, script, args) => {
+      const result = spawnSync(command, [path.join(__dirname, script), ...args],
+        { cwd: root, input, encoding: "utf8" });
+      if (result.error || result.status === null) throw result.error || new Error("lint interrupted");
+      return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+    };
+    return {
+      cspell: run(process.execPath, "run-cspell-markdown.js", ["--no-color", "--no-progress", "--no-summary", "stdin://" + relativePath]),
+      whitelist: run(process.execPath, "check-markdown-whitelist.js", ["--stdin", relativePath]),
+      sudachi: run("python3", "check-markdown-whitelist-sudachi.py", ["--stdin", relativePath])
+    };
+  };
+  return require("./prepare-attributed-quote").checkAttributedQuoteWithApproval(
+    { relativePath, bytes, claim }, readApprovedRecord, lint);
+}
+
+if (require.main === module) {
+  if (process.argv[2] !== "--files" || process.argv.length < 4) throw new Error("Expected --files and selected Markdown paths");
+  checkSelectedMarkdown(process.argv.slice(3), () => require("./check-markdown-whitelist"));
+}
+
+module.exports = { checkSelectedMarkdown };

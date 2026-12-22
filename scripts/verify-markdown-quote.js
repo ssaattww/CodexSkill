@@ -699,6 +699,8 @@ function verifyEntryRecheck() {
     return JSON.parse(result.stdout).hookSpecificOutput.additionalContext.markdownWordChecker;
   }
 
+  const { checkSelectedMarkdown } = require(path.join(scripts, "check-selected-markdown"));
+  const ordinaryGate = () => run("check-markdown-whitelist.js", ["--files", relativePath]);
   function inspect(active) {
     fs.writeFileSync(snapshot, JSON.stringify({ pin: { ...pin, active }, source: source.toString("base64") }));
     assert.equal(hook(snapshot).state, "skip");
@@ -709,10 +711,15 @@ function verifyEntryRecheck() {
     assert.deepEqual(selected, [relativePath]);
     const bytes = fs.readFileSync(path.join(root, selected[0]));
     assert.deepEqual(bytes, original);
-    const checked = checkAttributedQuoteWithApproval({ relativePath: selected[0], bytes, claim }, () => {
-      const current = JSON.parse(fs.readFileSync(snapshot, "utf8"));
-      return { pin: current.pin, source: Buffer.from(current.source, "base64") };
-    }, lint);
+    assert.match(entry.commands[1].command, /check-selected-markdown\.js/);
+    const { normal, quote: checked } = checkSelectedMarkdown(selected, ordinaryGate, {
+      root, claim, readApprovedRecord() {
+        const current = JSON.parse(fs.readFileSync(snapshot, "utf8"));
+        return { pin: current.pin, source: Buffer.from(current.source, "base64") };
+      }
+    });
+    assert.equal(normal.stderr, entry.commands[1].stderr);
+    assert.equal(normal.status, entry.commands[1].exit_status);
     return { checked, normalGate: entry.commands[1].stderr };
   }
 
@@ -725,6 +732,17 @@ function verifyEntryRecheck() {
     assert.deepEqual(off.checked.ranges, []);
     const baseline = lint(original);
     assert.deepEqual(off.checked.results, baseline);
+    for (const [readApprovedRecord, error] of [
+      [() => null, "missing-approval"],
+      [() => { throw Error("reader unavailable"); }, "approval-unavailable"],
+      [() => ({ pin, source: undefined }), "source-digest"]
+    ]) {
+      const { normal, quote: checked } = checkSelectedMarkdown([relativePath], ordinaryGate,
+        { root, claim, readApprovedRecord });
+      assert.equal(normal.stderr, off.normalGate);
+      assert.equal(normal.status, 1);
+      assert.deepEqual(checked, { results: baseline, ranges: [], error });
+    }
     assert.equal(on.normalGate, off.normalGate);
     assert.equal(off.normalGate, baseline.whitelist.stderr);
     const counts = {};
