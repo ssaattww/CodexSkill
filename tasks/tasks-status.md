@@ -2,9 +2,20 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-12-16
+- Updated: 2026-12-22
 
 ## In Progress
+
+- T-026: Issue #26 担当再利用の範囲を限定する
+  - Status: 技術版の通常再レビュー合格、必須指摘0件。独立最終レビュー前の固定
+  - Phase: Phase 26
+  - Issue: #26
+  - PR: 未作成
+  - Estimate: S
+  - Depends on: 担当管理、開発統括、レビュー管理、階層設計の契約
+  - Scope: 同じ成果物・観点の小修正と新規担当の境界、Astra追加承認の維持
+  - Exit Criteria: 両写本の整合と既存4検査、通常・独立レビュー、公開CIを確認し、mainへの統合は利用者判断
+  - Output: `reports/issue-26-normal-consolidated-20261222.md`
 
 - T-014: 他のリポジトリへ Markdown 用語検査を導入する
   - Status: Linux の専用作業場所への導入と診断を確認。先行版の独立最終レビューは不合格。修正差分の必須指摘は解消。Windows 実機、既存の利用先への反映、利用先の CI は未確認
