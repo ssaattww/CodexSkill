@@ -221,6 +221,15 @@
   - Linux の実属性で8資産、診断3件、外部参照なし、元の状態不変を確認。Windows の現行版と利用先の CI は未確認。
   - 既存の用語検査は再利用する。CodexSkill 自身への導入、既存の利用先への移行、公開は含まない。
 
+## Phase 19: 変更した公開C#宣言のXMLコメント検査を任意試行
+
+- Status: In Progress（隔離検証と通常レビュー完了。従来候補は[独立レビュー](../reports/issue-148-pr149-independent-final-review-20261221.md)の必須指摘0件。現行mainとの統合候補は[通常レビュー](../reports/issue-148-pr149-integration-normal-review-20261222.md)合格、独立最終レビュー前）
+- Task: T-015 / Issue #148（親 #42）
+- Notes:
+  - 変更した非テスト公開宣言だけを対象に、確定不足と解決保留を区別する。
+  - [通常レビュー](../reports/issue-148-pr149-normal-review-20261221.md)で単一対象の報告欠落と実際の診断0件を区別できることを確認。現行mainとの統合候補は未公開・CI未実行。
+  - 既存設定、CI、配布、非公開API、親 #42 の全件対応は対象外。
+
 ## Phase 30: Issue #30 仕様判断の境界
 
 - Status: In Progress（通常レビューGO、独立最終レビュー前）
