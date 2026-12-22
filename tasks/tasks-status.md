@@ -6,7 +6,7 @@
 
 ## In Progress
 - T-015: 設計書の結合語と固有語を語名付き脚注で説明する（Issue #27 / Phase 19）
-  - Status: [通常レビュー](../reports/issue-27-term-footnotes-normal-review-20261222.md)は修正確認済み・必須0件。ローカル検証4件合格。独立最終レビュー待ち。PR・公開なし。
+  - Status: [通常レビュー](../reports/issue-27-term-footnotes-normal-review-20261222.md)は修正確認済み・必須0件。独立指摘 IF-C27-01 の通常修正確認も合格。ローカル検証4件合格。独立担当の限定再確認待ち。PR・公開なし。
 
 - T-014: 他のリポジトリへ Markdown 用語検査を導入する
   - Status: Linux の専用作業場所への導入と診断を確認。先行版の独立最終レビューは不合格。修正差分の必須指摘は解消。Windows 実機、既存の利用先への反映、利用先の CI は未確認

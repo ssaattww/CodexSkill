@@ -224,4 +224,4 @@
 ## Phase 19: 設計書の用語を脚注に統合
 
 - Task: T-015 / Issue #27
-- Status: 進行中。[通常レビュー](../reports/issue-27-term-footnotes-normal-review-20261222.md)の必須指摘を解消。独立最終レビューは未完了。
+- Status: 進行中。[通常レビュー](../reports/issue-27-term-footnotes-normal-review-20261222.md)の必須指摘を解消。独立指摘 IF-C27-01 の修正は通常確認済み。独立担当の限定再確認待ち。
