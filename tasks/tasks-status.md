@@ -5,6 +5,9 @@
 - Updated: 2026-12-22
 
 ## In Progress
+- T-086: Issue #86 表の直接引用で診断の改行を保持する（Phase 86、Draft PR #107）
+  - Status: 技術HEAD `3909e872` の通常レビュー必須1件を閉鎖、残り0。独立最終レビュー前。既定検査への接続と実引用の宛先は未確認。
+  - Output: [通常報告](../reports/issue-86-pr107-table-normal-closure-20261222.md)
 
 - T-030: Issue #30 利用者の動作差と内部実装選択を区別する
   - Status: 通常レビュー合格・必須指摘0件、独立最終レビュー前
