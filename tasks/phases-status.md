@@ -2,7 +2,7 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-12-16
+- Updated: 2026-12-22
 
 ## Phase 1: 契約・設計
 
@@ -220,3 +220,12 @@
   - 既定は計画だけ。明示導入は対象のコミットを専用作業場所へコピーし、その中だけに資産を配置する。元の利用先は変更しない。
   - Linux の実属性で8資産、診断3件、外部参照なし、元の状態不変を確認。Windows の現行版と利用先の CI は未確認。
   - 既存の用語検査は再利用する。CodexSkill 自身への導入、既存の利用先への移行、公開は含まない。
+
+## Phase 30: Issue #30 仕様判断の境界
+
+- Status: In Progress（通常レビューGO、独立最終レビュー前）
+- Task: T-030 / Issue #30
+- Notes:
+  - 未確定動作差は本人確認。同一動作の内部方式は採用理由と不採用案を設計に記録し、委任でも維持する。
+  - 既存検査4件成功、通常レビュー必須0。詳細は[通常統合報告](../reports/issue-30-normal-consolidated-20261222.md)。
+  - 公開CI・実運用は未確認。mainへの取り込みは本人判断。
