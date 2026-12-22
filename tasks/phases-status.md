@@ -251,12 +251,12 @@
   - 既存検証4件成功。根拠は [通常報告](../reports/issue-26-normal-consolidated-20261222.md) と [個別独立証明](../reports/issue-26-independent-final-20261222.md)。
   - 公開CI、実運用、統合版の独立レビューは未確認。
 
-## Phase 45: 委任手順の統合親
+## Phase 45: 委任手順・設計書の脚注・報告言語の統合親
 
-- Status: In Progress（#153への追加候補の通常・独立レビュー前）
+- Status: 進行中。初版の通常レビュー指摘 NR-C153-01 を修正。同じ通常担当による修正確認の後、新しい統合版を独立レビューする。
 - Task: T-045、T-025、T-026、T-015、T-016 / Issue #24・#25・#26・#27・#29・#45
 - Notes:
   - 実装担当の依頼例、既存担当への再依頼条件、委任結果が必要な工程の順に確認する。既存の承認・分割可否・レビュー担当は変更しない。
-  - 個別証明は各固定ブランチの根拠として保持する。統合版の根拠は [親の通常統合報告](../reports/issues-24-25-26-45-normal-consolidated-20261222.md)。
-  - [従来の親の独立判定](../reports/issues-24-25-26-45-independent-final-20261222.md)と[#27・#29の独立判定](../reports/issues-27-29-skill-output-contracts-independent-final-review-20261222.md)はそれぞれの旧版だけを対象にする。追加候補は通常・独立レビューを別途行う。
+  - 新候補の対象は上記の6件。設計書の用語脚注と報告本文の言語確認を含む必須指摘・修正状況は[6件の通常統合報告](../reports/issues-24-25-26-27-29-45-normal-consolidated-20261222.md)で追う。
+  - [従来の親の独立判定](../reports/issues-24-25-26-45-independent-final-20261222.md)と[#27・#29の独立判定](../reports/issues-27-29-skill-output-contracts-independent-final-review-20261222.md)はそれぞれの旧版だけを対象にする。両方を集めた新候補の通常・独立判定には転用しない。
   - 公開CI、実運用、mainへの取り込みは別工程。

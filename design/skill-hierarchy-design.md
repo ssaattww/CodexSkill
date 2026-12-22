@@ -81,8 +81,10 @@ Astra対応は既存のCodex dispatch体系を拡張し、新しいSkill、core 
 - 通常defaultはLuna／Terra／Solを維持する。Astraは自動floorやavailability fallbackではなく、適格性確認後のproposalとする。
 - 既定の承認は`single_turn`。明示的に選択された`task_until_completion`だけが同一task/scopeの継続を許可する。
 - `codex-delegation-executor`はtask-local evidenceとgrant履歴をtask managerへ渡し、分割された別task/agentへ承認を継承しない。承認待ちやspawn拒否を親のAstra実行／`codex exec`で迂回しない。
-- `review-enforcer`は既存Astra reviewerへの追加依頼、retry、work-starting resume、bounded closureの前にtask managerの`authorization_only`を呼ぶ。同じagentの再利用でも承認gateは省略しない。
-- `authorization_only`はprofile再選定、spawn、reviewer交換、report予約を行わず、operation固有の承認結果を返す。reviewer identity／continuityと独立reviewの終端規則は`review-enforcer`が維持する。
+- `review-enforcer`は既存Astra reviewerへの追加依頼、retry、work-starting resume、bounded closureの前にtask managerの`authorization_only`[^authorization-only]を呼ぶ。同じagentの再利用でも承認gateは省略しない。
+- 担当者の同一性・継続性と独立レビューの終了条件は `review-enforcer` が管理する。
+
+[^authorization-only]: `authorization_only` は、既存のAstra担当に依頼する操作だけについて承認結果を返す手順。実行設定の選び直し、起動、担当交代、報告の予約は行わない。
 - 親は承認確認・single-turn grant消費・要求送信を直列化し、結果不明の送信や失敗後に同じgrantを再利用しない。poll、wait、結果取得は新規実行に含めない。
 - `development-orchestrator`はapproval／capability stopを尊重し、継続・handoff・次taskへの移行でgrantを拡大しない。
 - `report-output-manager`のparent-owned `Dispatch profile`へ`astra_authorization.schema_version: 1`を保存する。判定責務はtask managerに残し、deferred attestation中は親側evidenceとして保持する。
