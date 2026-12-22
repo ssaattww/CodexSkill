@@ -42,10 +42,13 @@ Before running this skill, gather:
 
 ## Pre-commit checks
 
-For every commit, confirm:
+Immediately before creating a commit:
 
-- task scope is correct
-- tracking updates are included if they are part of the task
+- Reopen `git-commit-manager` and the Skills that govern the current work type and Git workflow.
+- Confirm the task scope and any required tracking updates.
+- Check the proposed Git commit message against the type, scope, language, and format rules below.
+
+Apply commit-message feedback to new commits. Do not rewrite existing commits unless the user explicitly requests it and branch policy permits it.
 
 Then apply its purpose gate:
 
@@ -99,6 +102,7 @@ If `scope` is not useful, omit it:
 - For `docs` or `skills` commits, do not hide the real scope behind vague words like `整備した`; say which skills or design docs were added or updated.
 - Expand `変更内容` to 2 or more bullets when one point is too compressed.
 - Write `- 未実施` in `## 検証` when no verification was executed; never imply validation that did not happen.
+- If a saved report holds the evidence for `## 検証`, cite its repository-relative path next to the relevant result when the report is stored in the repository. For a report outside the repository, use only an existing shareable reference authorized for the commit's audience. If none is available, state the verification result without a report reference.
 - Split the work into multiple commits instead of hiding unrelated changes inside one long body.
 
 ## Type guidance

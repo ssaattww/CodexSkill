@@ -21,6 +21,8 @@ Invoke:
 
 Use `report-writer` only in phases where report content is actually generated. Independent-final reservation uses `report-output-manager`'s reservation-only phase and must not invoke `report-writer` before review evidence exists.
 
+Require the parent to use [git-commit-manager](../git-commit-manager/SKILL.md#pre-commit-checks) for review-target and fix commits. For the single report-attestation commit, use the same gate through `report-output-manager`'s attestation-persistence phase; do not create a second commit here.
+
 Do not replace these Skills with `shared/` files or duplicate their semantics locally.
 
 ## Reviewer dispatch contract

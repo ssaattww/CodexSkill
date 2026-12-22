@@ -19,6 +19,7 @@ Use independent Skills rather than repository-external shared files:
 - `implementation-executor` is the Codex wrapper that invokes `implementation-worker`.
 - `report-output-manager` owns normal report phases used before the terminal independent-review lifecycle. Independent-final reservation and attestation are invoked only by `review-enforcer`.
 - `review-enforcer` is the Codex wrapper that invokes `review-worker` and owns the independent-final terminal lifecycle from report reservation through final exact-head CI.
+- [git-commit-manager](../git-commit-manager/SKILL.md#pre-commit-checks) is required for every commit this Skill creates, including initial review targets, fix and end-of-Issue commits, and changes requested by the independent reviewer.
 
 If a required Skill is unavailable, stop with a missing dependency. Do not reproduce its rules locally and do not fall back to `shared/` files.
 
