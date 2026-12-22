@@ -262,7 +262,7 @@
 
 ## Phase 45: 委任手順・設計書の脚注・報告言語の統合親
 
-- Status: 進行中。旧 main 上の6件統合版 `c192f7c8` は[独立最終レビュー](../reports/issues-24-25-26-27-29-45-independent-final-20261222.md)で必須指摘0件。新 main `7a6e2d57` を取り込んだ `c74c6a1f` は[通常レビュー](../reports/pr-153-main-integration-normal-20261222.md)で必須指摘0件。新統合版の独立最終判定は未実施。
+- Status: 進行中。旧 main 上の6件統合版 `c192f7c8` は[独立最終レビュー](../reports/issues-24-25-26-27-29-45-independent-final-20261222.md)で必須指摘0件。新 main `7a6e2d57` を取り込んだ `c74c6a1f` は[通常レビュー](../reports/pr-153-main-integration-normal-20261222.md)で必須指摘0件。独立指摘 IF-C153-MI-01 は `8b83c0c1` で[通常修正検証](../reports/pr-153-if-c153-mi-01-normal-fix-20261222.md)に合格。同じ独立担当による再確認待ち。
 - Task: T-045、T-025、T-026、T-015、T-016 / Issue #24・#25・#26・#27・#29・#45
 - Notes:
   - 実装担当の依頼例、既存担当への再依頼条件、委任結果が必要な工程の順に確認する。既存の承認・分割可否・レビュー担当は変更しない。
