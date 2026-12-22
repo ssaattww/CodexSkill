@@ -72,6 +72,12 @@ For a new design document or a substantial revision, use the copyable [design do
 - Keep the authoritative design on the current specification. Track approval and progress separately from the design. Give limitations their own section. Keep historical comparisons and measured results in separate documents; link them when relevant. Keep the README entry short, state what readers can do, and give the shortest usage example.
 - Keep authoring instructions in English and worked examples in Japanese. Link from the short template to themed examples instead of copying a complete example into the template. See the [Tracker.Core shared overview example](references/examples/tracker-core-shared-overview.md) for navigation across multiple detailed designs.
 
+### Term footnotes
+
+- At the first use of an English compound term, UI label, or project-specific term, add a Markdown footnote reference next to the term. Keep the actual spelling of UI labels such as `aggregate` so readers can find them on screen.
+- Start the footnote with the term itself. Explain in the reader’s language what the whole term refers to in this design, not just what its individual words mean. Put the full explanation in one footnote per term; merge existing glossary definitions into those notes rather than repeating them in a glossary or in parentheses.
+- [ ] Review the text starting at the first use of each term covered above. Flag any term without a footnote reference there. Check that the reference leads to one note that names the term and explains the whole concept in context, with no duplicate definition elsewhere in the document.
+
 ## Trace processing blocks to implementation
 
 - For each processing block that corresponds to implemented code, show the exact function or method name in the block alongside its human-readable processing name. Use the defining type or module when needed to disambiguate; verify names against the source rather than inferring them from the design.
