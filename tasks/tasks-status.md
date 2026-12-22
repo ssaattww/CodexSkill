@@ -18,7 +18,7 @@
   - Output: `reports/issue-30-normal-consolidated-20261222.md`
 
 - T-017: Issue #42 の C# XML 要約を非公開宣言も含めて検査する
-  - Status: 進行中。技術版 `4830401b` の[通常指摘の限定確認](../reports/issue-42-recovery-nr01-closure-20261222.md)は合格、必須残件0。独立最終レビュー前
+  - Status: 進行中。独立初回は必須P2が3件。技術版 `df66d7f9` の[通常修正確認](../reports/issue-42-recovery-ifr-normal-verification-20261222.md)は合格。独立担当の限定閉鎖待ち
   - Phase: Phase 21
   - Issue: #42
   - PR: 未公開。子 Issue #148／PR #149 の公開宣言検査とは別
