@@ -23,7 +23,7 @@ Run this skill as: `parent`
 
 Before running this skill, identify:
 
-- delegated task purpose
+- delegated task purpose and the caller’s recorded dependent steps, if any
 - exact scope and non-goals
 - relevant skill files the `sub-agent` must read
 - whether the `sub-agent` should inspect the repository directly beyond the parent-prepared diff or summary

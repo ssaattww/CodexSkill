@@ -28,7 +28,7 @@ The target repository owns its development method and testing order. This orches
 
 Run this Skill as: `parent`.
 
-- This Skill owns task selection, lifecycle routing, pre-freeze readiness, and final workflow decisions.
+- This Skill owns task selection, lifecycle routing, pre-freeze readiness, and final workflow decisions. Apply the [delegated-result gate](#delegated-result-gate) at every dependent transition, including after resume.
 - `review-enforcer` exclusively owns independent-final report reservation, reviewed-HEAD freeze, independent reviewer lifecycle, report attestation, final publication, and exact-head merge-gate CI.
 - End-of-Issue Skill-gap reflection is parent work, not sub-agent work.
 - This Skill owns the start-of-workflow check that repository-local Skills are current enough to trust.
@@ -80,6 +80,13 @@ When no explicit dispatch override exists, do not ask the user to choose an impl
 26. Return to task confirmation. Starting another task begins a new lifecycle and must not append commits to the completed attestation pair. A prior Astra grant does not authorize that next task.
 
 When a previously working behavior fails and the task is to establish which changes restore it, the executor selected in step 12 uses `manual-reproduction-investigator` before proposing automation. Resume the normal validation and reporting flow with the observed results and unknowns; other tasks do not require this Skill.
+
+### Delegated-result gate
+
+- Before dispatch or a work-starting follow-up, record the delegated task, the steps that require its result (or none), and why. Classify an investigation as blocking for a step if its result can change that step's design, scope, or expected behavior. Otherwise classify it as non-blocking for that step and record the reason in the task plan or report.
+- Until the parent checks and accepts the result, do not start dependent design changes, test-first work, or implementation. Do not close a dependent review, commit dependent changes, or update their PR. Do not give a final response that claims completion while required evidence is pending. Continue authorized work that does not depend on the result.
+- Use the completion notification or a wait with enough time for the work. Do not repeatedly request progress at short intervals. A timeout, status update, or child completion notice alone does not satisfy the gate.
+- Read the returned report, diff, and validation evidence as applicable. Resolve discrepancies before accepting the result. On acceptance, continue to the next eligible step without routine user confirmation. If the result is still unavailable or an actual specification or approval blocker remains, record the unresolved step and its resume condition. Preserve all existing approval and review ownership rules.
 
 ### User review handoff
 
@@ -201,6 +208,7 @@ A task cycle is complete only when:
 - TDD was applied only when required and otherwise recorded not applicable,
 - normal review and independent final review are complete,
 - delegated work records requested/role-plan evidence and either exact applied profile or an explicit unverified/inherited/fallback/capability state,
+- every completed step that depends on a delegated result satisfies the delegated-result gate,
 - any initial/role-adjusted Sol `xhigh`/`max` dispatch has explicit current-task approval evidence,
 - every Astra work-starting operation has task/scope-bound eligibility, approval, and grant-usage evidence,
 - required non-final reports/tracking/Skill decisions/feedback/normal handoffs were committed before independent-final terminal lifecycle,
