@@ -26,8 +26,7 @@ function checkSelectedMarkdown(files, ordinary, quotation, currentCatalogue) {
   }
 }
 
-function inspectQuote(root, relativePath, claim, readApprovedRecord) {
-  const bytes = fs.readFileSync(path.join(root, relativePath));
+function inspectQuote(root, relativePath, claim, readApprovedRecord, bytes = fs.readFileSync(path.join(root, relativePath))) {
   const lint = input => {
     const run = (command, script, args) => {
       const result = spawnSync(command, [path.join(__dirname, script), ...args],
@@ -59,4 +58,4 @@ function prepareSelectedFixedSource(files, ordinary, quotation, currentCatalogue
     reader => checkSelectedMarkdown(files, ordinary, { root, claim, readApprovedRecord: reader }));
 }
 
-module.exports = { checkSelectedMarkdown, prepareSelectedFixedSource };
+module.exports = { inspectQuote, checkSelectedMarkdown, prepareSelectedFixedSource };

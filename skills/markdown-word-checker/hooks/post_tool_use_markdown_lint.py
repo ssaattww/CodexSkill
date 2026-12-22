@@ -152,15 +152,17 @@ def main() -> int:
     if args.trusted_quote_install:
         for result in results:
             commands = result["commands"]
-            if (result["state"] != "failed gate" or len(commands) != 2 or commands[0]["exit_status"] != 0
-                    or commands[1]["exit_status"] != 1):
+            if (result["state"] not in {"pass", "failed gate"} or len(commands) not in (2, 3)
+                    or commands[0]["exit_status"] != 0 or any(c["exit_status"] not in (0, 1) for c in commands)):
                 continue
             gate = commands[1]
             checked = verified_quote(args.trusted_quote_install, repo_root, {
                 "mode": "hook", "files": commands[0]["stdout"].splitlines(),
-                "baseline": {"status": gate["exit_status"], "stdout": gate["stdout"], "stderr": gate["stderr"]},
+                "baseline": {"status": commands[-1]["exit_status"], "stdout": commands[-1]["stdout"], "stderr": commands[-1]["stderr"]},
+                "whitelist": {"status": gate["exit_status"], "stdout": gate["stdout"], "stderr": gate["stderr"]},
             })
             if checked is not None:
+                result["quote_audit"] = checked["audit"]
                 commands.append({"command": "verified attributed quotation", "exit_status": checked["status"],
                                  "stdout": trim(checked["stdout"]), "stderr": trim(checked["stderr"])})
                 result["state"] = "pass" if checked["status"] == 0 else "failed gate"
@@ -182,6 +184,8 @@ def main() -> int:
             "reason": lint_result["reason"],
             "commands": [command for result in results for command in result["commands"]],
             "risk": lint_result["risk"],
+            **({"quote_audit": [r["quote_audit"] for r in results if "quote_audit" in r]}
+               if any("quote_audit" in r for r in results) else {}),
         },
         decision=decision,
     )

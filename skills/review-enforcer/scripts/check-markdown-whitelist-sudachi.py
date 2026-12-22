@@ -75,6 +75,9 @@ def main() -> int:
     whitelist = read_whitelist(root, yaml_module, args.stdin, stdin_text)
 
     inputs = read_inputs(root, target_config, whitelist, args.stdin, stdin_text, args.files, args.changed)
+    if args.document_views:
+        views = dict(json.load(sys.stdin))
+        inputs = [(p, views.get(p, text)) for p, text in inputs]
     violations: list[Violation] = []
     unknown_words: dict[tuple[str, str], UnknownWord] = {}
 
@@ -106,6 +109,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--files", nargs="+", help="Specific .md/.txt files to inspect.")
     parser.add_argument("--changed", action="store_true", help="Inspect changed .md files only.")
     parser.add_argument("--stdin", metavar="PATH", help="Read one file body from stdin and use PATH for diagnostics.")
+    parser.add_argument("--document-views", action="store_true", help="Read verified document views on stdin; keep the normal selection and glossary.")
     parser.add_argument("--list-unknown", action="store_true", help="Print unknown normalized tokens.")
     return parser.parse_args()
 

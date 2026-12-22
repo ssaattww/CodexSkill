@@ -61,9 +61,10 @@ function readInputs() {
   }
 
   const filePaths = readExplicitMarkdownFiles() || (process.argv.includes("--changed") ? listChangedMarkdownFiles() : listMarkdownFiles(root));
+  const views = process.argv[2] === "--document-views" ? new Map(JSON.parse(fs.readFileSync(0, "utf8"))) : new Map();
   return filePaths.map((filePath) => ({
     relativePath: path.relative(root, filePath).replaceAll(path.sep, "/"),
-    text: fs.readFileSync(filePath, "utf8")
+    text: views.get(normalizePath(path.relative(root, filePath))) ?? fs.readFileSync(filePath, "utf8")
   }));
 }
 

@@ -28,7 +28,7 @@ function entries(name, configured=true, interrupt=false) {
   const prof=path.join(scripts,"current-quote-source.json");
   const active=interrupt && fs.readFileSync(prof);
   const opt = configured ? ["--trusted-quote-install",install] : [];
-  const event = { cwd:root, hook_event_name:"PostToolUse", tool_name:"Edit", tool_input:{file_path:at(file)} };
+  const event = name==="multi-edit" ? {cwd:root,hook_event_name:"PostToolUse",tool_name:"apply_patch",tool_input:{patch:"*** Begin Patch\n*** Update File: docs/sample.md\n*** Update File: docs/second.md\n*** End Patch"}} : { cwd:root, hook_event_name:"PostToolUse", tool_name:"Edit", tool_input:{file_path:at(file)} };
   const hook=run("python3",[path.join(repo,"skills/markdown-word-checker/hooks/post_tool_use_markdown_lint.py"),...opt],JSON.stringify(event));
   assert.equal(hook.status,0,hook.stderr);
   const focused=JSON.parse(hook.stdout).hookSpecificOutput.additionalContext.markdownWordChecker;
@@ -37,7 +37,8 @@ function entries(name, configured=true, interrupt=false) {
   const ci=run("python3",[at("tools/lint/scripts/run_markdown_word_check.py"),"--mode","enforce","--scope","full","--output-dir",out,...opt]);
   if (interrupt) assert.equal(fs.existsSync(prof),false);
   const result=JSON.parse(fs.readFileSync(path.join(out,"result.json")));
-  return {hook:focused.state, hookStreams:focused.commands.map(c=>[c.exit_status,c.stdout,c.stderr]), ciStatus:ci.status,
+  if(result.quote_audit){assert.ok(result.quote_audit.adapter); assert.ok(fs.existsSync(path.join(out,"ordinary.stderr.log")));}
+  return {hAudit:focused.quote_audit,cAudit:result.quote_audit,original:result.ordinary_exit_code,effective:result.effective_exit_code,hook:focused.state, hookStreams:focused.commands.map(c=>[c.exit_status,c.stdout,c.stderr]), ciStatus:ci.status,
     ci:result.state, unknown:fs.readFileSync(path.join(out,"stdout.log"),"utf8"), violations:fs.readFileSync(path.join(out,"stderr.log"),"utf8")};
 }
 try {
@@ -66,6 +67,10 @@ try {
   const good=snapshots.configured=entries("configured");
   assert.equal(good.hook,"pass",JSON.stringify(good));
   assert.deepEqual([good.ci,good.ciStatus,good.unknown,good.violations],["pass",0,"",""]);
+  assert.deepEqual([good.original,good.effective],[1,0]);
+  assert.equal(good.cAudit.declarations[0].sourceId,sourceId);
+  assert.ok(good.cAudit.declarations[0].ranges.length);
+  assert.ok(Object.values(good.cAudit.checkerSourceSha256).every(v=>/^[a-f0-9]{64}$/.test(v)));
   assert.deepEqual(fs.readFileSync(at(file)),original);
   put(file,Buffer.concat([original,Buffer.from("\nqzotherword\n")]));
   const same=snapshots.sameFile=entries("same-file");
@@ -74,13 +79,33 @@ try {
   put(file,original); put("docs/other.md","qzotherword\n");
   const other=snapshots.otherFile=entries("other-file");
   assert.equal(other.hook,"pass"); assert.equal(other.ciStatus,1);
-  assert.match(other.unknown,/qzotherword/); assert.match(other.unknown,/qztrouva/);
+  assert.match(other.unknown,/qzotherword/); assert.doesNotMatch(other.unknown,/qztrouva/);
   fs.unlinkSync(at("docs/other.md"));
   put("tools/lint/markdown-targets.json",JSON.stringify({...target,quoteClaims:[{...claim,recipient:"丙"}]}));
-  assert.deepEqual(entries("wrong-recipient"),baseline);
+  const wrong=entries("wrong-recipient"); assert.equal(wrong.ciStatus,1);assert.equal(wrong.violations,baseline.violations); assert.equal(wrong.hAudit[0].declarations[0].reason,"source-record");
+  put(file,"確認\n"); put("tools/lint/markdown-targets.json",JSON.stringify({...target,quoteClaims:[{path:file,line:5}]}));
+  const invalid=snapshots.invalid=entries("invalid-quiet"); assert.equal(invalid.hook,"failed gate");assert.equal(invalid.ciStatus,1);assert.equal(invalid.original,0);assert.equal(invalid.effective,1);
+  const secondRecord={sourceId:"別資料",version:"v2",speaker:"甲",recipient:"乙",text:"qzvalidate"};
+  const secondClaim={...secondRecord,path:file,line:9};
+  current(Buffer.from(JSON.stringify([...JSON.parse(primary),secondRecord])),"two");
+  put(file,Buffer.concat([original,Buffer.from("\n甲 → 乙（別資料@v2）\n\n> qzvalidate\n")]));
+  put("tools/lint/markdown-targets.json",JSON.stringify({...target,quoteClaims:[claim,secondClaim]}));
+  const two=snapshots.two=entries("two");assert.equal(two.ciStatus,0,JSON.stringify(two)); assert.equal(two.hook,"pass");assert.equal(two.cAudit.declarations.length,2);
+  put(file,original);put("docs/second.md","確認\n\n甲 → 乙（別資料@v2）\n\n> qzvalidate\n");
+  put("tools/lint/markdown-targets.json",JSON.stringify({...target,quoteClaims:[claim,{...secondClaim,path:"docs/second.md",line:5}]}));
+  const multi=snapshots.multi=entries("multi-edit");assert.equal(multi.hook,"pass",JSON.stringify(multi));assert.equal(multi.hAudit[0].declarations.length,2);assert.equal(multi.ciStatus,0);
+  fs.unlinkSync(at("docs/second.md"));
+  const only={...JSON.parse(primary)[0],text:"zqxokword"};
+  current(Buffer.from(JSON.stringify([only])),"spelling");
+  put(file,"確認\n\n甲 → 乙（資料@v3）\n\n> zqxokword\n");
+  put("tools/lint/markdown-targets.json",JSON.stringify({...target,quoteClaims:[{...claim,text:only.text}]}));
+  put("cspell.config.jsonc",JSON.stringify({language:"en",files:["**/*.md"],flagWords:["zqxokword"]}));
+  const alone=entries("spell-only-baseline",false), fixed=entries("spell-only");
+  assert.equal(alone.hook,"failed gate");assert.equal(alone.hookStreams[1][0],0);assert.equal(fixed.hook,"pass",JSON.stringify(fixed));snapshots.cspellOnly=[alone,fixed];
+  put("cspell.config.jsonc",JSON.stringify({language:"en",files:["**/*.md"]}));put(file,original);
   put("tools/lint/markdown-targets.json",JSON.stringify({...target,authority:{file:authority,sha256:hash(primary)},trustedQuoteInstall:install}));
   fs.unlinkSync(prof); assert.deepEqual(entries("self-asserted"),baseline);
-  current(Buffer.from("[]"),"2"); assert.deepEqual(entries("withdrawn"),baseline);
+  current(Buffer.from("[]"),"2"); assert.equal(entries("withdrawn").violations,baseline.violations);
   current(primary,"before-interruption");
   // Test-only scheduler: withdraw after the real child finishes, but before the
   // installed adapter's final currentness read; never skip or fake its output.

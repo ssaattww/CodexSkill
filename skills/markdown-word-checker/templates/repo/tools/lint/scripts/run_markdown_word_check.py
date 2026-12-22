@@ -98,7 +98,9 @@ def main() -> int:
     except (OSError, UnicodeError) as error:
         result = subprocess.CompletedProcess(command, 2, "", f"Checker could not run: {error}\n")
 
-    if args.trusted_quote_install and args.scope == "full" and result.returncode == 1:
+    original = result
+    checked = None
+    if args.trusted_quote_install and args.scope == "full" and result.returncode in (0, 1):
         checked = verified_quote(args.trusted_quote_install, root, {
             "mode": "ci", "baseline": {"status": result.returncode, "stdout": result.stdout, "stderr": result.stderr},
         })
@@ -107,7 +109,7 @@ def main() -> int:
 
     if result.returncode == 0:
         state = "pass"
-    elif result.returncode == 1 and "Markdown whitelist violations:" in result.stderr:
+    elif result.returncode == 1 and (checked is not None or "Markdown whitelist violations:" in result.stderr):
         state = "needs_user_review"
     else:
         state = "failed"
@@ -127,6 +129,13 @@ def main() -> int:
         "command": command,
     }
     try:
+        if checked is not None:
+            summary["quote_audit"] = checked["audit"]
+            summary["ordinary_exit_code"] = original.returncode
+            summary["effective_exit_code"] = result.returncode
+            summary["checker_exit_code"] = original.returncode
+            (output / "ordinary.stdout.log").write_text(original.stdout, encoding="utf-8")
+            (output / "ordinary.stderr.log").write_text(original.stderr, encoding="utf-8")
         (output / "stdout.log").write_text(result.stdout, encoding="utf-8")
         (output / "stderr.log").write_text(result.stderr, encoding="utf-8")
         (output / "result.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
