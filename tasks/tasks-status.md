@@ -18,7 +18,7 @@
   - Output: `reports/issue-30-normal-consolidated-20261222.md`
 
 - T-015: Issue #148 変更した公開C#宣言のXML検査を任意試行する
-  - Status: In Progress（既定OFFの隔離試行。従来候補は独立レビューの必須指摘0件。現行mainとの統合候補は未レビュー）
+  - Status: In Progress（既定OFFの隔離試行。従来候補は独立レビューの必須指摘0件。現行mainとの統合候補は[通常レビュー](../reports/issue-148-pr149-integration-normal-review-20261222.md)合格、独立最終レビュー前）
   - Phase: Phase 19
   - Issue: #148（親 #42）
   - Estimate: S

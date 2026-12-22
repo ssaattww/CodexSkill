@@ -223,7 +223,7 @@
 
 ## Phase 19: 変更した公開C#宣言のXMLコメント検査を任意試行
 
-- Status: In Progress（隔離検証と通常レビュー完了。従来候補は[独立レビュー](../reports/issue-148-pr149-independent-final-review-20261221.md)の必須指摘0件。現行mainとの統合候補は未レビュー）
+- Status: In Progress（隔離検証と通常レビュー完了。従来候補は[独立レビュー](../reports/issue-148-pr149-independent-final-review-20261221.md)の必須指摘0件。現行mainとの統合候補は[通常レビュー](../reports/issue-148-pr149-integration-normal-review-20261222.md)合格、独立最終レビュー前）
 - Task: T-015 / Issue #148（親 #42）
 - Notes:
   - 変更した非テスト公開宣言だけを対象に、確定不足と解決保留を区別する。
