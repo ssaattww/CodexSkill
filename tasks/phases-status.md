@@ -2,7 +2,7 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-12-18
+- Updated: 2026-12-22
 
 ## Phase 1: 契約・設計
 
@@ -223,9 +223,18 @@
 
 ## Phase 19: 変更した公開C#宣言のXMLコメント検査を任意試行
 
-- Status: In Progress（隔離検証と通常レビュー完了。独立最終レビューと正式導入は未実施）
+- Status: In Progress（隔離検証と通常レビュー完了。従来候補は[独立レビュー](../reports/issue-148-pr149-independent-final-review-20261221.md)の必須指摘0件。現行mainとの統合候補は未レビュー）
 - Task: T-015 / Issue #148（親 #42）
 - Notes:
   - 変更した非テスト公開宣言だけを対象に、確定不足と解決保留を区別する。
-  - [通常レビュー](../reports/issue-148-pr149-normal-review-20261221.md)で単一対象の報告欠落と実際の診断0件を区別できることを確認。新候補のpush・CIは未実施。
+  - [通常レビュー](../reports/issue-148-pr149-normal-review-20261221.md)で単一対象の報告欠落と実際の診断0件を区別できることを確認。現行mainとの統合候補は未公開・CI未実行。
   - 既存設定、CI、配布、非公開API、親 #42 の全件対応は対象外。
+
+## Phase 30: Issue #30 仕様判断の境界
+
+- Status: In Progress（通常レビューGO、独立最終レビュー前）
+- Task: T-030 / Issue #30
+- Notes:
+  - 未確定動作差は本人確認。同一動作の内部方式は採用理由と不採用案を設計に記録し、委任でも維持する。
+  - 既存検査4件成功、通常レビュー必須0。詳細は[通常統合報告](../reports/issue-30-normal-consolidated-20261222.md)。
+  - 公開CI・実運用は未確認。mainへの取り込みは本人判断。

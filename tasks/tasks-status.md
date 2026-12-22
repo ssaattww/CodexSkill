@@ -2,12 +2,23 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-12-18
+- Updated: 2026-12-22
 
 ## In Progress
 
+- T-030: Issue #30 利用者の動作差と内部実装選択を区別する
+  - Status: 通常レビュー合格・必須指摘0件、独立最終レビュー前
+  - Phase: Phase 30
+  - Issue: #30
+  - PR: 未作成
+  - Estimate: S
+  - Depends on: 判断境界、開発統括、設計保守の既存契約
+  - Scope: 未確定の利用者向け動作差は本人確認、同じ動作の内部選択は設計に記録
+  - Exit Criteria: 通常・独立レビュー、4検査と公開CI、本人のmain判断
+  - Output: `reports/issue-30-normal-consolidated-20261222.md`
+
 - T-015: Issue #148 変更した公開C#宣言のXML検査を任意試行する
-  - Status: In Progress（既定OFFの隔離試行、通常レビュー合格。独立最終レビュー未実施）
+  - Status: In Progress（既定OFFの隔離試行。従来候補は独立レビューの必須指摘0件。現行mainとの統合候補は未レビュー）
   - Phase: Phase 19
   - Issue: #148（親 #42）
   - Estimate: S
@@ -16,7 +27,7 @@
   - Exit Criteria: 既定OFF、未変更・テストの対象外、固定実プロジェクトの確定不足・解決保留を確認し、独立レビューを通す
   - Output: [試行の使い方](../scripts/csharp-xml-contract-pilot/README.md)
   - PR: [#149 (Draft)](https://github.com/ssaattww/CodexSkill/pull/149)
-  - Reports: [実装](../reports/issue-148-pr149-implementation-20261221.md)、[検証](../reports/issue-148-pr149-verification-20261221.md)、[通常レビュー](../reports/issue-148-pr149-normal-review-20261221.md)
+  - Reports: [実装](../reports/issue-148-pr149-implementation-20261221.md)、[検証](../reports/issue-148-pr149-verification-20261221.md)、[通常レビュー](../reports/issue-148-pr149-normal-review-20261221.md)、[従来候補の独立レビュー](../reports/issue-148-pr149-independent-final-review-20261221.md)
 
 - T-014: 他のリポジトリへ Markdown 用語検査を導入する
   - Status: Linux の専用作業場所への導入と診断を確認。先行版の独立最終レビューは不合格。修正差分の必須指摘は解消。Windows 実機、既存の利用先への反映、利用先の CI は未確認
