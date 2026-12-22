@@ -166,6 +166,7 @@ Every new sub-agent request must include:
 - decomposition policy when the caller constrains execution
 - skill names and file paths that must be read first
 - validation commands or evidence expectations
+- the report language as an explicit instruction in the prompt. Apply the language rule in `report-writer` and default to Japanese when no language is specified. For Japanese reports, write “レポート本文は日本語で書く”.
 - report persistence mode
 - required final output shape
 
@@ -232,7 +233,7 @@ When a relevant skill exists, tell the `sub-agent` to read the actual `SKILL.md`
 - For normal review/fix verification, built-in review results must be materialized before the task is complete.
 - For deferred-attestation independent final review, retain the result and reservation identity as parent-owned evidence and do not materialize it until passing-verdict attestation.
 - Do not stop/replace an in-flight reviewer merely because it is slow unless the user explicitly says to stop. Astra authorization withdrawal or an observed unapproved profile is handled through its reference's safe interruption rules, not as a performance timeout.
-- Report text should be Japanese unless the user requests another language.
+- Before accepting a delegated report, apply the report language rule in `report-writer` to the returned body or the file read back after a child write. If an existing report needs correction, honor its edit authority and pre-freeze correction rules.
 - Normal-persistence children must preserve report structure and existing parent text.
 
 ## Standard report sections

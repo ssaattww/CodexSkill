@@ -50,7 +50,7 @@ Before running this skill, gather:
 7. Write the next-chat request so it can be pasted directly into a new session and start useful work immediately.
 8. Write the full handover body so a new chat can continue without additional clarification where practical.
 9. Call `report-output-manager` for placement and naming before creating the handover report.
-10. Create the handover report under `reports/`.
+10. Before creating the handover report under `reports/`, read and apply the `Report language` rule in `report-writer` to the draft body, including the next-chat request. Save only a draft that meets that rule.
 11. After creating the Markdown handover report, call `markdown-word-checker` with the explicit report file path.
 12. Use focused lint by default immediately after writing the handover. At task completion or review gate, have the caller consider whether full lint is also required.
 13. Because handover reports under `reports/` may be outside full lint targets, record focused lint feasibility and the reason in the caller report.

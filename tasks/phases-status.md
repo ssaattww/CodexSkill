@@ -221,6 +221,18 @@
   - Linux の実属性で8資産、診断3件、外部参照なし、元の状態不変を確認。Windows の現行版と利用先の CI は未確認。
   - 既存の用語検査は再利用する。CodexSkill 自身への導入、既存の利用先への移行、公開は含まない。
 
+## Phase 19: 設計書の用語を脚注に統合
+
+- Task: T-015 / Issue #27
+- Status: 進行中。[通常レビュー](../reports/issue-27-term-footnotes-normal-review-20261222.md)の必須指摘を解消。独立指摘 IF-C27-01 の修正は通常確認済み。[単体の独立再確認](../reports/issue-27-term-footnotes-independent-final-review-20261222.md)で必須0件。親候補の確認は Phase 20 で追跡する。
+
+## Phase 20: 報告言語と設計書の脚注対応を親候補にまとめる
+
+- Task: T-015 / Issue #27、T-016 / Issue #29
+- Status: 進行中。単体の証跡を保持して統合済み。親の通常確認後、独立初回確認で指摘 IF-C2729-01 を記録。[通常修正確認](../reports/issues-27-29-if01-normal-fix-verification-20261222.md)は合格。[同じ独立担当の再確認](../reports/issues-27-29-skill-output-contracts-independent-final-review-20261222.md)でこの旧版の必須指摘は解消。#153への追加候補はPhase 45で別途確認する。
+- Exit Criteria: 両Issueの条件と配布内容を親の固定版で確認する。親の独立最終報告は単体の報告と別の対象・予約で管理する。
+- Scope: 小変更を別コミットで保持する。旧報告の書き換え、外部の利用先の更新、公開・マージは含まない。
+
 ## Phase 25: 委任結果の確認と後続工程の再開
 
 - Status: In Progress（個別独立レビューGO、統合版はT-045）
@@ -241,9 +253,10 @@
 
 ## Phase 45: 委任手順の統合親
 
-- Status: In Progress（統合版の独立最終レビュー前）
-- Task: T-045、T-025、T-026 / Issue #24・#25・#26・#45
+- Status: In Progress（#153への追加候補の通常・独立レビュー前）
+- Task: T-045、T-025、T-026、T-015、T-016 / Issue #24・#25・#26・#27・#29・#45
 - Notes:
   - 実装担当の依頼例、既存担当への再依頼条件、委任結果が必要な工程の順に確認する。既存の承認・分割可否・レビュー担当は変更しない。
   - 個別証明は各固定ブランチの根拠として保持する。統合版の根拠は [親の通常統合報告](../reports/issues-24-25-26-45-normal-consolidated-20261222.md)。
+  - [従来の親の独立判定](../reports/issues-24-25-26-45-independent-final-20261222.md)と[#27・#29の独立判定](../reports/issues-27-29-skill-output-contracts-independent-final-review-20261222.md)はそれぞれの旧版だけを対象にする。追加候補は通常・独立レビューを別途行う。
   - 公開CI、実運用、mainへの取り込みは別工程。

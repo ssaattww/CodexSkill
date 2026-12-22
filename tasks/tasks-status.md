@@ -6,14 +6,23 @@
 
 ## In Progress
 
+- T-016: 日本語を求める報告の受理条件を明確にする（Issue #29 / Phase 20）
+  - Status: [通常再レビュー](../reports/issue-29-japanese-report-normal-review-20261222.md)で必須0件。#27の候補を基点に実装差分を別コミットで取り込み済み。親の独立初回確認で見つかった IF-C2729-01 は[通常修正確認](../reports/issues-27-29-if01-normal-fix-verification-20261222.md)に合格。[旧版の独立再確認](../reports/issues-27-29-skill-output-contracts-independent-final-review-20261222.md)で必須0件。#153への追加候補はT-045で確認する。
+  - Estimate: S
+  - Depends on: 既存の報告作成・保存・委任スキル。#27との実装依存なし。
+  - Exit Criteria: 委任から保存と報告参照まで同じ言語規則を適用し、元の証跡と判定を維持する。親の固定版で両Issueの確認を終える。
+
+- T-015: 設計書の結合語と固有語を語名付き脚注で説明する（Issue #27 / Phase 19）
+  - Status: [通常レビュー](../reports/issue-27-term-footnotes-normal-review-20261222.md)は修正確認済み・必須0件。独立指摘 IF-C27-01 の通常修正確認も合格。ローカル検証4件合格。[単体の独立再確認](../reports/issue-27-term-footnotes-independent-final-review-20261222.md)で必須0件。旧版の統合判定は Phase 20、新候補は T-045 で追跡する。
+
 - T-045: Issue #24・#25・#26・#45 の委任手順を一つの親候補にまとめる
-  - Status: 個別の通常レビュー合格（必須0件）。統合版を固定し、独立最終レビューに回す
+  - Status: 従来の親と #27・#29 の固定版はそれぞれ独立確認済み。両方を合わせたローカル候補は通常・独立レビュー前
   - Phase: Phase 45
-  - Issue: #24、#25、#26、#45
-  - PR: 未作成
+  - Issue: #24、#25、#26、#27、#29、#45
+  - PR: #153（追加候補は未反映）
   - Estimate: S
   - Depends on: T-025、T-026の個別証明、#45の依頼例の通常レビュー
-  - Scope: 実装担当を指定する依頼例、既存担当への再依頼条件、採用前の委任結果と依存工程の扱い
+  - Scope: 実装担当を指定する依頼例、既存担当への再依頼条件、採用前の委任結果と依存工程の扱い、設計書の脚注、報告本文の言語確認
   - Exit Criteria: 旧証明・通常報告を保持し、統合版の既存4検査、設計2写本・リンク、独立最終レビューを確認する
   - Output: [親の通常統合報告](../reports/issues-24-25-26-45-normal-consolidated-20261222.md)
 
@@ -21,7 +30,7 @@
   - Status: 個別の独立最終レビューGO（必須0件）。統合版はT-045で確認する
   - Phase: Phase 26
   - Issue: #26
-  - PR: 親候補T-045に統合、未作成
+  - PR: 親 #153
   - Estimate: S
   - Depends on: 担当管理、開発統括、レビュー管理、階層設計の契約
   - Scope: 同じ成果物・観点の小修正と新規担当の境界、Astra追加承認の維持
@@ -32,7 +41,7 @@
   - Status: 個別の独立最終レビューGO（必須0件）。統合版はT-045で確認する
   - Phase: Phase 25
   - Issue: #25、#24
-  - PR: 親候補T-045に統合、未作成
+  - PR: 親 #153
   - Estimate: S
   - Depends on: 現行の開発統括・担当管理・受理時の証拠確認・既存の承認ルール
   - Scope: 結果待ちの範囲を依存工程に限り、証拠受け入れ後に再開する

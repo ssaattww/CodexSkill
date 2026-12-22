@@ -48,6 +48,7 @@ Do not replace these Skills with `shared/` files or duplicate their semantics lo
 - For independent-final-review attestation, reserve the exact path as metadata only before freeze; do not create or pre-populate the repository file before a passing verdict.
 - During reservation-only work, do not ask `report-writer` to generate content from incomplete/nonexistent review evidence.
 - During content-generation phases, pass authoritative context and complete evidence to `report-writer`.
+- Before saving a complete report body or accepting an existing report, apply the report language rule in `report-writer`. Template creation and metadata-only reservation do not require a report body.
 - Persist the complete result without changing verdict, severity, validation status, uncertainty, reviewed implementation identity, or reserved-path metadata.
 - Preserve `verification_capability` and distinct validation, commit, push, and CI-wait state supplied by the caller.
 - Leave PR commenting and handoff transport to the caller unless explicitly delegated.
