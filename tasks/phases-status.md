@@ -223,7 +223,7 @@
 
 ## Phase 21: Issue #42 C# XML 要約の検査とレビュー規定
 
-- Status: 進行中（復元候補。現行版のレビューは未実施）
+- Status: 進行中（技術版 `4830401b` の[通常修正確認](../reports/issue-42-recovery-nr01-closure-20261222.md)は合格。独立最終レビュー前）
 - Task: T-017 / Issue #42
 - PR: 未公開。子 Issue #148／PR #149 とは別
 - Notes: 技術版 `3031254` の[通常修正確認原本](../reports/issue-42-normal-ifr-fix-verification-20261221194258.md)を参照。旧固定版の独立最終報告は未回収。
