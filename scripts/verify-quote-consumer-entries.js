@@ -76,6 +76,8 @@ try {
     const actual=audit.runtimeVersions;
     assert.equal(actual.cspell,JSON.parse(fs.readFileSync(at("node_modules/cspell/package.json"))).version);
     assert.equal(actual.parser,require("@textlint/markdown-to-ast/package.json").version);
+    assert.equal(actual.yaml,JSON.parse(fs.readFileSync(at("node_modules/yaml/package.json"))).version);
+    assert.equal(actual.pyYaml,run("python3",["-c","import yaml;print(yaml.__version__)"]).stdout.trim());
     const expected=JSON.parse(run("python3",["-c","import json; from importlib.metadata import version; print(json.dumps([version('SudachiPy'),version('SudachiDict-core')]))"]).stdout);
     assert.deepEqual([actual.sudachi,actual.dictionary.version],expected);
     assert.equal(actual.dictionary.package,"sudachidict-core");
@@ -111,6 +113,7 @@ try {
   assert.equal(noPy.hAudit[0].declarations[0].reason,"checker-unavailable");
   assert.equal(noPy.cAudit.declarations[0].reason,"ordinary-check-unavailable");
   assert.equal(noPy.original,2);assert.equal(noPy.ciStatus,2);assert.equal(noPy.ci,"failed");
+  for(const audit of [noPy.hAudit[0],noPy.cAudit]) assert.equal(audit.runtimeVersions.pyYaml,null);
   assert.match(noPy.violations,/missing|required|install/i);
   fs.renameSync(at("cspell.config.jsonc"),at("disabled.json"));
   const skipped=snapshots.noSpelling=entries("no-spelling");
@@ -131,6 +134,24 @@ try {
     assert.match(unavailable.violations,/qztrouva/);
   } finally {
     fs.unlinkSync(at("node_modules/yaml"));fs.rmdirSync(at("node_modules"));fs.symlinkSync(originalModules,at("node_modules"),"junction");
+  }
+  // Shadow the installed adapter's global yaml with a working checkout-local package
+  // whose version metadata cannot identify a release. Never edit shared packages.
+  fs.unlinkSync(at("node_modules"));fs.mkdirSync(at("node_modules"));
+  fs.symlinkSync(path.join(originalModules,"cspell"),at("node_modules/cspell"),"junction");
+  try {
+    fs.cpSync(fs.realpathSync(path.join(originalModules,"yaml")),at("node_modules/yaml"),{recursive:true});
+    const manifest=JSON.parse(fs.readFileSync(at("node_modules/yaml/package.json"))); delete manifest.version;
+    put("node_modules/yaml/package.json",JSON.stringify(manifest));
+    const missing=snapshots.noYamlVersion=entries("unknown-yaml-version");
+    for(const audit of [missing.hAudit[0],missing.cAudit]) {
+      assert.equal(audit.runtimeVersions.yaml,null);
+      assert.equal(audit.runtimeVersions.pyYaml,good.cAudit.runtimeVersions.pyYaml);
+      assert.equal(audit.declarations[0].reason,"checker-unavailable");assert.deepEqual(audit.declarations[0].ranges,[]);
+    }
+    assert.equal(missing.hook,"failed gate");assert.equal(missing.ciStatus,1);assert.match(missing.violations,/qztrouva/);
+  } finally {
+    fs.rmSync(at("node_modules/yaml"),{recursive:true});fs.unlinkSync(at("node_modules/cspell"));fs.rmdirSync(at("node_modules"));fs.symlinkSync(originalModules,at("node_modules"),"junction");
   }
   put(file,Buffer.concat([original,Buffer.from("\nqzotherword\n")]));
   const same=snapshots.sameFile=entries("same-file");

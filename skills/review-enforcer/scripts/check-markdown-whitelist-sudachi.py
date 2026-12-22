@@ -71,7 +71,7 @@ def main() -> int:
     tokenizer_obj, split_mode = create_sudachi_tokenizer()
     if args.checker_versions:
         from importlib.metadata import version
-        print(json.dumps({"sudachi": version("SudachiPy"), "dictionary": {"package": "sudachidict-core", "version": version("SudachiDict-core")}}))
+        print(json.dumps({"pyYaml": getattr(yaml_module, "__version__", None), "sudachi": version("SudachiPy"), "dictionary": {"package": "sudachidict-core", "version": version("SudachiDict-core")}}))
         return 0
     root = Path.cwd()
     target_config = read_target_config(root)
@@ -110,7 +110,7 @@ def main() -> int:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Check Markdown vocabulary with SudachiPy.")
-    parser.add_argument("--checker-versions", action="store_true", help="Report the initialized default tokenizer and dictionary versions.")
+    parser.add_argument("--checker-versions", action="store_true", help="Report the loaded YAML parser, tokenizer and dictionary versions.")
     parser.add_argument("--files", nargs="+", help="Specific .md/.txt files to inspect.")
     parser.add_argument("--changed", action="store_true", help="Inspect changed .md files only.")
     parser.add_argument("--stdin", metavar="PATH", help="Read one file body from stdin and use PATH for diagnostics.")

@@ -3,6 +3,7 @@
 // checkout. Do not load this program/profile from a proposed change.
 const fs = require("node:fs");
 const path = require("node:path");
+const { createRequire } = require("node:module");
 const { createHash } = require("node:crypto");
 const { spawnSync } = require("node:child_process");
 const { withFixedSource } = require("./check-selected-fixed-source");
@@ -54,6 +55,8 @@ function decide(request) {
     let py;
     try {py=JSON.parse(run("check-markdown-whitelist-sudachi.py",python,["--checker-versions"]).stdout);} catch {py=null;}
     return {parser:version(()=>require("@textlint/markdown-to-ast/package.json").version),
+      yaml:version(()=>createRequire(path.join(root,"package.json"))("yaml/package.json").version),
+      pyYaml:version(()=>py.pyYaml),
       cspell:checkSpelling?version(()=>{
         fs.accessSync(path.join(root,"node_modules/cspell/bin.mjs"));
         return JSON.parse(fs.readFileSync(path.join(root,"node_modules/cspell/package.json"))).version;
@@ -83,7 +86,7 @@ function decide(request) {
     } catch {info.reason="invalid-target"; rejected=true; continue;}
     const body=views.has(file)?Buffer.from(views.get(file)):originals.get(file);
     versions??=checkerVersions();
-    if (!versions.cspell || !versions.sudachi || !versions.dictionary.version || !versions.parser) {
+    if (!versions.yaml || !versions.pyYaml || !versions.cspell || !versions.sudachi || !versions.dictionary.version || !versions.parser) {
       info.reason="checker-unavailable"; rejected=true; continue;
     }
     let quote;
