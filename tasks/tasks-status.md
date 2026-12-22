@@ -17,6 +17,15 @@
   - Exit Criteria: 通常・独立レビュー、4検査と公開CI、本人のmain判断
   - Output: `reports/issue-30-normal-consolidated-20261222.md`
 
+- T-017: Issue #42 の C# XML 要約を非公開宣言も含めて検査する
+  - Status: 進行中。現行 main への復元候補で、通常・独立レビューの判定は未実施
+  - Phase: Phase 21
+  - Issue: #42
+  - PR: 未公開。子 Issue #148／PR #149 の公開宣言検査とは別
+  - Scope: 製品のクラス・メソッド・プロパティの XML 要約を検査し、日本語の文意はレビューで確認する
+  - Verification: 技術版 `3031254` の[通常修正確認原本](../reports/issue-42-normal-ifr-fix-verification-20261221194258.md)を復元。旧最終候補 `c2ed0cab` の正式な独立報告原本は未回収で、この候補の承認には用いない
+  - Exit Criteria: 復元差分の確認と同版の独立判定を取得する。Windows、既存利用先、実 ChatGPT／Codex セッション、公開 CI は未確認
+
 - T-014: 他のリポジトリへ Markdown 用語検査を導入する
   - Status: Linux の専用作業場所への導入と診断を確認。先行版の独立最終レビューは不合格。修正差分の必須指摘は解消。Windows 実機、既存の利用先への反映、利用先の CI は未確認
   - Phase: Phase 18

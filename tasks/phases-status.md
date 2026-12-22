@@ -221,6 +221,13 @@
   - Linux の実属性で8資産、診断3件、外部参照なし、元の状態不変を確認。Windows の現行版と利用先の CI は未確認。
   - 既存の用語検査は再利用する。CodexSkill 自身への導入、既存の利用先への移行、公開は含まない。
 
+## Phase 21: Issue #42 C# XML 要約の検査とレビュー規定
+
+- Status: 進行中（復元候補。現行版のレビューは未実施）
+- Task: T-017 / Issue #42
+- PR: 未公開。子 Issue #148／PR #149 とは別
+- Notes: 技術版 `3031254` の[通常修正確認原本](../reports/issue-42-normal-ifr-fix-verification-20261221194258.md)を参照。旧固定版の独立最終報告は未回収。
+
 ## Phase 30: Issue #30 仕様判断の境界
 
 - Status: In Progress（通常レビューGO、独立最終レビュー前）
