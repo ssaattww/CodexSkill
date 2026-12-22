@@ -6,7 +6,7 @@
 
 ## In Progress
 - T-086: Issue #86 出典が確かめられる直接引用を通常の Markdown 検査で扱う（Phase 86、Draft PR #107）。
-  - 実装 `9ed0bb98` の通常レビューで R1–R6 全件を閉鎖。保護された起動元を模した Linux のフック・全件検査で確認。独立判定前。利用先の設定・権限、Duck 実資料の宛先、Windows／実IDEは未確認。
+  - 初回の独立レビュー（`f06894c7`）で IF1–IF5 が見つかった。修正版 `f6b81a5c` は[同じ通常担当の限定確認](../reports/issue-86-pr107-connected-normal-fix-verification.md)で必須0。次は初回と同じ独立担当による5件の閉鎖判定。利用先の権限、Duck 実資料の宛先、Windows／実IDEは未確認。
   - [通常レビューの最終確認](../reports/normal-final-9ed0bb98.md)・[独立レビューへの引継ぎ](../reports/handoffs/issue-86-pr107-connected-20261222.md)
 
 - T-030: Issue #30 利用者の動作差と内部実装選択を区別する
