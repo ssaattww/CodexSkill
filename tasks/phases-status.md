@@ -230,6 +230,6 @@
   - 既存検査4件成功、通常レビュー必須0。詳細は[通常統合報告](../reports/issue-30-normal-consolidated-20261222.md)。
   - 公開CI・実運用は未確認。mainへの取り込みは本人判断。
 
-## Phase 86: 表の直接引用と診断の改行
+## Phase 86: 出典を明示した直接引用と通常の Markdown 検査
 
-- In Progress（T-086／Issue #86／Draft #107）。[通常報告](../reports/issue-86-pr107-table-normal-closure-20261222.md)で表診断の必須指摘を閉鎖。独立最終レビューと #86 本来の完了条件は残る。
+- In Progress（T-086／Issue #86／Draft #107）。[表診断の旧確認](../reports/issue-86-pr107-table-normal-closure-20261222.md)に続き、フックと全件検査への接続を実装。通常レビューは[必須指摘6件の解消を確認](../reports/normal-final-9ed0bb98.md)。次はこの接続範囲の独立判定。実運用への展開・Issue 完了とは区別する。

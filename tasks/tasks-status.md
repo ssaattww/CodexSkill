@@ -5,9 +5,9 @@
 - Updated: 2026-12-22
 
 ## In Progress
-- T-086: Issue #86 表の直接引用で診断の改行を保持する（Phase 86、Draft PR #107）
-  - Status: 技術HEAD `3909e872` の通常レビュー必須1件を閉鎖、残り0。独立最終レビュー前。既定検査への接続と実引用の宛先は未確認。
-  - Output: [通常報告](../reports/issue-86-pr107-table-normal-closure-20261222.md)
+- T-086: Issue #86 出典が確かめられる直接引用を通常の Markdown 検査で扱う（Phase 86、Draft PR #107）。
+  - 実装 `9ed0bb98` の通常レビューで R1–R6 全件を閉鎖。保護された起動元を模した Linux のフック・全件検査で確認。独立判定前。利用先の設定・権限、Duck 実資料の宛先、Windows／実IDEは未確認。
+  - [通常レビューの最終確認](../reports/normal-final-9ed0bb98.md)・[独立レビューへの引継ぎ](../reports/handoffs/issue-86-pr107-connected-20261222.md)
 
 - T-030: Issue #30 利用者の動作差と内部実装選択を区別する
   - Status: 通常レビュー合格・必須指摘0件、独立最終レビュー前
