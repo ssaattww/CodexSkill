@@ -59,7 +59,10 @@ the closure matrix is absent or scope expands.
 At minimum evaluate:
 
 - requirement and design conformance,
-- for design documents, read and apply [Term footnotes](../design-doc-maintainer/SKILL.md#term-footnotes); if using the standalone worker bundle, read that section from the matching CodexSkill source revision,
+- for design documents, check term footnotes:
+  - At the first use of each English compound term, UI label, or project-specific term, flag a missing Markdown footnote reference. Keep UI labels spelled exactly as they appear on screen.
+  - Follow the reference. Flag a missing definition or one that does not start with the term itself and explain the whole term in context in the reader’s language.
+  - Flag duplicate definitions of the same term, including those repeated in a glossary or parentheses.
 - correctness and edge cases,
 - scope discipline and unrelated changes,
 - changed files and direct dependency impact,
