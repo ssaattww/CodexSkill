@@ -37,3 +37,11 @@
 |IF5 中|監査で実行環境の構成要素の版を示す| `configured`：parser 15.7.0、cspell 9.8.0、SudachiPy 0.6.11、標準辞書20260428と実パッケージを照合。未設定と取得不能を区別し、本文・絶対パスは版情報に載せない。|
 
 上記のキーは `scripts/verify-quote-consumer-entries.js` の `snapshots` に対応する。実装担当の修正HEADでの全20記録のSHA256は `c72f457826f2d97c95bfc5ceb494db129b0ce0ca64f49919e01e2bcdf11b4668`。通常担当はこの記録を検算し、版の照合を別途実行した。独立は初回と同じ担当が IF1–IF5 とその直接影響・CI差分だけを確認する。新たな公開CI実行はない。予約先は変更しない。
+
+## IF5 に残った YAML の版
+
+独立担当は `4f6a54b7` で IF1–IF4 を閉鎖した。IF5 は Node と Python の YAML の版が抜けていた。直接の子 `1a5eff01dd069da023e32099e9f3b753e1029851`（tree `baf86f71a55373e01843202baac1dbc51ed4e562`）がこの残件の技術候補。レビュー範囲は IF5 と直接影響のみ。[同じ通常担当の原文](../issue-86-pr107-connected-if5-yaml-normal-verification.md)の SHA256 は `f0dc3f1b78389309e602d2b1d09eefb3d1c380ade55942b85ea970a2c65f1d42`、判定は GO・必須0。
+
+両入口の `configured` で Node yaml 2.9.0、PyYAML 6.0.3 を実値と照合。`noYamlVersion` と `noPythonDeps` では取得不能の側だけが null で、元の違反または検査失敗を維持した。`noSpelling` の未設定、`default` の監査なしとは別の結果。技術候補での実装担当による21記録の SHA256 は `28b4f38f1a5c4e4336c99a6eb9d7a28c153ac1582a4d893bd156205c3aab1f73`。通常担当は版を直接調べ、記録を別のアサーションで照合した。21ケースの再実行は通常担当の実績に含めない。
+
+版の出し方を[既存設計](../../design/markdown-quote-exception-design.md)で訂正した。操作手順・権限は変わらず、既存 Skill の追加変更は不要。予約は同じ ID・パスを使う。次は初回と同じ独立担当に IF5 だけを返す。

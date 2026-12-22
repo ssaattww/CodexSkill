@@ -232,4 +232,4 @@
 
 ## Phase 86: 出典を明示した直接引用と通常の Markdown 検査
 
-- In Progress（T-086／Issue #86／Draft #107）。[表診断の旧確認](../reports/issue-86-pr107-table-normal-closure-20261222.md)に続き、フックと全件検査への接続を実装。通常レビューは[必須指摘6件の解消を確認](../reports/normal-final-9ed0bb98.md)。独立初回で見つかった5件は修正済みで、[通常担当が再確認](../reports/issue-86-pr107-connected-normal-fix-verification.md)。初回と同じ独立担当の限定閉鎖判定を待つ。実運用への展開・Issue 完了とは区別する。
+- In Progress（T-086／Issue #86／Draft #107）。[表診断の旧確認](../reports/issue-86-pr107-table-normal-closure-20261222.md)に続き、フックと全件検査への接続を実装。通常レビューは[必須指摘6件の解消を確認](../reports/normal-final-9ed0bb98.md)。独立初回で見つかった5件は修正済みで、[通常担当が再確認](../reports/issue-86-pr107-connected-normal-fix-verification.md)。同じ独立担当の限定確認で IF1–IF4 は閉鎖。IF5 の YAML 版記録も[通常確認済み](../reports/issue-86-pr107-connected-if5-yaml-normal-verification.md)で、この差分の独立判定を待つ。実運用への展開・Issue 完了とは区別する。
