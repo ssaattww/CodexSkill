@@ -24,17 +24,17 @@ function run(bin,args,input) {
   return r;
 }
 function put(p,data) { fs.mkdirSync(path.dirname(at(p)),{recursive:true}); fs.writeFileSync(at(p),data); }
-function entries(name, configured=true, interrupt=false) {
+function entries(name, configured=true, interrupt=false, python="python3") {
   const prof=path.join(scripts,"current-quote-source.json");
   const active=interrupt && fs.readFileSync(prof);
   const opt = configured ? ["--trusted-quote-install",install] : [];
   const event = name==="multi-edit" ? {cwd:root,hook_event_name:"PostToolUse",tool_name:"apply_patch",tool_input:{patch:"*** Begin Patch\n*** Update File: docs/sample.md\n*** Update File: docs/second.md\n*** End Patch"}} : { cwd:root, hook_event_name:"PostToolUse", tool_name:"Edit", tool_input:{file_path:at(file)} };
-  const hook=run("python3",[path.join(repo,"skills/markdown-word-checker/hooks/post_tool_use_markdown_lint.py"),...opt],JSON.stringify(event));
+  const hook=run(python,[path.join(repo,"skills/markdown-word-checker/hooks/post_tool_use_markdown_lint.py"),...opt],JSON.stringify(event));
   assert.equal(hook.status,0,hook.stderr);
   const focused=JSON.parse(hook.stdout).hookSpecificOutput.additionalContext.markdownWordChecker;
   if (interrupt) { assert.equal(fs.existsSync(prof),false); fs.writeFileSync(prof,active); }
   const out=at("tools/lint/artifacts/"+name);
-  const ci=run("python3",[at("tools/lint/scripts/run_markdown_word_check.py"),"--mode","enforce","--scope","full","--output-dir",out,...opt]);
+  const ci=run(python,[at("tools/lint/scripts/run_markdown_word_check.py"),"--mode","enforce","--scope","full","--output-dir",out,...opt]);
   if (interrupt) assert.equal(fs.existsSync(prof),false);
   const result=JSON.parse(fs.readFileSync(path.join(out,"result.json")));
   if(result.quote_audit){assert.ok(result.quote_audit.adapter); assert.ok(fs.existsSync(path.join(out,"ordinary.stderr.log")));}
@@ -72,6 +72,66 @@ try {
   assert.ok(good.cAudit.declarations[0].ranges.length);
   assert.ok(Object.values(good.cAudit.checkerSourceSha256).every(v=>/^[a-f0-9]{64}$/.test(v)));
   assert.deepEqual(fs.readFileSync(at(file)),original);
+  for(const audit of [good.hAudit[0],good.cAudit]) {
+    const actual=audit.runtimeVersions;
+    assert.equal(actual.cspell,JSON.parse(fs.readFileSync(at("node_modules/cspell/package.json"))).version);
+    assert.equal(actual.parser,require("@textlint/markdown-to-ast/package.json").version);
+    const expected=JSON.parse(run("python3",["-c","import json; from importlib.metadata import version; print(json.dumps([version('SudachiPy'),version('SudachiDict-core')]))"]).stdout);
+    assert.deepEqual([actual.sudachi,actual.dictionary.version],expected);
+    assert.equal(actual.dictionary.package,"sudachidict-core");
+  }
+  put("-minutes.md","qzotherword\n");
+  const dash=snapshots.otherDash=entries("other-dash");
+  assert.equal(dash.hook,"pass");assert.equal(dash.ciStatus,1);
+  assert.equal(dash.cAudit.declarations[0].reason,"verified");assert.match(dash.violations,/-minutes\.md/);assert.doesNotMatch(dash.violations,/qztrouva/);
+  fs.unlinkSync(at("-minutes.md"));
+  put(file,Buffer.concat([original,Buffer.from("\n"+"qzotherword\n".repeat(110))]));
+  const large=snapshots.long=entries("long");
+  assert.equal(large.hAudit[0].declarations[0].reason,"verified");assert.equal(large.hook,"failed gate");
+  assert.match(large.hookStreams[1][2],/truncated/);assert.match(large.hookStreams.at(-1)[2],/truncated/);
+  assert.doesNotMatch(large.hookStreams.at(-1)[2],/qztrouva/);assert.match(large.hookStreams.at(-1)[2],/qzotherword/);
+  assert.equal(large.cAudit.declarations[0].reason,"verified");assert.doesNotMatch(large.violations,/qztrouva/);
+  put(file,original);
+  // Absolute interpreter reproduces a launcher started outside its activated venv.
+  const py=run("python3",["-c","import sys;print(sys.executable)"]).stdout.trim();
+  const savedPath=process.env.PATH;
+  const shim=path.join(tmp,"command-path");fs.mkdirSync(shim);
+  // Fail the PATH lookup deterministically without touching the selected interpreter.
+  fs.writeFileSync(path.join(shim,"python3"),"#!/bin/sh\nexit 87\n",{mode:0o755});
+  process.env.PATH=shim+path.delimiter+savedPath;
+  try {
+    assert.equal(run("python3",["--version"]).status,87);
+    const venv=snapshots.venv=entries("venv-absolute",true,false,py);
+    assert.equal(venv.hook,"pass");assert.equal(venv.ciStatus,0);
+  } finally {process.env.PATH=savedPath;}
+  const emptyVenv=path.join(tmp,"empty-venv");
+  assert.equal(run(py,["-m","venv","--without-pip",emptyVenv]).status,0);
+  const emptyPython=process.platform==="win32"?path.join(emptyVenv,"Scripts","python.exe"):path.join(emptyVenv,"bin","python");
+  const noPy=snapshots.noPythonDeps=entries("no-python-deps",true,false,emptyPython);
+  assert.equal(noPy.hAudit[0].declarations[0].reason,"checker-unavailable");
+  assert.equal(noPy.cAudit.declarations[0].reason,"ordinary-check-unavailable");
+  assert.equal(noPy.original,2);assert.equal(noPy.ciStatus,2);assert.equal(noPy.ci,"failed");
+  assert.match(noPy.violations,/missing|required|install/i);
+  fs.renameSync(at("cspell.config.jsonc"),at("disabled.json"));
+  const skipped=snapshots.noSpelling=entries("no-spelling");
+  assert.equal(skipped.hook,"pass");assert.equal(skipped.ciStatus,0);
+  for(const audit of [skipped.hAudit[0],skipped.cAudit]) assert.equal(audit.runtimeVersions.cspell,"not-configured");
+  fs.renameSync(at("disabled.json"),at("cspell.config.jsonc"));
+  // Isolated dependency tree: no writes to shared node_modules.
+  const originalModules=fs.readlinkSync(at("node_modules"));
+  fs.unlinkSync(at("node_modules"));fs.mkdirSync(at("node_modules"));
+  fs.symlinkSync(path.join(originalModules,"yaml"),at("node_modules/yaml"),"junction");
+  try {
+    const unavailable=snapshots.noSpellExecutable=entries("checker-unavailable");
+    for(const audit of [unavailable.hAudit[0],unavailable.cAudit]) {
+      assert.equal(audit.declarations[0].reason,"checker-unavailable");assert.deepEqual(audit.declarations[0].ranges,[]);
+      assert.equal(audit.runtimeVersions.cspell,null);
+    }
+    assert.equal(unavailable.hook,"failed gate");assert.equal(unavailable.ciStatus,1);
+    assert.match(unavailable.violations,/qztrouva/);
+  } finally {
+    fs.unlinkSync(at("node_modules/yaml"));fs.rmdirSync(at("node_modules"));fs.symlinkSync(originalModules,at("node_modules"),"junction");
+  }
   put(file,Buffer.concat([original,Buffer.from("\nqzotherword\n")]));
   const same=snapshots.sameFile=entries("same-file");
   assert.equal(same.hook,"failed gate"); assert.equal(same.ciStatus,1);

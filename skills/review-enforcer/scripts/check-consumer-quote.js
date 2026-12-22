@@ -42,7 +42,24 @@ function decide(request) {
   if (claims===undefined || (Array.isArray(claims) && !claims.length)) return null;
   const hook=request.mode==="hook";
   const files=hook ? request.files : run("list-markdown-targets.js",process.execPath,["--print0"]).stdout.split("\0").filter(Boolean);
-  if(!Array.isArray(files) || files.some(p=>!p || p.startsWith("-"))) return null;
+  if(!Array.isArray(files)) return null;
+  const python=request.python;
+  const checkSpelling=fs.existsSync(path.join(root,"cspell.config.jsonc"));
+  let versions;
+  function version(read) {
+    try {const value=read(); return typeof value==="string" && /^[0-9][0-9A-Za-z.+_-]{0,79}$/.test(value)?value:null;}
+    catch {return null;}
+  }
+  function checkerVersions(){
+    let py;
+    try {py=JSON.parse(run("check-markdown-whitelist-sudachi.py",python,["--checker-versions"]).stdout);} catch {py=null;}
+    return {parser:version(()=>require("@textlint/markdown-to-ast/package.json").version),
+      cspell:checkSpelling?version(()=>{
+        fs.accessSync(path.join(root,"node_modules/cspell/bin.mjs"));
+        return JSON.parse(fs.readFileSync(path.join(root,"node_modules/cspell/package.json"))).version;
+      }):"not-configured",
+      sudachi:version(()=>py.sudachi), dictionary:{package:"sudachidict-core",version:version(()=>py.dictionary.version)}};
+  }
   const reports=[], originals=new Map(), views=new Map();
   let rejected=false;
   const declared=Array.isArray(claims)?claims:[null];
@@ -57,12 +74,23 @@ function decide(request) {
       info.reason="invalid-target"; rejected=true; continue;
     }
     info.path=file;
+    if (request.baseline.status===2) {info.reason="ordinary-check-unavailable";rejected=true;continue;}
     if (!initial) {info.reason="source-unavailable"; rejected=true; continue;}
     const full=path.join(root,file);
-    if(fs.realpathSync(full)!==full) {info.reason="invalid-target"; rejected=true; continue;}
-    if(!originals.has(file)) originals.set(file,fs.readFileSync(full));
+    try {
+      if(fs.realpathSync(full)!==full) throw Error("not the selected file");
+      if(!originals.has(file)) originals.set(file,fs.readFileSync(full));
+    } catch {info.reason="invalid-target"; rejected=true; continue;}
     const body=views.has(file)?Buffer.from(views.get(file)):originals.get(file);
-    const {quote}=withFixedSource(root,claim,descriptor,reader=>({quote:inspectQuote(root,file,claim,reader,body)}))();
+    versions??=checkerVersions();
+    if (!versions.cspell || !versions.sudachi || !versions.dictionary.version || !versions.parser) {
+      info.reason="checker-unavailable"; rejected=true; continue;
+    }
+    let quote;
+    try {
+      const inspect = reader => ({quote:inspectQuote(root,file,claim,reader,body,{python,checkSpelling})});
+      quote = withFixedSource(root,claim,descriptor,inspect)().quote;
+    } catch {info.reason="checker-unavailable"; rejected=true; continue;}
     if(quote.error || !quote.ranges.length) {info.reason=quote.error||"unverified";rejected=true;continue;}
     const chars=Array.from(body.toString("utf8"));
     for(const [lo,hi] of quote.ranges) for(let i=lo;i<hi;i++) chars[i]=" ";
@@ -70,37 +98,46 @@ function decide(request) {
   }
   if(!reports.length) return null;
   const input=JSON.stringify([...views]);
-  let filtered;
-  if (!views.size && rejected) {
-    filtered = request.baseline;
-  } else if(hook){
-    const args=["--files",...files];
-    const w=run("check-markdown-whitelist.js",process.execPath,args);
-    if(!equal(request.whitelist,w)) return null;
-    filtered=run("check-markdown-whitelist.js",process.execPath,["--document-views",...args],input);
-    if(filtered.status===0){
-      for(const file of files){
-        const args=["--no-color","--no-progress","--no-summary"];
-        const v=views.get(file);
-        const disk=run("run-cspell-markdown.js",process.execPath,[...args,file]);
-        if(v!==undefined && !equal(disk,run("run-cspell-markdown.js",process.execPath,[...args,"stdin://"+file],originals.get(file)))) return null;
-        const row=v===undefined?disk:run("run-cspell-markdown.js",process.execPath,[...args,"stdin://"+file],v);
-        filtered.status=Math.max(filtered.status,row.status);
-        filtered.stdout+=row.stdout; filtered.stderr+=row.stderr;
-      }
-    }
-  } else {
-    const cmd="check-markdown-whitelist-sudachi.py", args=["--list-unknown"];
-    if(!equal(request.baseline,run(cmd,"python3",args))) return null;
-    filtered=run(cmd,"python3",[...args,"--document-views"],input);
+  function failure(reason){
+    for (const r of reports) {r.ranges=[];r.reason=reason;}
+    return finish(request.baseline,true);
   }
-  if(!fs.readFileSync(config).equals(before) || [...originals].some(([p,b])=>!fs.readFileSync(path.join(root,p)).equals(b))) return null;
+  let filtered;
+  try {
+    if (!views.size && rejected) {
+      filtered = request.baseline;
+    } else if(hook){
+      const args=["--files",...files];
+      const w=run("check-markdown-whitelist.js",process.execPath,args);
+      if(!equal(request.whitelist,w)) return failure("baseline-mismatch");
+      filtered=run("check-markdown-whitelist.js",process.execPath,["--document-views",...args],input);
+      if(filtered.status===0 && checkSpelling){
+        for(const file of files){
+          const args=["--no-color","--no-progress","--no-summary"];
+          const v=views.get(file);
+          const disk=run("run-cspell-markdown.js",process.execPath,[...args,file.startsWith("-")?"./"+file:file]);
+          if(v!==undefined && !equal(disk,run("run-cspell-markdown.js",process.execPath,[...args,"stdin://"+file],originals.get(file)))) return failure("baseline-mismatch");
+          const row=v===undefined?disk:run("run-cspell-markdown.js",process.execPath,[...args,"stdin://"+file],v);
+          filtered.status=Math.max(filtered.status,row.status);
+          filtered.stdout+=row.stdout; filtered.stderr+=row.stderr;
+        }
+      }
+    } else {
+      const cmd="check-markdown-whitelist-sudachi.py", args=["--list-unknown"];
+      if(!equal(request.baseline,run(cmd,python,args))) return failure("baseline-mismatch");
+      filtered=run(cmd,python,[...args,"--document-views"],input);
+    }
+  } catch { return failure("checker-unavailable"); }
+  if(!fs.readFileSync(config).equals(before) || [...originals].some(([p,b])=>!fs.readFileSync(path.join(root,p)).equals(b))) return failure("input-changed");
   if (initial && current()!==initial) {
     filtered=request.baseline; rejected=true;
     for (const report of reports) { report.reason="source-not-current"; report.ranges=[]; }
   }
-  const checkers=Object.fromEntries(["check-markdown-whitelist.js","check-markdown-whitelist-sudachi.py","run-cspell-markdown.js"].map(name=>[name,sha(fs.readFileSync(path.join(__dirname,name)))]));
-  return {...filtered,status:rejected?1:filtered.status, audit:{adapter:"fixed-source-consumer-v2", checkerSourceSha256:checkers, declarations:reports, terminologyExit:filtered.status}};
+  return finish(filtered,rejected);
+  function finish(filtered,rejected){
+    const checkers=Object.fromEntries(["check-markdown-whitelist.js","check-markdown-whitelist-sudachi.py","run-cspell-markdown.js"].map(name=>[name,sha(fs.readFileSync(path.join(__dirname,name)))]));
+    return {...filtered,status:rejected?Math.max(1,filtered.status):filtered.status, audit:{adapter:"fixed-source-consumer-v2", checkerSourceSha256:checkers, runtimeVersions:versions??checkerVersions(), declarations:reports, terminologyExit:filtered.status}};
+  }
 }
 try { process.stdout.write(JSON.stringify(decide(JSON.parse(fs.readFileSync(0,"utf8"))))); }
 catch { process.stdout.write("null"); }

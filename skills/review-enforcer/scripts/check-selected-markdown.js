@@ -26,22 +26,27 @@ function checkSelectedMarkdown(files, ordinary, quotation, currentCatalogue) {
   }
 }
 
-function inspectQuote(root, relativePath, claim, readApprovedRecord, bytes = fs.readFileSync(path.join(root, relativePath))) {
+function inspectQuote(root, relativePath, claim, readApprovedRecord, bytes = fs.readFileSync(path.join(root, relativePath)),
+  {python = "python3", checkSpelling = true} = {}) {
   const lint = input => {
     const run = (command, script, args) => {
       const result = spawnSync(command, [path.join(__dirname, script), ...args],
         { cwd: root, input, encoding: "utf8" });
-      if (result.error || result.status === null) throw result.error || new Error("lint interrupted");
+      if (result.error || ![0,1].includes(result.status)) throw result.error || new Error("lint interrupted");
+      if (result.status === 1 && (script === "run-cspell-markdown.js"
+          ? result.stderr !== "" : !result.stderr.startsWith("Markdown whitelist violations:"))) {
+        throw new Error("checker failed without producing expected diagnostics");
+      }
       return { status: result.status, stdout: result.stdout, stderr: result.stderr };
     };
     return {
-      cspell: run(process.execPath, "run-cspell-markdown.js", ["--no-color", "--no-progress", "--no-summary", "stdin://" + relativePath]),
+      ...(checkSpelling ? {cspell: run(process.execPath, "run-cspell-markdown.js", ["--no-color", "--no-progress", "--no-summary", "stdin://" + relativePath])} : {}),
       whitelist: run(process.execPath, "check-markdown-whitelist.js", ["--stdin", relativePath]),
-      sudachi: run("python3", "check-markdown-whitelist-sudachi.py", ["--stdin", relativePath])
+      sudachi: run(python, "check-markdown-whitelist-sudachi.py", ["--stdin", relativePath])
     };
   };
   return require("./prepare-attributed-quote").checkAttributedQuoteWithApproval(
-    { relativePath, bytes, claim }, readApprovedRecord, lint);
+    { relativePath, bytes, claim }, readApprovedRecord, lint, checkSpelling);
 }
 
 if (require.main === module) {

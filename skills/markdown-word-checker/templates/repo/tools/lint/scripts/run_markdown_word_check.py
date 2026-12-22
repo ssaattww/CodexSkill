@@ -45,7 +45,7 @@ def verified_quote(install: Path | None, root: Path, request: dict) -> dict | No
         checked = subprocess.run(["node", str(script)], cwd=root, input=json.dumps(request), text=True,
                                  encoding="utf-8", capture_output=True, timeout=45, check=False)
         value = json.loads(checked.stdout) if checked.returncode == 0 else None
-        if (isinstance(value, dict) and type(value.get("status")) is int and value["status"] in (0, 1)
+        if (isinstance(value, dict) and type(value.get("status")) is int and value["status"] in (0, 1, 2)
                 and all(isinstance(value.get(k), str) for k in ("stdout", "stderr"))):
             return value
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired):
@@ -100,9 +100,9 @@ def main() -> int:
 
     original = result
     checked = None
-    if args.trusted_quote_install and args.scope == "full" and result.returncode in (0, 1):
+    if args.trusted_quote_install and args.scope == "full" and result.returncode in (0, 1, 2):
         checked = verified_quote(args.trusted_quote_install, root, {
-            "mode": "ci", "baseline": {"status": result.returncode, "stdout": result.stdout, "stderr": result.stderr},
+            "mode": "ci", "python": sys.executable, "baseline": {"status": result.returncode, "stdout": result.stdout, "stderr": result.stderr},
         })
         if checked is not None:
             result = subprocess.CompletedProcess(command, checked["status"], checked["stdout"], checked["stderr"])

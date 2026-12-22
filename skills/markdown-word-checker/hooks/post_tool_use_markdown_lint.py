@@ -152,19 +152,21 @@ def main() -> int:
     if args.trusted_quote_install:
         for result in results:
             commands = result["commands"]
-            if (result["state"] not in {"pass", "failed gate"} or len(commands) not in (2, 3)
+            if (result["state"] not in {"pass", "failed gate", "unsupported"} or len(commands) not in (2, 3)
                     or commands[0]["exit_status"] != 0 or any(c["exit_status"] not in (0, 1) for c in commands)):
                 continue
             gate = commands[1]
             checked = verified_quote(args.trusted_quote_install, repo_root, {
-                "mode": "hook", "files": commands[0]["stdout"].splitlines(),
+                "mode": "hook", "python": sys.executable, "files": commands[0]["stdout"].splitlines(),
                 "baseline": {"status": commands[-1]["exit_status"], "stdout": commands[-1]["stdout"], "stderr": commands[-1]["stderr"]},
                 "whitelist": {"status": gate["exit_status"], "stdout": gate["stdout"], "stderr": gate["stderr"]},
             })
             if checked is not None:
                 result["quote_audit"] = checked["audit"]
                 commands.append({"command": "verified attributed quotation", "exit_status": checked["status"],
-                                 "stdout": trim(checked["stdout"]), "stderr": trim(checked["stderr"])})
+                                 "stdout": checked["stdout"], "stderr": checked["stderr"]})
+                if result["state"] == "unsupported":
+                    continue  # Keep the original dependency failure and its explanation.
                 result["state"] = "pass" if checked["status"] == 0 else "failed gate"
                 result["message"] = "Focused lint rechecked the verified quotation."
                 result["reason"] = "The last command is the effective result; the original gate is retained above."
@@ -182,7 +184,8 @@ def main() -> int:
             "target_files": [file for group in groups for file in group],
             "classification": lint_result["state"],
             "reason": lint_result["reason"],
-            "commands": [command for result in results for command in result["commands"]],
+            "commands": [{**c, "stdout": trim(c["stdout"]), "stderr": trim(c["stderr"])}
+                         for result in results for c in result["commands"]],
             "risk": lint_result["risk"],
             **({"quote_audit": [r["quote_audit"] for r in results if "quote_audit" in r]}
                if any("quote_audit" in r for r in results) else {}),
@@ -425,7 +428,7 @@ def run_focused_lint(codexskill_root: Path, repo_root: Path, markdown_files: lis
         )
 
     if cspell_config.exists():
-        cspell_command = ["node", str(scripts_root / "run-cspell-markdown.js"), *filtered_files]
+        cspell_command = ["node", str(scripts_root / "run-cspell-markdown.js"), *[("./" + f) if f.startswith("-") else f for f in filtered_files]]
         commands.append(run_command(cspell_command, repo_root))
 
     failed = [command for command in commands if command["exit_status"] != 0]
@@ -461,8 +464,8 @@ def run_command(command: list[str], cwd: Path) -> dict[str, Any]:
         return {
             "command": " ".join(command),
             "exit_status": result.returncode,
-            "stdout": trim(result.stdout),
-            "stderr": trim(result.stderr),
+            "stdout": result.stdout,
+            "stderr": result.stderr,
         }
     except FileNotFoundError as exc:
         return {

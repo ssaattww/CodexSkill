@@ -14,7 +14,7 @@ function checkAttributedQuote(request, pin, lint) {
 // A caller outside the proposed checkout must supply a synchronous,
 // read-only lookup of the current approval and source together. This adapter
 // does not authenticate the caller and never caches a previous decision.
-function checkAttributedQuoteWithApproval({ relativePath, bytes, claim }, readApprovedRecord, lint) {
+function checkAttributedQuoteWithApproval({ relativePath, bytes, claim }, readApprovedRecord, lint, checkSpelling = true) {
   const baseline = lint(bytes);
   const keepOriginal = (error) => ({ results: baseline, ranges: [], error });
   if (claim === undefined) return keepOriginal(null);
@@ -34,16 +34,17 @@ function checkAttributedQuoteWithApproval({ relativePath, bytes, claim }, readAp
   if (approval === null) return keepOriginal("missing-approval");
   if (!approval?.pin) return keepOriginal("approval-unavailable");
   return checkAgainstBaseline({ relativePath, bytes, claim, source: approval.source },
-    approval.pin, lint, baseline);
+    approval.pin, lint, baseline, checkSpelling);
 }
 
-function checkAgainstBaseline(request, pin, lint, baseline) {
+function checkAgainstBaseline(request, pin, lint, baseline, checkSpelling = true) {
+  const activeEngines = checkSpelling ? engines : engines.filter(name => name !== "cspell");
   const prepared = prepare(request, pin);
   if (!prepared.ranges.length) return { results: baseline, ranges: [], error: prepared.error };
 
   // On a table row, prove which individual baseline diagnostics are inside
   // the quote before letting any engine inspect the masked version.
-  const expected = prepared.table && engines.map((engine) => (
+  const expected = prepared.table && activeEngines.map((engine) => (
     expectedTableOutput(engine, baseline[engine], request.relativePath, prepared.table)
   ));
   if (expected?.some((result) => result === null)) {
@@ -53,7 +54,7 @@ function checkAgainstBaseline(request, pin, lint, baseline) {
   // Link exclusions and configurable patterns can span lines. A mask must
   // never alter any other diagnostic, even if the Markdown AST was exact.
   const candidate = lint(prepared.input);
-  for (const [index, engine] of engines.entries()) {
+  for (const [index, engine] of activeEngines.entries()) {
     const after = candidate[engine];
     const preserved = expected
       ? after && ["stdout", "stderr", "status"].every((field) => after[field] === expected[index][field])
