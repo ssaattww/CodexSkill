@@ -52,7 +52,7 @@ Use this mode only with the same reviewer that completed the single exhaustive
 independent review. Review the updated immutable HEAD against the carried
 finding identities and CI delta only. Record the initial and closure reviewed
 HEADs, preserve terminal-attestation conditions, and return `incomplete` if
-the closure matrix is absent or scope expands.
+the closure matrix is absent or scope expands. If you discover a necessary review criterion missing from the governing Skill, send the criterion and evidence to the parent as a separate Skill-improvement follow-up even on first occurrence. Do not add it to closure or modify the frozen target. This is not an exception to reporting every applicable requirement and finding in the initial exhaustive review.
 
 ## Required coverage
 

@@ -15,9 +15,11 @@ Group by intent, not literal wording.
 
 ## Default skillization threshold
 
-- first occurrence: record only
+- first occurrence: record only, except for a necessary review criterion missing from a Skill (below)
 - second occurrence: set to `検討中` and prepare a skillization recommendation
 - third occurrence or more: prefer implementation, usually by updating an existing skill, unless clearly one-off
+
+For such a missing review criterion, the parent searches Skill-improvement Issues by criterion and affected Skill on first occurrence. Link the matching Issue; only create one if no match exists and creation is authorized. If Issue writing is unavailable, hand off a draft with the criterion, evidence and proposed change; mark the follow-up incomplete and resume when an authorized writer can record the Issue. Keep this outside the current finding closure and frozen tree. Referral does not mean the Skill change has been implemented.
 
 Early skillization is allowed when all are true:
 

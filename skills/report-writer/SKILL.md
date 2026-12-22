@@ -79,6 +79,8 @@ A detailed report should include, as applicable:
 - persistence mode and reserved path,
 - merge boundary.
 
+For a failed independent review, carry each unresolved finding ID, reviewer identity, target HEAD and verdict into the report, summary and handoff. The next action is to fix and validate those findings, complete normal fix verification and return to the same independent reviewer for finding/CI-delta closure on the updated HEAD. A fresh full review or new reviewer is not a valid next action. If supplied evidence requests either, keep the original unchanged, flag the discrepancy and return it to the parent for correction before issuing a handoff. Do not produce an attestation while findings remain unresolved.
+
 ## Independent-final-review attestation content
 
 When `report_type` is `independent final review report` and persistence mode is `report_attestation_commit`, the report must state:
