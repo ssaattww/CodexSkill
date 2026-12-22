@@ -251,9 +251,18 @@
   - 既存検証4件成功。根拠は [通常報告](../reports/issue-26-normal-consolidated-20261222.md) と [個別独立証明](../reports/issue-26-independent-final-20261222.md)。
   - 公開CI、実運用、統合版の独立レビューは未確認。
 
+## Phase 30: Issue #30 仕様判断の境界
+
+- Status: 完了。[PR #152](https://github.com/ssaattww/CodexSkill/pull/152) は main `7a6e2d57` に取り込み済み。Issue #30 はクローズ済み。
+- Task: T-030 / Issue #30
+- Notes:
+  - 未確定動作差は本人確認。同一動作の内部方式は採用理由と不採用案を設計に記録し、委任でも維持する。
+  - 既存検査4件成功、通常レビュー必須0。詳細は[通常統合報告](../reports/issue-30-normal-consolidated-20261222.md)。
+  - [main の自動公開ワークフロー](https://github.com/ssaattww/CodexSkill/actions/runs/51058263910) は成功。 利用先での実運用は未確認。
+
 ## Phase 45: 委任手順・設計書の脚注・報告言語の統合親
 
-- Status: 進行中。通常レビュー合格。修正版 `254b34ba` の限定再確認で NR-C153-01 を解消し、追加の必須指摘は0件。6件を統合した新候補の独立レビューは未実施。
+- Status: 進行中。旧 main 上の6件統合版 `c192f7c8` は[独立最終レビュー](../reports/issues-24-25-26-27-29-45-independent-final-20261222.md)で必須指摘0件。新 main `7a6e2d57` を取り込んだ候補は通常・独立レビュー前。
 - Task: T-045、T-025、T-026、T-015、T-016 / Issue #24・#25・#26・#27・#29・#45
 - Notes:
   - 実装担当の依頼例、既存担当への再依頼条件、委任結果が必要な工程の順に確認する。既存の承認・分割可否・レビュー担当は変更しない。

@@ -138,6 +138,7 @@ development-orchestrator [親]
 ├─ work-context-manager
 ├─ manual-reproduction-investigator [過去の成功と現在の失敗を比較する調査時のみ、選定済みの担当が使用]
 ├─ task-consistency-manager
+├─ feedback-autonomy-boundary-manager [実装前の未確定仕様判定]
 ├─ design-doc-maintainer
 │  ├─ codex-delegation-executor
 │  │  └─ design-executor
@@ -493,7 +494,7 @@ Release時の共通file複製とrepository相対link書換は行わない。
 3. `work-context-manager`でauthority、scope、target identity、development policy、validation target、write boundaryを解決する。
 4. `development-orchestrator`がtaskを選択する。
 5. `task-consistency-manager`でtrackingを同期する。
-6. 設計影響があれば`design-doc-maintainer`を実行する。
+6. 未確定の候補があれば`feedback-autonomy-boundary-manager`で、振る舞いの差がある未確定仕様は本人確認、同じ振る舞いなら親が判断する。調査・実装の委譲にも判断境界を渡す。設計への判断記録または設計影響があれば`design-doc-maintainer`を実行する。
 7. 対象repositoryがTDDを要求する場合は`tdd-executor`を実行する。
 8. `implementation-executor`から`implementation-worker`を呼び出して実装する。
 9. focused validationと必要なfull validationを実行する。

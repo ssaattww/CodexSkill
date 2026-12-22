@@ -16,10 +16,10 @@
   - Status: [通常レビュー](../reports/issue-27-term-footnotes-normal-review-20261222.md)は修正確認済み・必須0件。独立指摘 IF-C27-01 の通常修正確認も合格。ローカル検証4件合格。[単体の独立再確認](../reports/issue-27-term-footnotes-independent-final-review-20261222.md)で必須0件。旧版の統合判定は Phase 20、新候補は T-045 で追跡する。
 
 - T-045: 委任手順、設計書の脚注、報告言語の契約を一つの親にまとめる（Issue #24・#25・#26・#27・#29・#45）
-  - Status: 通常レビュー合格。修正版 `254b34ba` の限定再確認で NR-C153-01 を解消し、追加の必須指摘は0件。6件を統合した新候補の独立レビューは未実施。
+  - Status: 旧 main 上の6件統合版 `c192f7c8` は[独立最終レビュー](../reports/issues-24-25-26-27-29-45-independent-final-20261222.md)で必須指摘0件。新 main `7a6e2d57` を取り込んだ候補は通常・独立レビュー前。
   - Phase: Phase 45
   - Issue: #24、#25、#26、#27、#29、#45
-  - PR: #153（追加候補は未反映）
+  - PR: #153（6件反映済み。新 main の取り込みはローカル候補）
   - Estimate: S
   - Depends on: T-025（#24・#25）、T-026（#26）、#45 の依頼例、T-015（#27）、T-016（#29）
   - Scope: 実装担当を指定する依頼例、既存担当への再依頼条件、採用前の委任結果と依存工程の扱い、設計書の脚注、報告本文の言語確認
@@ -531,6 +531,17 @@
 なし
 
 ## Done
+
+- T-030: Issue #30 利用者の動作差と内部実装選択を区別する
+  - Status: 完了。[PR #152](https://github.com/ssaattww/CodexSkill/pull/152) は main `7a6e2d57` に取り込み済み。Issue #30 はクローズ済み。 [main の自動公開ワークフロー](https://github.com/ssaattww/CodexSkill/actions/runs/51058263910) は成功。
+  - Phase: Phase 30
+  - Issue: #30
+  - PR: #152
+  - Estimate: S
+  - Depends on: 判断境界、開発統括、設計保守の既存契約
+  - Scope: 未確定の利用者向け動作差は本人確認、同じ動作の内部選択は設計に記録
+  - Exit Criteria: 通常・独立レビュー、4検査と公開CI、本人のmain判断
+  - Output: `reports/issue-30-normal-consolidated-20261222.md`
 
 - T-001: `spawn_agent` model override 呼び出し契約を Skill 化する
   - Status: 完了
