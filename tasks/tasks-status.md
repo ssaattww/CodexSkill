@@ -6,6 +6,11 @@
 
 ## In Progress
 
+- T-058: レビュー回数・期限と検証証拠の再利用（[Issue #58](https://github.com/ssaattww/CodexSkill/issues/58) / [PR #150](https://github.com/ssaattww/CodexSkill/pull/150)）
+  - Phase: Phase 58。4スキルの変更と技術確認を完了。通常審査の記録と進捗を同期中。
+  - 残件: 管理差分の通常確認、候補コミットの4検査、同じ独立担当による記録不足の解消確認、公開版のCI。main取り込みは本人判断。
+  - 引継ぎ: [通常報告・証跡](../reports/issue-58-normal-consolidated-20261222232215.md)。
+
 - T-030: Issue #30 利用者の動作差と内部実装選択を区別する
   - Status: 通常レビュー合格・必須指摘0件、独立最終レビュー前
   - Phase: Phase 30
