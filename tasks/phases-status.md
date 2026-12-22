@@ -2,7 +2,7 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-12-16
+- Updated: 2026-12-22
 
 ## Phase 1: 契約・設計
 
@@ -229,3 +229,13 @@
 - Notes:
   - 既存のセットアップと編集用SVGの読み戻しを使い、元図と読み戻しの撮影を別々に検証する。
   - 以前の単発監視事象、未対応の入力形式、配布は対象外とする。
+  - Linux統合候補で同梱図とDuck設計図を描画した。2図とも編集用SVGから別プロセスで再描画したPNGが元のPNGと一致した。
+
+## Phase 30: Issue #30 仕様判断の境界
+
+- Status: In Progress（通常レビューGO、独立最終レビュー前）
+- Task: T-030 / Issue #30
+- Notes:
+  - 未確定動作差は本人確認。同一動作の内部方式は採用理由と不採用案を設計に記録し、委任でも維持する。
+  - 既存検査4件成功、通常レビュー必須0。詳細は[通常統合報告](../reports/issue-30-normal-consolidated-20261222.md)。
+  - 公開CI・実運用は未確認。mainへの取り込みは本人判断。

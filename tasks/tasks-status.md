@@ -2,12 +2,12 @@
 
 このファイルは `task-breakdown-planner`、`task-consistency-manager`、`progress-sync-manager` のみが更新する。
 
-- Updated: 2026-12-16
+- Updated: 2026-12-22
 
 ## In Progress
 
 - T-016: Issue #141 Draw.io 無人出力の撮影完了を確認する
-  - Status: 修正案のLinux独立検証済み。公開候補への反映と同じ版の検証は未完了
+  - Status: Linux統合候補で実図2件の再描画と上書き拒否を確認。公開PRへの反映と統合版のCIは未実施
   - Phase: Phase 20
   - Issue: #141
   - PR: #142 (Draft)
@@ -15,6 +15,17 @@
   - Depends on: 既存の .NET 描画入口、承認済み Draw.io と Chromium、撮影に続く編集用SVGの読み戻し
   - Scope: 元図と読み戻しの両方で、PNGと同じ撮影プロセスから完了を確認する。未完了時に成果物を残さない。入力形式や出力契約、配布は変更しない
   - Exit Criteria: 両撮影の未完了を個別に拒否し、意図して白い図を受理する。正常な実図のPNG・編集用SVG・結果JSONの一致を確認し、公開候補版のCIと必要なレビューを記録する
+
+- T-030: Issue #30 利用者の動作差と内部実装選択を区別する
+  - Status: 通常レビュー合格・必須指摘0件、独立最終レビュー前
+  - Phase: Phase 30
+  - Issue: #30
+  - PR: 未作成
+  - Estimate: S
+  - Depends on: 判断境界、開発統括、設計保守の既存契約
+  - Scope: 未確定の利用者向け動作差は本人確認、同じ動作の内部選択は設計に記録
+  - Exit Criteria: 通常・独立レビュー、4検査と公開CI、本人のmain判断
+  - Output: `reports/issue-30-normal-consolidated-20261222.md`
 
 - T-014: 他のリポジトリへ Markdown 用語検査を導入する
   - Status: Linux の専用作業場所への導入と診断を確認。先行版の独立最終レビューは不合格。修正差分の必須指摘は解消。Windows 実機、既存の利用先への反映、利用先の CI は未確認
