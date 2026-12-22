@@ -201,6 +201,8 @@ profile_observability: final_profile_hidden
 
 Astraについては新規・既存agent共通の適格性、scope付き承認、操作単位の消費を所有する。既存agentには`authorization_only`で承認だけを確認し、新規spawn、profile再選定、report再予約を行わない。
 
+既存担当への再依頼は、同じ成果物・同じ観点の小修正または絞った再レビューに限る。再依頼には前回の文脈が必要な理由を記す。新しい調査、別のコンポーネント、設計方針やレビュー観点の変更は新しい担当へ渡し、同時に起動できる担当数や効率だけを理由に使い回さない。この判断はモデルを問わず、既存の承認や独立レビューの手順とは別に行う。
+
 ### `review-enforcer`
 
 review lifecycleについて次を所有する。

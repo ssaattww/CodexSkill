@@ -161,7 +161,9 @@ development-orchestrator [親]
 │  ├─ markdown-word-checker
 │  ├─ sub-agent-task-manager [normal reviewer / normal_persistence]
 │  │  └─ review-worker
-│  ├─ sub-agent-task-manager [authorization_only / existing Astra reviewer continuation]
+│  ├─ 既存レビュワーへの再依頼 [全モデル: sub-agent-task-manager の範囲条件を確認]
+│  │  ├─ 範囲内で Astra を継続: sub-agent-task-manager [authorization_only]
+│  │  └─ 対象・観点などが変わる場合: 親へ戻し、別の範囲を新規担当へ依頼
 │  ├─ report-output-manager [normal-review persistence]
 │  │  ├─ work-context-manager
 │  │  └─ report-writer
@@ -208,13 +210,13 @@ Codexでも独立最終レビューを必須とし、技術レビューの意味
 4. initial reviewとして`review-worker`を実行する。
 5. finding、review criteria、reviewed HEAD、fix context、held、unexploredをreportへ保持する。
 6. required findingがある場合はimplementation flowへ戻す。
-7. fix後は原則として同じnormal reviewerを継続利用する。
+7. 修正後は全モデルで `sub-agent-task-manager` の範囲条件を確認する。同じ成果物・同じ観点の小修正を再確認する場合のみ既存担当に依頼し、文脈を引き継ぐ理由を依頼文に記す。Astra の継続は追加で `authorization_only` による承認確認を通す。対象・観点などが変わる場合は親へ戻し、別のレビューとして新規担当に依頼する。
 8. `review-worker`のfix verificationでfinding解消、fix diff、直接影響、同一欠陥class、新規変更領域を確認する。
 9. closure依頼前に、findingごとの全required action、production実装、actual composition fixture、focused evidenceをcompleteness matrixで確認する。不足があればreviewerへ渡さない。
 10. normal review／fix verification report、implementation report、verification report、tracking、designを保存してcommitする。pushとCI waitはverification routeに従う別状態であり、local routeのreview/fix loopに含めない。
 11. required findingが解消または明示的にdispositionされるまで、bounded normal cycleを継続する。
 
-元のnormal reviewerを継続できない場合は、replacement identityと理由を記録し、finding identity、criteria、reviewed HEAD、fix context、held、unexploredを完全に引き継ぐ。
+同じ範囲の修正確認で元の担当を継続できない場合は、交代する担当と理由を記録し、finding identity、criteria、reviewed HEAD、fix context、held、unexploredを完全に引き継ぐ。
 
 finding identityとsource severityはcontinuity-bearing evidenceとして維持する。severityを変更する場合は、source severity、new severity、evidence-based reason、approving authorityを明示する。downstream reportの転記誤りはhistorical reportを黙って書き換えず、current erratumとして記録する。
 
