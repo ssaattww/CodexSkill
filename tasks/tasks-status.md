@@ -5,8 +5,14 @@
 - Updated: 2026-12-22
 
 ## In Progress
+- T-016: 日本語を求める報告の受理条件を明確にする（Issue #29 / Phase 20）
+  - Status: [通常再レビュー](../reports/issue-29-japanese-report-normal-review-20261222.md)で必須0件。#27の候補を基点に実装差分を別コミットで取り込み済み。親候補の通常確認と独立最終レビュー待ち。
+  - Estimate: S
+  - Depends on: 既存の報告作成・保存・委任スキル。#27との実装依存なし。
+  - Exit Criteria: 委任から保存と報告参照まで同じ言語規則を適用し、元の証跡と判定を維持する。親の固定版で両Issueの確認を終える。
+
 - T-015: 設計書の結合語と固有語を語名付き脚注で説明する（Issue #27 / Phase 19）
-  - Status: [通常レビュー](../reports/issue-27-term-footnotes-normal-review-20261222.md)は修正確認済み・必須0件。独立指摘 IF-C27-01 の通常修正確認も合格。ローカル検証4件合格。独立担当の限定再確認待ち。PR・公開なし。
+  - Status: [通常レビュー](../reports/issue-27-term-footnotes-normal-review-20261222.md)は修正確認済み・必須0件。独立指摘 IF-C27-01 の通常修正確認も合格。ローカル検証4件合格。[単体の独立再確認](../reports/issue-27-term-footnotes-independent-final-review-20261222.md)で必須0件。親候補と独立最終レビューは Phase 20 で追跡する。PR・公開なし。
 
 - T-014: 他のリポジトリへ Markdown 用語検査を導入する
   - Status: Linux の専用作業場所への導入と診断を確認。先行版の独立最終レビューは不合格。修正差分の必須指摘は解消。Windows 実機、既存の利用先への反映、利用先の CI は未確認

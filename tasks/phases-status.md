@@ -224,4 +224,11 @@
 ## Phase 19: 設計書の用語を脚注に統合
 
 - Task: T-015 / Issue #27
-- Status: 進行中。[通常レビュー](../reports/issue-27-term-footnotes-normal-review-20261222.md)の必須指摘を解消。独立指摘 IF-C27-01 の修正は通常確認済み。独立担当の限定再確認待ち。
+- Status: 進行中。[通常レビュー](../reports/issue-27-term-footnotes-normal-review-20261222.md)の必須指摘を解消。独立指摘 IF-C27-01 の修正は通常確認済み。[単体の独立再確認](../reports/issue-27-term-footnotes-independent-final-review-20261222.md)で必須0件。親候補の確認は Phase 20 で追跡する。
+
+## Phase 20: 報告言語と設計書の脚注対応を親候補にまとめる
+
+- Task: T-015 / Issue #27、T-016 / Issue #29
+- Status: 進行中。単体の証跡を保持して統合済み。親全体の通常確認・独立最終レビューは未実施。
+- Exit Criteria: 両Issueの条件と配布内容を親の固定版で確認する。親の独立最終報告は単体の報告と別の対象・予約で管理する。
+- Scope: 小変更を別コミットで保持する。旧報告の書き換え、外部の利用先の更新、公開・マージは含まない。
