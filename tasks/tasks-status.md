@@ -6,7 +6,7 @@
 
 ## In Progress
 - T-016: 日本語を求める報告の受理条件を明確にする（Issue #29 / Phase 20）
-  - Status: [通常再レビュー](../reports/issue-29-japanese-report-normal-review-20261222.md)で必須0件。#27の候補を基点に実装差分を別コミットで取り込み済み。親候補の通常確認と独立最終レビュー待ち。
+  - Status: [通常再レビュー](../reports/issue-29-japanese-report-normal-review-20261222.md)で必須0件。#27の候補を基点に実装差分を別コミットで取り込み済み。親の独立初回確認で見つかった IF-C2729-01 は[通常修正確認](../reports/issues-27-29-if01-normal-fix-verification-20261222.md)に合格。同じ独立担当による指摘限定の再確認待ち。
   - Estimate: S
   - Depends on: 既存の報告作成・保存・委任スキル。#27との実装依存なし。
   - Exit Criteria: 委任から保存と報告参照まで同じ言語規則を適用し、元の証跡と判定を維持する。親の固定版で両Issueの確認を終える。
