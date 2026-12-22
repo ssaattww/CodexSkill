@@ -498,7 +498,7 @@ function verifyAttributedTable() {
   const replay = masked => checkAttributedQuote(request, tablePin, input => input.equals(bytes) ? before : masked);
   assert.deepEqual(replay(after), { results: after, ranges: lf.ranges, error: null });
   const changedEnding = { ...after, sudachi: {
-    ...after.sudachi, stderr: after.sudachi.stderr.replace("\r\n", "\n")
+    ...after.sudachi, stderr: after.sudachi.stderr.replace(/(leftrvax[^\r\n]*)\r\n/, "$1\n")
   } };
   assert.deepEqual(replay(changedEnding), { results: before, ranges: [], error: "diagnostics-changed" });
   const refused = {
