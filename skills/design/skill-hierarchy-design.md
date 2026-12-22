@@ -225,7 +225,7 @@ Codexでも独立最終レビューを必須とし、技術レビューの意味
 10. normal review／fix verification report、implementation report、verification report、tracking、designを保存してcommitする。pushとCI waitはverification routeに従う別状態であり、local routeのreview/fix loopに含めない。
 11. required findingが解消または明示的にdispositionされるまで、bounded normal cycleを継続する。
 
-同じ範囲の修正確認で元の担当を継続できない場合は、交代する担当と理由を記録し、finding identity、criteria、reviewed HEAD、fix context、held、unexploredを完全に引き継ぐ。
+元のnormal reviewerが必要な修正確認を継続できない場合は、reviewer・findingのidentity、対象HEAD、根拠を保持し、同一担当が再開するまで当該判定だけを未完とする。
 
 finding identityとsource severityはcontinuity-bearing evidenceとして維持する。severityを変更する場合は、source severity、new severity、evidence-based reason、approving authorityを明示する。downstream reportの転記誤りはhistorical reportを黙って書き換えず、current erratumとして記録する。
 

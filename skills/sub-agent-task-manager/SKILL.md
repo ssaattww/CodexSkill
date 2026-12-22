@@ -52,7 +52,7 @@ Run this skill whenever:
 
 - a skill requires a new sub-agent execution
 - `codex-delegation-executor` chooses a new `sub-agent`
-- `review-enforcer` needs a new normal, replacement, or independent reviewer
+- `review-enforcer` needs an initial normal or independent reviewer
 - independent verification is required through a new sub-agent
 - a bounded implementation or investigation task is handed off
 - any existing sub-agent is being considered for a follow-up that starts work, regardless of profile
@@ -144,7 +144,6 @@ The same gate must be re-run when role/default-role planning raises a cheaper re
 For newly created review agents, use these defaults:
 
 - initial normal review: Sol with `high`
-- focused fix verification when continuity reuse is unavailable: Terra with `high`
 - independent final review or release audit: propose Sol with `xhigh`, then stop for explicit user approval before dispatch
 
 When `review-enforcer` reuses an existing normal or independent reviewer, do not apply these new-agent defaults. Preserve the original profile evidence and its observability state; record `application_status: reused_existing_agent_profile` for an invoked continuation. An Astra continuation additionally requires the authorization-only gate; original dispatch approval alone is not sufficient for another turn.

@@ -83,7 +83,9 @@ If the independent review finds required changes, keep its evidence and the same
 
 ### Normal review cycle
 
-Use one dedicated reviewer sub-agent for initial review and use it for fix verification while available and allowed by the existing-agent scope gate. Create that reviewer through `sub-agent-task-manager` with decomposition forbidden and normal persistence. Preserve truthful decomposability, finding identity, reviewed HEAD, selected criteria, held/unexplored items, fix context, reviewer identity, and original runtime-profile/observability evidence.
+Use one dedicated normal reviewer for the initial review and any required fix verification. Create that reviewer through `sub-agent-task-manager` with decomposition forbidden and normal persistence. Preserve truthful decomposability, finding identity, reviewed HEAD, selected criteria, held/unexplored items, fix context, reviewer identity, and original runtime-profile/observability evidence.
+
+If the issuing reviewer is unavailable and fix verification is due, keep it incomplete and retain the reviewer and finding identities, reviewed HEAD, and evidence for resumption. Do not dispatch a replacement. Only work that depends on that verdict must wait. If the current HEAD already has a valid normal verdict and no verification is due, proceed without waiting for that reviewer.
 
 Persist normal-review and fix-verification reports, synchronize tracking, and commit all resulting repository changes before selecting the independent-final-review target. Push and CI waiting remain separate, verification-route-owned states.
 
@@ -112,7 +114,7 @@ If independent-final-review profile or role planning proposes Sol `xhigh`, Sol `
 4. Ask `sub-agent-task-manager` to select/plan/dispatch one new normal reviewer using `report_persistence_mode: normal_persistence`. If expensive-profile approval, Astra eligibility/authorization, or role-profile safety is unresolved, stop before spawn.
 5. Invoke `report-writer` and persist normal-review evidence through `report-output-manager`.
 6. Return required findings to the implementation flow.
-7. Reuse the normal reviewer for fix verification when available and allowed by the existing-agent scope gate. For Astra, first obtain and enforce `sub-agent-task-manager`'s authorization-only result for this work-starting operation. Preserve original exact/unverified runtime-profile evidence; record `application_status: reused_existing_agent_profile` only for an invoked continuation.
+7. For an in-scope fix, send required verification only to the issuing normal reviewer after the existing-agent scope gate admits the continuation. For Astra, first obtain and enforce `sub-agent-task-manager`'s authorization-only result for this work-starting operation. Preserve original exact/unverified runtime-profile evidence; record `application_status: reused_existing_agent_profile` only for an invoked continuation.
 8. Before requesting finding closure, require a finding-by-finding completeness matrix covering every required action, production path, actual composition fixture, and focused evidence. Do not dispatch closure review while any cell is incomplete.
 9. After each fix, require route-appropriate validation, report/tracking synchronization, and a review-target commit before another normal-review round. On `local_execution_available`, do not wait for CI in this loop; on `remote_ci_only`, record matching current-HEAD CI after authorized push when required for formal verification.
 10. After convergence, verify that the parent completed end-of-Issue Skill-gap decision, any in-scope `skill-authoring-wrapper` work, feedback classification/ledger synchronization, normal handoff persistence, reports, and tracking.

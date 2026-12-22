@@ -117,7 +117,6 @@ Use Terra for ordinary bounded technical work, including:
 - implementation from accepted requirements with a bounded change radius
 - focused verification whose commands and expected evidence are known
 - localized investigation with a concrete hypothesis
-- a newly created reviewer dedicated only to focused fix verification when continuity reuse is unavailable
 - cross-module work whose behavior is still well specified and whose risk is ordinary
 
 Raise Terra from `medium` to `high` when the task spans modules, has several interacting conditions, or needs careful regression reasoning but does not require Sol.
@@ -150,7 +149,6 @@ Use these defaults after applying the floors above. A value marked `proposal` is
 | design or requirement interpretation | Sol `high` | propose Sol `max` only for an intrinsically inseparable problem |
 | open-ended or cross-layer investigation | Sol `high` | propose Sol `max` only for an intrinsically inseparable root cause |
 | initial normal review | Sol `high` | propose Sol `xhigh`; stop for user approval |
-| focused fix verification, new reviewer only | Terra `high` | Sol `high` when the original finding or changed scope is high-criticality |
 | independent final review or release audit | propose Sol `xhigh` | stop for user approval; propose Sol `max` only for one intrinsically inseparable proof obligation |
 
 Do not use `none` by default for delegated development work. It may be used only for an explicitly deterministic operation that requires no technical judgment and has a complete mechanical validator.
@@ -159,7 +157,7 @@ Do not use `none` by default for delegated development work. It may be used only
 
 When `review-enforcer` requests reuse of an already-running normal reviewer or independent reviewer, continuity takes precedence over the task default table, but not over Astra authorization.
 
-- do not spawn a replacement merely to apply the focused fix-verification default
+- do not spawn a replacement to verify another reviewer's findings
 - do not reselect Terra `high`, Sol `high`, `xhigh`, or `max` for the existing agent
 - preserve the model, reasoning effort, and fork context that were actually established when that reviewer was created
 - if exact original model/reasoning evidence was unavailable, preserve that uncertainty rather than inventing an exact profile
@@ -167,7 +165,7 @@ When `review-enforcer` requests reuse of an already-running normal reviewer or i
 - record the reviewer identity and the original applied/unverified profile evidence as continuity evidence
 - record the continued review mode, such as `fix_verification` or `finding_ci_delta_closure`
 
-Reusing an already-approved `Sol xhigh` or `Sol max` reviewer in the same review lifecycle does not create a new expensive-profile selection. The original approval evidence remains attached to that reviewer. A new reviewer, a replacement reviewer, or a new task lifecycle must pass profile selection and any applicable approval gate again.
+Reusing an already-approved `Sol xhigh` or `Sol max` reviewer in the same review lifecycle does not create a new expensive-profile selection. The original approval evidence remains attached to that reviewer. A new initial reviewer or a new task lifecycle must pass profile selection and any applicable approval gate again.
 
 For an Astra reviewer, call the task manager's `authorization_only` mode before each work-starting continuation. Require fresh `single_turn` approval or a still-valid explicit `task_until_completion` grant for the same task. Preserve identity and report reservation; do not treat `inherited_from_original_dispatch` alone as Astra consent.
 

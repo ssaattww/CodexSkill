@@ -219,7 +219,7 @@ review lifecycleについて次を所有する。
 - retained independent-review evidence
 - report-attestation lifecycle
 
-new normal / replacement / independent reviewerは`sub-agent-task-manager`経由でdispatchする。既存Astra reviewerへの追加作業前にもtask managerの`authorization_only`結果を適用し、identityとreservationは維持する。
+初回のnormal / independent reviewerは`sub-agent-task-manager`経由でdispatchする。既存Astra reviewerへの追加作業前にもtask managerの`authorization_only`結果を適用し、identityとreservationは維持する。
 
 ### `report-output-manager`
 
@@ -296,7 +296,6 @@ Astraのproposalまたは実行候補には`astra_authorization.schema_version: 
 | design / requirement interpretation | Sol `high` |
 | open-ended or cross-layer investigation | Sol `high` |
 | initial normal review | Sol `high` |
-| focused fix verification, replacement reviewerのみ | Terra `high` |
 | independent final review / release audit | propose Sol `xhigh`; approval待ちで停止 |
 
 失敗したdeterministic verificationは同じLuna taskとして再実行せず、investigationへ再分類する。Astraへ直接切り替える根拠にはしない。
@@ -409,7 +408,7 @@ full-history、runtime rejection、fallbackも同じ原則で扱い、exact fina
 - 実際に継続要求を発行した場合は`application_status: reused_existing_agent_profile`
 - reviewer identity、original exact/unverified evidence、continued modeを記録
 
-同じreview lifecycle内で既に承認されたSol `xhigh/max` reviewerを再利用する場合、再承認は不要。replacement reviewerまたは新task lifecycleは新規selectionとしてapproval gateを通す。
+同じreview lifecycle内で既に承認されたSol `xhigh/max` reviewerを再利用する場合、再承認は不要。新task lifecycleの初回reviewerは新規selectionとしてapproval gateを通す。
 
 Astra reviewerは同じidentityでも別turnなら再承認が必要で、有効な明示的`task_until_completion`だけを例外とする。`sub-agent-task-manager`の`authorization_only`を呼び、承認待ちでもreviewerやreport予約を作り直さない。Astraへの切替のためreviewerを暗黙交換せず、独立reviewerのidentity制約と両立しない場合はlifecycle blockerとする。
 

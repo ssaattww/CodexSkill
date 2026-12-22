@@ -27,7 +27,7 @@ All four must be installed. Do not replace them with repository-external shared 
 - `independent final review`
 - `independent final closure`
 
-Use the same normal review chat for initial review and fix verification when available. Independent final review must use a fresh chat that did not implement, fix, or perform normal review.
+Only the issuing normal review chat may verify its findings. If that chat is unavailable, leave required verification incomplete and retain its evidence for that chat to resume. Independent final review must use a fresh chat that did not implement, fix, or perform normal review.
 
 ## Runtime responsibilities
 
@@ -81,8 +81,8 @@ and handoff. Connection success alone does not satisfy a validation gate.
 5. Required fixes return to the implementation chat. Before closure review,
    require the per-finding required-action / production-path / actual
    composition-fixture / focused-evidence matrix. After fixes, route-appropriate
-   validation, report, tracking, and a review-target commit, reuse the same
-   normal review chat when available. Do not require local-route CI waiting.
+   validation, report, tracking, and a review-target commit, return to the
+   issuing normal review chat. Do not require local-route CI waiting.
 
 ## Independent final review flow
 

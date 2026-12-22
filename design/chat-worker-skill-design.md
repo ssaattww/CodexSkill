@@ -348,7 +348,7 @@ PR #<number>の修正確認をしてください。
 
 初回レビューと同じnormal review chatを継続し、previous reviewed HEAD以降のfix、finding解消、regression evidence、影響範囲、新規変更領域を`review-worker`の`fix verification`で確認する。
 
-元のnormal review chatを利用できない場合、implementationへ参加していない別chatがfinding identity、review criteria、reviewed HEAD、fix context、held、unexploredを復元し、continuity変更をreportへ記録する。
+修正確認が必要で元のnormal review chatを利用できない場合は、finding、reviewer identity、対象HEAD、根拠を保持し、同じchatを再開できるまで判定を未完とする。修正確認が不要なら、記録済みの判定で次へ進む。
 
 ### Pre-freeze gate
 
