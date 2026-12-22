@@ -59,6 +59,7 @@ the closure matrix is absent or scope expands.
 At minimum evaluate:
 
 - requirement and design conformance,
+- for design documents, read and apply [Term footnotes](../design-doc-maintainer/SKILL.md#term-footnotes); if using the standalone worker bundle, read that section from the matching CodexSkill source revision,
 - correctness and edge cases,
 - scope discipline and unrelated changes,
 - changed files and direct dependency impact,
