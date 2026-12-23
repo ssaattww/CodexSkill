@@ -186,7 +186,7 @@ review:
   reviewed_head: full_sha | unknown
   reviewer:
     identity: string | unknown
-    role: normal_reviewer | replacement_normal_reviewer | independent_final_reviewer | not_applicable
+    role: normal_reviewer | replacement_normal_reviewer | independent_final_reviewer | not_applicable  # replacement_normal_reviewer: historical records only
     continuity:
       previous_reviewer_identity: string | null
       changed: true | false

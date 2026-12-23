@@ -1,6 +1,6 @@
 ---
 name: sub-agent-task-manager
-description: Create and dispatch bounded sub-agent tasks with explicit scope, adaptive model and reasoning selection, ownership, and mandatory report output. Use whenever investigation, implementation, review, verification, or evidence work is handed to a sub-agent, or an existing Astra agent receives more work.
+description: Create and dispatch bounded sub-agent tasks with explicit scope, adaptive model and reasoning selection, ownership, and mandatory report output. Use whenever investigation, implementation, review, verification, or evidence work is handed to a sub-agent, or an existing sub-agent is considered for a work-starting follow-up.
 ---
 
 # Sub-Agent Task Manager
@@ -23,7 +23,7 @@ Run this skill as: `parent`
 
 Before running this skill, identify:
 
-- delegated task purpose
+- delegated task purpose and the caller’s recorded dependent steps, if any
 - exact scope and non-goals
 - relevant skill files the `sub-agent` must read
 - whether the `sub-agent` should inspect the repository directly beyond the parent-prepared diff or summary
@@ -52,16 +52,24 @@ Run this skill whenever:
 
 - a skill requires a new sub-agent execution
 - `codex-delegation-executor` chooses a new `sub-agent`
-- `review-enforcer` needs a new normal, replacement, or independent reviewer
+- `review-enforcer` needs an initial normal or independent reviewer
 - independent verification is required through a new sub-agent
 - a bounded implementation or investigation task is handed off
-- an existing Astra agent will receive more work, a retry, or a work-starting resume
+- any existing sub-agent is being considered for a follow-up that starts work, regardless of profile
 
-Do not create a new reviewer merely because an existing reviewer moves from initial review to fix verification or bounded closure. `review-enforcer` owns that reuse and preserves the original profile/observability evidence. Astra reuse still requires operation-level authorization.
+## Existing-agent scope gate
+
+Before sending a work-starting follow-up (including a retry or work-starting resume), compare the previous assignment with the proposed one. Reuse an existing agent only for a small correction or focused re-review of the same deliverable from the same perspective. The same issue, branch, or agent role is not enough. A new HEAD alone does not change the deliverable.
+
+Use a fresh agent for a new investigation, work on another component, a design-direction change, a different review perspective, or any other follow-up outside that boundary. If the boundary is uncertain, prefer a fresh agent; do not stretch the old assignment to save time or fit the agent limit. The request to a fresh agent can cite relevant evidence without treating the prior conversation as its assignment.
+
+For allowed reuse, state in the follow-up request what is unchanged, what small correction or re-review to perform, and why the prior context is needed (for example, to verify that the original finding was addressed). A status poll, wait, or result read does not start work.
+
+`review-enforcer` owns reviewer identity and continuity, and preserves the original profile/observability and reservation evidence. Reuse does not select a new profile or bypass operation-level Astra authorization.
 
 ## Authorization-only mode
 
-For an existing agent, run [references/astra-escalation.md](references/astra-escalation.md)'s parent-owned operation gate instead of the new-dispatch flow below.
+After the existing-agent scope gate permits reuse of an Astra agent, run [references/astra-escalation.md](references/astra-escalation.md)'s parent-owned operation gate instead of the new-dispatch flow below.
 
 - Resolve the existing profile and proposed operation without reselecting defaults or modifying original runtime evidence.
 - For possible Astra work, validate eligibility, exact high profile, task/scope/agent binding, and a fresh `single_turn` grant or still-valid explicit `task_until_completion` grant.
@@ -136,7 +144,6 @@ The same gate must be re-run when role/default-role planning raises a cheaper re
 For newly created review agents, use these defaults:
 
 - initial normal review: Sol with `high`
-- focused fix verification when continuity reuse is unavailable: Terra with `high`
 - independent final review or release audit: propose Sol with `xhigh`, then stop for explicit user approval before dispatch
 
 When `review-enforcer` reuses an existing normal or independent reviewer, do not apply these new-agent defaults. Preserve the original profile evidence and its observability state; record `application_status: reused_existing_agent_profile` for an invoked continuation. An Astra continuation additionally requires the authorization-only gate; original dispatch approval alone is not sufficient for another turn.
@@ -158,6 +165,7 @@ Every new sub-agent request must include:
 - decomposition policy when the caller constrains execution
 - skill names and file paths that must be read first
 - validation commands or evidence expectations
+- the report language as an explicit instruction in the prompt. Apply the language rule in `report-writer` and default to Japanese when no language is specified. For Japanese reports, write “レポート本文は日本語で書く”.
 - report persistence mode
 - required final output shape
 
@@ -224,7 +232,7 @@ When a relevant skill exists, tell the `sub-agent` to read the actual `SKILL.md`
 - For normal review/fix verification, built-in review results must be materialized before the task is complete.
 - For deferred-attestation independent final review, retain the result and reservation identity as parent-owned evidence and do not materialize it until passing-verdict attestation.
 - Do not stop/replace an in-flight reviewer merely because it is slow unless the user explicitly says to stop. Astra authorization withdrawal or an observed unapproved profile is handled through its reference's safe interruption rules, not as a performance timeout.
-- Report text should be Japanese unless the user requests another language.
+- Before accepting a delegated report, apply the report language rule in `report-writer` to the returned body or the file read back after a child write. If an existing report needs correction, honor its edit authority and pre-freeze correction rules.
 - Normal-persistence children must preserve report structure and existing parent text.
 
 ## Standard report sections

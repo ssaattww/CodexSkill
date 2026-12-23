@@ -95,6 +95,7 @@ If `scope` is not useful, omit it:
 - Use Markdown section headings and bullets in the body by default.
 - Always include `## 背景`, `## 変更内容`, and `## 検証` sections for non-trivial commits.
 - Write the body at roughly the same granularity as a good user-facing change summary: a reviewer should understand what changed without reopening the diff immediately.
+- When a commit body references a report, apply the report language rule in `report-writer` to the accompanying explanation.
 - In `## 変更内容`, prefer 2 to 4 concrete bullets that name the main files, skills, flows, or policies that changed when that naming helps understanding.
 - For `docs` or `skills` commits, do not hide the real scope behind vague words like `整備した`; say which skills or design docs were added or updated.
 - Expand `変更内容` to 2 or more bullets when one point is too compressed.
