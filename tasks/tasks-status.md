@@ -6,6 +6,16 @@
 
 ## In Progress
 
+- T-028: #28 のコミット直前確認を既存の各経路に適用する
+  - Phase: Phase 32
+  - Status: 現mainとの統合候補。公開前の確認中
+  - Exit Criteria: 関連スキルとコミット文を各コミット前に確認し、既存履歴は本人が明示しブランチ方針が認める場合に限り書き換える。
+
+- T-032: #32（#22・#23）のレビュー残件と委任結果を裁定する
+  - Phase: Phase 32
+  - Status: 現mainとの統合候補。公開前の確認中
+  - Exit Criteria: 親が実際の証拠を照合し、設計・固定済みの残作業を確認してから修正先を決める。
+
 - T-016: 日本語を求める報告の受理条件を明確にする（Issue #29 / Phase 20）
   - Status: [通常再レビュー](../reports/issue-29-japanese-report-normal-review-20261222.md)で必須0件。#27の候補を基点に実装差分を別コミットで取り込み済み。親の独立初回確認で見つかった IF-C2729-01 は[通常修正確認](../reports/issues-27-29-if01-normal-fix-verification-20261222.md)に合格。[旧版の独立再確認](../reports/issues-27-29-skill-output-contracts-independent-final-review-20261222.md)で必須0件。#153への追加候補はT-045で確認する。
   - Estimate: S

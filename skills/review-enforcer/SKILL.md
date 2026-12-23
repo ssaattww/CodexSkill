@@ -21,6 +21,8 @@ Invoke:
 
 Use `report-writer` only in phases where report content is actually generated. Independent-final reservation uses `report-output-manager`'s reservation-only phase and must not invoke `report-writer` before review evidence exists.
 
+Require the parent to use [git-commit-manager](../git-commit-manager/SKILL.md#pre-commit-checks) for review-target and fix commits. For the single report-attestation commit, use the same gate through `report-output-manager`'s attestation-persistence phase; do not create a second commit here.
+
 Do not replace these Skills with `shared/` files or duplicate their semantics locally.
 
 ## Reviewer dispatch contract
@@ -113,7 +115,7 @@ If independent-final-review profile or role planning proposes Sol `xhigh`, Sol `
 3. Classify the normal-review task truthfully, including observed `decomposability`; set `decomposition_policy: forbidden`, `parallelism_mode: single_agent`, and when relevant `decomposition_disposition: prohibited_by_review_lifecycle`.
 4. Ask `sub-agent-task-manager` to select/plan/dispatch one new normal reviewer using `report_persistence_mode: normal_persistence`. If expensive-profile approval, Astra eligibility/authorization, or role-profile safety is unresolved, stop before spawn.
 5. Invoke `report-writer` and persist normal-review evidence through `report-output-manager`.
-6. Return required findings to the implementation flow.
+6. Before routing a required finding, the parent checks the reported claims against [the task evidence](../sub-agent-task-manager/SKILL.md#minimum-evidence-contents) and follows [the finding classification](../task-consistency-manager/SKILL.md#required-actions). Return an accepted implementation fix to its responsible task.
 7. For an in-scope fix, send required verification only to the issuing normal reviewer after the existing-agent scope gate admits the continuation. For Astra, first obtain and enforce `sub-agent-task-manager`'s authorization-only result for this work-starting operation. Preserve original exact/unverified runtime-profile evidence; record `application_status: reused_existing_agent_profile` only for an invoked continuation.
 8. Before requesting finding closure, require a finding-by-finding completeness matrix covering every required action, production path, actual composition fixture, and focused evidence. Do not dispatch closure review while any cell is incomplete.
 9. After each fix, require route-appropriate validation, report/tracking synchronization, and a review-target commit before the issuing normal reviewer verifies the finding on the updated HEAD. On `local_execution_available`, do not wait for CI in this loop; on `remote_ci_only`, record matching current-HEAD CI after authorized push when required for formal verification.
@@ -123,7 +125,7 @@ If independent-final-review profile or role planning proposes Sol `xhigh`, Sol `
 13. Classify the independent-review task truthfully, including observed `decomposability`; set `decomposition_policy: forbidden`, `parallelism_mode: single_agent`, and relevant disposition.
 14. Ask `sub-agent-task-manager` to select/plan one fresh independent final reviewer using `report_persistence_mode: deferred_attestation` **and pass the existing `pre_reserved_report_path`, `reservation_owner`, `reservation_identity`, and reservation evidence from step 12**. The task manager must validate/reuse this reservation and must not call reservation-only phase again. If expensive-profile approval, Astra eligibility/authorization, role-profile safety, or reservation identity is unresolved, stop before spawn. After approval/safe planning, dispatch that one reviewer without creating the reserved report file.
 15. Retain structured findings, coverage, commands/evidence, verdict, risks, unexplored areas, truthful decomposability/policy evidence, reservation identity, runtime-profile observability, and applicable Astra grant/usage evidence as parent-owned lifecycle evidence.
-16. If the one exhaustive independent review finds required changes, invalidate terminal state, return to implementation and normal fix verification, then reuse the same independent reviewer only for finding/CI-delta closure against updated reviewed HEAD when allowed by the existing-agent scope gate. Apply authorization-only gating before Astra continuation. Preserve original runtime-profile/observability and reservation evidence; do not spawn another fresh exhaustive reviewer, execute multi-agent review, add new review criteria, create reserved report file, or create a second reservation.
+16. If the one exhaustive independent review finds required changes, invalidate terminal state, apply the same evidence and classification checks as in step 6 before returning the accepted change to its owner and normal fix verification, then reuse the same independent reviewer only for finding/CI-delta closure against updated reviewed HEAD when allowed by the existing-agent scope gate. Apply authorization-only gating before Astra continuation. Preserve original runtime-profile/observability and reservation evidence; do not spawn another fresh exhaustive reviewer, execute multi-agent review, add new review criteria, create reserved report file, or create a second reservation.
 17. When the independent lifecycle reaches a passing verdict, call `report-output-manager` attestation-persistence phase with the same reservation identity; only then invoke `report-writer` with retained complete evidence and the pre-reserved path. A passing technical verdict does not bypass the report language check.
 18. Persist at most one report-attestation commit whose first parent is reviewed implementation HEAD and changed paths are limited to the path(s) bound to that reservation identity.
 19. Validate attestation diff, make final authorized push, then invoke `git-pr-submitter` or authorized equivalent for that exact HEAD. Wait once after publication for exact-head required `pull_request` CI. Do not wait for unrequired `push` run.
@@ -143,6 +145,8 @@ This gate applies whenever the parent asks the user to review, including a draft
 When a diagram has a correspondence table immediately below it, the parent applies [the shared diagram and table comparison](../review-worker/SKILL.md#compare-a-rendered-diagram-with-its-accompanying-table) and includes the result in the handoff.
 
 ## Pre-freeze gate
+
+For a PR-bound review, resolve the target branch tip directly before reservation, and recheck it before publication. If it differs from the PR snapshot or has moved, recompute the comparison and mergeability against that tip; do not infer a conflict from drift alone. If the tip or its impact cannot be verified, keep base-dependent conclusions open.
 
 The independent-final-review target must not be frozen until all of the following are explicit and repository-stable:
 
