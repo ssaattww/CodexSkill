@@ -16,6 +16,11 @@
   - Status: 現mainとの統合候補。公開前の確認中
   - Exit Criteria: 親が実際の証拠を照合し、設計・固定済みの残作業を確認してから修正先を決める。
 
+- T-086: Issue #86 出典が確かめられる直接引用を通常の Markdown 検査で扱う（Phase 86、Draft PR #107）。
+  - Status: [旧固定版の独立最終確認](../reports/issue-86-pr107-connected-independent-final-20261222.md)は必須0件。旧基点 `a79db5fa` との統合時には実入口21ケース・標準4検査・旧回帰3本・遅着1件が成功。
+  - 今回: 統合対象は main `76a4495f` と PR #107 `80379aa4`。技術差分は PR 版を維持し、統合候補で標準4検査（リポジトリ、ZIP 生成、ZIP 整合性、ZIP 内容）に合格。この候補の独立確認・公開 CI は未実施。利用先の権限、Duck 実資料の宛先、Windows・実 IDE は未確認。
+  - [旧通常レビューの最終確認](../reports/normal-final-9ed0bb98.md)・[旧独立レビューへの引継ぎ](../reports/handoffs/issue-86-pr107-connected-20261222.md)
+
 - T-016: 日本語を求める報告の受理条件を明確にする（Issue #29 / Phase 20）
   - Status: [通常再レビュー](../reports/issue-29-japanese-report-normal-review-20261222.md)で必須0件。#27の候補を基点に実装差分を別コミットで取り込み済み。親の独立初回確認で見つかった IF-C2729-01 は[通常修正確認](../reports/issues-27-29-if01-normal-fix-verification-20261222.md)に合格。[旧版の独立再確認](../reports/issues-27-29-skill-output-contracts-independent-final-review-20261222.md)で必須0件。#153への追加候補はT-045で確認する。
   - Estimate: S

@@ -305,3 +305,9 @@
 - Task: T-032 / Issue #32（#22・#23）、T-028 / Issue #28
 - Status: 現mainを基点にした合同候補。旧版の判定はこの候補に引き継がない。
 - Notes: [以前の合同候補の報告](../reports/issues-32-28-integration-normal-20261222.md)と[その独立確認](../reports/issues-32-28-independent-final-20261222.md)は当時の固定版の記録として保持する。
+
+## Phase 86: 出典を明示した直接引用と通常の Markdown 検査
+
+- Status: 進行中（T-086／Issue #86／Draft #107）。[旧固定版の独立最終確認](../reports/issue-86-pr107-connected-independent-final-20261222.md)は必須0件。旧基点 `a79db5fa` との統合時には実入口21ケース・旧回帰3本・遅着1件が成功。
+- 今回: 統合対象は main `76a4495f` と PR #107 `80379aa4`。技術差分は PR 版を維持し、統合候補で標準4検査（リポジトリ、ZIP 生成、ZIP 整合性、ZIP 内容）に合格。この候補の独立確認・公開 CI は未実施。
+- Notes: [旧通常レビュー](../reports/normal-final-9ed0bb98.md)と旧独立指摘の閉鎖記録を保存。実運用への展開・Issue 完了とは区別する。

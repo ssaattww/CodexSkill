@@ -38,6 +38,27 @@ PATCH_MOVE_RE = re.compile(r"^\*\*\* Move to: (.+)$")
 OUTPUT_LIMIT = 4000
 
 
+
+def verified_quote(install: Path | None, root: Path, request: dict) -> dict | None:
+    if install is None:
+        return None
+    try:
+        if not install.is_absolute():
+            return None
+        script = (install / "skills/review-enforcer/scripts/check-consumer-quote.js").resolve(strict=True)
+        if script.is_relative_to(root.resolve()) or not script.is_relative_to(install.resolve()):
+            return None
+        checked = subprocess.run(["node", str(script)], cwd=root, input=json.dumps(request), text=True,
+                                 encoding="utf-8", capture_output=True, timeout=45, check=False)
+        value = json.loads(checked.stdout) if checked.returncode == 0 else None
+        if (isinstance(value, dict) and type(value.get("status")) is int and value["status"] in (0, 1)
+                and all(isinstance(value.get(k), str) for k in ("stdout", "stderr"))):
+            return value
+    except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired):
+        pass
+    return None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -45,6 +66,16 @@ def main() -> int:
         default=str(Path(__file__).resolve().parents[3]),
         help="CodexSkill repository root. Defaults to the helper location.",
     )
+    parser.add_argument(
+        "--recheck-file",
+        action="append",
+        default=[],
+        metavar="PATH",
+        help=("Also run ordinary lint on this affected Markdown path, relative to the target repository root. "
+              "Does not grant a quotation exception."),
+    )
+    parser.add_argument("--trusted-quote-install", type=Path, metavar="DIR",
+                        help="Optional fixed installation selected by the trusted launcher, outside the repository.")
     args = parser.parse_args()
 
     try:
@@ -100,7 +131,13 @@ def main() -> int:
         repo_root,
     )
 
-    if not markdown_files:
+    affected = normalize_markdown_files(
+        [str(repo_root / name) for name in args.recheck_file], extraction["deleted"], cwd, repo_root,
+    )
+    # Check additional documents independently. Their early failure must not
+    # stop cspell or truncate diagnostics for files in the original edit.
+    groups = ([markdown_files] if markdown_files else []) + [[file] for file in affected if file not in markdown_files]
+    if not groups:
         return emit(
             state="skip",
             message="markdown-word-checker hook found no existing repo-local Markdown files.",
@@ -111,8 +148,32 @@ def main() -> int:
             },
         )
 
-    lint_result = run_focused_lint(Path(args.codexskill_root), repo_root, markdown_files)
-    decision = "block" if lint_result["state"] in {"unsupported", "failed gate", "needs user review"} else None
+    results = [run_focused_lint(Path(args.codexskill_root), repo_root, group) for group in groups]
+    if args.trusted_quote_install:
+        for result in results:
+            commands = result["commands"]
+            if (result["state"] not in {"pass", "failed gate", "unsupported"} or len(commands) not in (2, 3)
+                    or commands[0]["exit_status"] != 0 or any(c["exit_status"] not in (0, 1) for c in commands)):
+                continue
+            gate = commands[1]
+            checked = verified_quote(args.trusted_quote_install, repo_root, {
+                "mode": "hook", "python": sys.executable, "files": commands[0]["stdout"].splitlines(),
+                "baseline": {"status": commands[-1]["exit_status"], "stdout": commands[-1]["stdout"], "stderr": commands[-1]["stderr"]},
+                "whitelist": {"status": gate["exit_status"], "stdout": gate["stdout"], "stderr": gate["stderr"]},
+            })
+            if checked is not None:
+                result["quote_audit"] = checked["audit"]
+                commands.append({"command": "verified attributed quotation", "exit_status": checked["status"],
+                                 "stdout": checked["stdout"], "stderr": checked["stderr"]})
+                if result["state"] == "unsupported":
+                    continue  # Keep the original dependency failure and its explanation.
+                result["state"] = "pass" if checked["status"] == 0 else "failed gate"
+                result["message"] = "Focused lint rechecked the verified quotation."
+                result["reason"] = "The last command is the effective result; the original gate is retained above."
+    blocking = {"unsupported", "failed gate", "needs user review"}
+    lint_result = (next((result for result in results if result["state"] in blocking), None)
+                   or next((result for result in results if result["state"] == "pass"), results[0]))
+    decision = "block" if lint_result["state"] in blocking else None
     message = lint_result["message"]
 
     return emit(
@@ -120,11 +181,14 @@ def main() -> int:
         message=message,
         details={
             "repo_root": str(repo_root),
-            "target_files": markdown_files,
+            "target_files": [file for group in groups for file in group],
             "classification": lint_result["state"],
             "reason": lint_result["reason"],
-            "commands": lint_result["commands"],
+            "commands": [{**c, "stdout": trim(c["stdout"]), "stderr": trim(c["stderr"])}
+                         for result in results for c in result["commands"]],
             "risk": lint_result["risk"],
+            **({"quote_audit": [r["quote_audit"] for r in results if "quote_audit" in r]}
+               if any("quote_audit" in r for r in results) else {}),
         },
         decision=decision,
     )
@@ -338,7 +402,7 @@ def run_focused_lint(codexskill_root: Path, repo_root: Path, markdown_files: lis
             risk="Skipped because the repo target configuration excluded the edited files.",
         )
 
-    whitelist_command = ["node", str(scripts_root / "check-markdown-whitelist.js"), "--files", *filtered_files]
+    whitelist_command = ["node", str(scripts_root / "check-selected-markdown.js"), "--files", *filtered_files]
     whitelist_result = run_command(whitelist_command, repo_root)
     commands.append(whitelist_result)
 
@@ -364,7 +428,7 @@ def run_focused_lint(codexskill_root: Path, repo_root: Path, markdown_files: lis
         )
 
     if cspell_config.exists():
-        cspell_command = ["node", str(scripts_root / "run-cspell-markdown.js"), *filtered_files]
+        cspell_command = ["node", str(scripts_root / "run-cspell-markdown.js"), *[("./" + f) if f.startswith("-") else f for f in filtered_files]]
         commands.append(run_command(cspell_command, repo_root))
 
     failed = [command for command in commands if command["exit_status"] != 0]
@@ -400,8 +464,8 @@ def run_command(command: list[str], cwd: Path) -> dict[str, Any]:
         return {
             "command": " ".join(command),
             "exit_status": result.returncode,
-            "stdout": trim(result.stdout),
-            "stderr": trim(result.stderr),
+            "stdout": result.stdout,
+            "stderr": result.stderr,
         }
     except FileNotFoundError as exc:
         return {

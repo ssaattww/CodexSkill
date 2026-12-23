@@ -1,0 +1,64 @@
+{
+  "withoutExplicitTarget": "skip",
+  "withExplicitTarget": "failed gate",
+  "quoteErrorAfterRevocation": "missing-approval",
+  "documentSha256": "3787c56578195a2895f220e58ed8404bea9eefeadbeb8a9a2bb0d4ffbdb1d339",
+  "activeThenRevokedCounts": {
+    "cspell": [
+      2,
+      3
+    ],
+    "whitelist": [
+      4,
+      6
+    ],
+    "sudachi": [
+      4,
+      6
+    ]
+  },
+  "outsideDiagnosticsUnchanged": true,
+  "mixedTargets": [
+    "docs/other.md",
+    "docs/sample.md"
+  ],
+  "unrelatedCleanDocument": "pass",
+  "mixedOrdinaryCspell": {
+    "status": 1,
+    "stdout": "docs/other.md:1:1 - Unknown word (qzmixedword)\n"
+  },
+  "active": {
+    "cspell": {
+      "status": 1,
+      "stdout": "docs/sample.md:1:4 - Unknown word (qztrouva)\ndocs/sample.md:7:4 - Unknown word (qztrouva)\n",
+      "stderr": ""
+    },
+    "whitelist": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "Markdown whitelist violations:\n- docs/sample.md:1: 'qztrouva' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:7: 'qztrouva' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:1: 'フラミポ' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:7: 'フラミポ' is not in tools/lint/markdown-whitelist.yaml.\n"
+    },
+    "sudachi": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "Markdown whitelist violations:\n- docs/sample.md:1: 'qztrouva' (english) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:7: 'qztrouva' (english) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:1: 'フラミポ' (katakana) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:7: 'フラミポ' (katakana) is not in tools/lint/markdown-whitelist.yaml.\n"
+    }
+  },
+  "revoked": {
+    "cspell": {
+      "status": 1,
+      "stdout": "docs/sample.md:1:4 - Unknown word (qztrouva)\ndocs/sample.md:5:9 - Unknown word (qztrouva)\ndocs/sample.md:7:4 - Unknown word (qztrouva)\n",
+      "stderr": ""
+    },
+    "whitelist": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "Markdown whitelist violations:\n- docs/sample.md:1: 'qztrouva' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:5: 'qztrouva' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:7: 'qztrouva' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:1: 'フラミポ' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:5: 'フラミポ' is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:7: 'フラミポ' is not in tools/lint/markdown-whitelist.yaml.\n"
+    },
+    "sudachi": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "Markdown whitelist violations:\n- docs/sample.md:1: 'qztrouva' (english) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:5: 'qztrouva' (english) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:7: 'qztrouva' (english) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:1: 'フラミポ' (katakana) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:5: 'フラミポ' (katakana) is not in tools/lint/markdown-whitelist.yaml.\n- docs/sample.md:7: 'フラミポ' (katakana) is not in tools/lint/markdown-whitelist.yaml.\n"
+    }
+  }
+}

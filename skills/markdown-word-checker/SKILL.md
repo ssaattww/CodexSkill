@@ -64,6 +64,12 @@ The bootstrap defaults to a read-only plan. Use `--install --confirm-exclusive` 
 
 The detailed contract is [Markdown word-check bootstrap design](../../design/markdown-word-check-bootstrap-design.md).
 
+### Attributed quotations
+
+Normal PostToolUse and full CI checks accept an optional `--trusted-quote-install /absolute/installed/CodexSkill` from a protected launcher. Leave it unset for ordinary checks. The sample workflow does not set it. The installation and its dependencies, current-source profile and fixed records must be outside the proposed change and not writable by it. See [the external-source contract](../../design/markdown-quote-exception-design.md). Do not authorize a source using a setting in the candidate.
+
+A target declares its location, exact words, source ID/version, speaker and recipient in `quoteClaims`. The validator checks each declaration and original text on every use. Moving text requires a new location and fresh verification, not new human approval. Diagnostics outside accepted ranges and glossary descriptions still count. A malformed configured declaration is a review finding even if the original text passes vocabulary checks. No declaration leaves the usual checks unchanged. Low-level fixed-source verification tools are offline checks, not changes to installation or CI settings.
+
 ### Codex PostToolUse hook helper
 
 The optional hook helper is an early feedback path. It must not replace the authoring skill call to `markdown-word-checker`, the review-enforcer gate, or the caller's report disposition.
@@ -85,6 +91,11 @@ Hook input contract:
 - For `Edit|Write`, extract file path fields from `tool_input`.
 - Keep only existing `.md` files inside the target repository.
 - Exclude deleted files, missing files, non-Markdown files, and repo-external paths.
+- A caller that already knows a changed record affects an existing document may pass `--recheck-file docs/example.md` (repeatable, relative to the target repo root) with a supported event. The hook runs **ordinary** focused lint for that document separately from other edits, applying the same exclusions. A path grants no quotation approval. With no option a non-Markdown-only event still skips; there is no watcher or production approval provider.
+
+**Fixed-source entry (opt-in, not installed by this change).** A trusted caller can pass the selected files, ordinary gate, declaration and a separate current-catalogue reader to `checkSelectedMarkdown`. Use `prepareSelectedFixedSource` for queued work and invoke the returned function when consuming the result. The caller reads the fixed source independently of the proposed checkout. No per-quotation approval is required. The reader supplies a generation (never reused after withdrawal), a file outside the candidate checkout and its expected SHA-256. The file is a compact UTF-8 JSON array of source records with ordered fields `sourceId, version, speaker, recipient, text`; no target line or permission flags. The supplied generation must be demonstrably current for the consuming repository. Neither Git history alone nor a path outside the checkout proves provenance or freshness.
+
+Use the per-engine quote results only when a range was verified. A declared but unverified quote remains an error; preserve ordinary diagnostics even when its source changes before delivery. Reinvoke on invalidation, including when Markdown did not change. No authority, watcher, live repository configuration or IDE result consumer is installed by this entry. The existing hook and CI keep their ordinary behavior.
 
 Hook output contract:
 

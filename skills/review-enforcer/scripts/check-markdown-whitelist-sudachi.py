@@ -69,12 +69,19 @@ def main() -> int:
     args = parse_args()
     yaml_module = import_yaml()
     tokenizer_obj, split_mode = create_sudachi_tokenizer()
+    if args.checker_versions:
+        from importlib.metadata import version
+        print(json.dumps({"pyYaml": getattr(yaml_module, "__version__", None), "sudachi": version("SudachiPy"), "dictionary": {"package": "sudachidict-core", "version": version("SudachiDict-core")}}))
+        return 0
     root = Path.cwd()
     target_config = read_target_config(root)
     stdin_text = sys.stdin.read() if args.stdin else None
     whitelist = read_whitelist(root, yaml_module, args.stdin, stdin_text)
 
     inputs = read_inputs(root, target_config, whitelist, args.stdin, stdin_text, args.files, args.changed)
+    if args.document_views:
+        views = dict(json.load(sys.stdin))
+        inputs = [(p, views.get(p, text)) for p, text in inputs]
     violations: list[Violation] = []
     unknown_words: dict[tuple[str, str], UnknownWord] = {}
 
@@ -103,9 +110,11 @@ def main() -> int:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Check Markdown vocabulary with SudachiPy.")
+    parser.add_argument("--checker-versions", action="store_true", help="Report the loaded YAML parser, tokenizer and dictionary versions.")
     parser.add_argument("--files", nargs="+", help="Specific .md/.txt files to inspect.")
     parser.add_argument("--changed", action="store_true", help="Inspect changed .md files only.")
     parser.add_argument("--stdin", metavar="PATH", help="Read one file body from stdin and use PATH for diagnostics.")
+    parser.add_argument("--document-views", action="store_true", help="Read verified document views on stdin; keep the normal selection and glossary.")
     parser.add_argument("--list-unknown", action="store_true", help="Print unknown normalized tokens.")
     return parser.parse_args()
 
