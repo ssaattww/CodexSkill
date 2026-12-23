@@ -6,6 +6,16 @@
 
 ## In Progress
 
+- T-028: #28 のコミット直前確認を既存の各経路に適用する
+  - Phase: Phase 32
+  - Status: 現mainとの統合候補。公開前の確認中
+  - Exit Criteria: 関連スキルとコミット文を各コミット前に確認し、既存履歴は本人が明示しブランチ方針が認める場合に限り書き換える。
+
+- T-032: #32（#22・#23）のレビュー残件と委任結果を裁定する
+  - Phase: Phase 32
+  - Status: 現mainとの統合候補。公開前の確認中
+  - Exit Criteria: 親が実際の証拠を照合し、設計・固定済みの残作業を確認してから修正先を決める。
+
 - T-016: 日本語を求める報告の受理条件を明確にする（Issue #29 / Phase 20）
   - Status: [通常再レビュー](../reports/issue-29-japanese-report-normal-review-20261222.md)で必須0件。#27の候補を基点に実装差分を別コミットで取り込み済み。親の独立初回確認で見つかった IF-C2729-01 は[通常修正確認](../reports/issues-27-29-if01-normal-fix-verification-20261222.md)に合格。[旧版の独立再確認](../reports/issues-27-29-skill-output-contracts-independent-final-review-20261222.md)で必須0件。#153への追加候補はT-045で確認する。
   - Estimate: S
@@ -16,10 +26,10 @@
   - Status: [通常レビュー](../reports/issue-27-term-footnotes-normal-review-20261222.md)は修正確認済み・必須0件。独立指摘 IF-C27-01 の通常修正確認も合格。ローカル検証4件合格。[単体の独立再確認](../reports/issue-27-term-footnotes-independent-final-review-20261222.md)で必須0件。旧版の統合判定は Phase 20、新候補は T-045 で追跡する。
 
 - T-141: Issue #141 Draw.io 無人出力の撮影完了を確認する
-  - Status: 公開版 0e297ad5 の Linux・Windows で実図2件の PNG 読み戻し一致を確認。Linux では上書き拒否後も既存の12成果物が不変。現 main との隔離統合候補は未公開で、実描画は未確認
+  - Status: 公開版 0e297ad5 の Linux・Windows で実図2件の PNG 読み戻し一致を確認。Linux では上書き拒否後も既存の12成果物が不変。公開版 85923829 でも Linux・FA780 の2図で読み戻しを確認。現 main との隔離統合候補の実描画は再実行していない
   - Phase: Phase 141
   - Issue: #141
-  - PR: #142 (Draft)
+  - PR: [#142](https://github.com/ssaattww/CodexSkill/pull/142)
   - Estimate: S
   - Depends on: 既存の .NET 描画入口、承認済み Draw.io と Chromium、撮影に続く編集用SVGの読み戻し
   - Scope: 元図と読み戻しの両方で、PNGと同じ撮影プロセスから完了を確認する。未完了時に成果物を残さない。入力形式や出力契約、配布は変更しない
@@ -69,6 +79,15 @@
   - Output: [試行の使い方](../scripts/csharp-xml-contract-pilot/README.md)
   - PR: [#149 (Merged)](https://github.com/ssaattww/CodexSkill/pull/149)
   - Reports: [実装](../reports/issue-148-pr149-implementation-20261221.md)、[検証](../reports/issue-148-pr149-verification-20261221.md)、[通常レビュー](../reports/issue-148-pr149-normal-review-20261221.md)、[従来候補の独立レビュー](../reports/issue-148-pr149-independent-final-review-20261221.md)
+
+- T-017: Issue #42 の C# XML 要約を非公開宣言も含めて検査する
+  - Status: 進行中。独立初回は必須P2が3件。技術版 `df66d7f9` の[通常修正確認](../reports/issue-42-recovery-ifr-normal-verification-20261222.md)は合格。[旧版の独立限定確認](../reports/issue-42-recovery-independent-final-20261222.md)で3件を閉鎖。main `a79db5fa` との統合版はレビュー待ち
+  - Phase: Phase 21
+  - Issue: #42
+  - PR: [#154 (Draft)](https://github.com/ssaattww/CodexSkill/pull/154)。子 Issue #148／PR #149 の公開宣言検査とは別
+  - Scope: 製品のクラス・メソッド・プロパティの XML 要約を検査し、日本語の文意はレビューで確認する
+  - Verification: 技術版 `3031254` の[通常修正確認原本](../reports/issue-42-normal-ifr-fix-verification-20261221194258.md)を復元。旧最終候補 `c2ed0cab` の正式な独立報告原本は未回収で、この候補の承認には用いない
+  - Exit Criteria: 報告・台帳を含む固定版で独立最終レビューを受ける。Windows、既存利用先、実 ChatGPT／Codex セッション、公開 CI は未確認
 
 - T-014: 他のリポジトリへ Markdown 用語検査を導入する
   - Status: Linux の専用作業場所への導入と診断を確認。先行版の独立最終レビューは不合格。修正差分の必須指摘は解消。Windows 実機、既存の利用先への反映、利用先の CI は未確認

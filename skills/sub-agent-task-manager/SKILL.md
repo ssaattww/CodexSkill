@@ -288,6 +288,8 @@ For every dispatched task, retain:
 - when applicable, Astra eligibility and complete grant/operation evidence; old records without this evidence do not authorize Astra
 - when applicable, reviewer continuity evidence
 
+Before accepting any delegated result, including structured independent-final review evidence, the parent checks its claims against the evidence for that task. Use recorded command outputs for claimed runs; a suggested command is not a result. Compare the target diff, approved design, and task status where applicable. Distinguish what was checked from any unverified risk. If the evidence contradicts a claim, identify the discrepancy and return it for correction, re-review, or design clarification rather than accepting completion or adding a task. For an apparent tracking gap, follow [the review-finding checks](../task-consistency-manager/SKILL.md#required-actions).
+
 For deferred attestation, these remain parent-owned lifecycle evidence until persistence is permitted.
 
 ## Outputs

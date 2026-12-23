@@ -237,6 +237,13 @@
 - Exit Criteria: 両Issueの条件と配布内容を親の固定版で確認する。親の独立最終報告は単体の報告と別の対象・予約で管理する。
 - Scope: 小変更を別コミットで保持する。旧報告の書き換え、外部の利用先の更新、公開・マージは含まない。
 
+## Phase 21: Issue #42 C# XML 要約の検査とレビュー規定
+
+- Status: 進行中。旧版の[独立最終レビュー](../reports/issue-42-recovery-independent-final-20261222.md)で必須3件を閉鎖。main `a79db5fa` との統合版はレビュー待ち。
+- Task: T-017 / Issue #42
+- PR: [#154 (Draft)](https://github.com/ssaattww/CodexSkill/pull/154)。子 Issue #148／PR #149 とは別
+- Notes: 技術版 `3031254` の[通常修正確認原本](../reports/issue-42-normal-ifr-fix-verification-20261221194258.md)を参照。旧固定版の独立最終報告は未回収。
+
 ## Phase 25: 委任結果の確認と後続工程の再開
 
 - Status: In Progress（個別独立レビューGO、統合版はT-045）
@@ -264,11 +271,12 @@
 
 - Status: In Progress
 - Task: T-141 / Issue #141
-- PR: #142 (Draft)
+- PR: [#142](https://github.com/ssaattww/CodexSkill/pull/142)
 - Notes:
   - 既存のセットアップと編集用SVGの読み戻しを使い、元図と読み戻しの撮影を別々に検証する。
   - 以前の単発監視事象、未対応の入力形式、配布は対象外とする。
   - 公開版 0e297ad5 では、Linux・Windows ともに同梱図と Duck 設計図を描画し、それぞれの編集用 SVG から再描画した PNG が元の PNG とバイト単位で一致した。Linux では上書きを拒否した後も既存の12成果物が変化しなかった。
+  - 公開版 85923829 でも Linux・FA780 の2図で読み戻しを確認した。[検証記録](https://github.com/ssaattww/CodexSkill/pull/142#issuecomment-7976194800)。
   - 現 main との隔離統合候補では実描画を再実行していない。
 
 ## Phase 30: Issue #30 仕様判断の境界
@@ -291,3 +299,9 @@
   - 公開CI、実運用、mainへの取り込みは別工程。
   - #61 の引継ぎ：更新候補を通常確認した後、元の独立担当へ関連差分とCI差分の限定確認を返す。mainマージと配布は未実施。
   - スキル改善：今回の要望は既存のレビュー・担当選定・引き継ぎ規約に反映した。新しいスキルは不要。通常側の証拠は上の3報告。
+
+## Phase 32: レビュー残件と委任結果の裁定、コミット前確認
+
+- Task: T-032 / Issue #32（#22・#23）、T-028 / Issue #28
+- Status: 現mainを基点にした合同候補。旧版の判定はこの候補に引き継がない。
+- Notes: [以前の合同候補の報告](../reports/issues-32-28-integration-normal-20261222.md)と[その独立確認](../reports/issues-32-28-independent-final-20261222.md)は当時の固定版の記録として保持する。

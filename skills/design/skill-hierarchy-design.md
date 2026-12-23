@@ -134,6 +134,7 @@ CIを発火するpush前には該当local validationをGreenにする。inner lo
 
 ```text
 development-orchestrator [親]
+├─ git-commit-manager [この親がコミットする直前]
 ├─ restart-handover-manager
 ├─ work-context-manager
 ├─ manual-reproduction-investigator [過去の成功と現在の失敗を比較する調査時のみ、選定済みの担当が使用]
@@ -158,7 +159,8 @@ development-orchestrator [親]
 │  ├─ sub-agent-task-manager [verification]
 │  └─ report-output-manager [normal persistence]
 │     ├─ work-context-manager
-│     └─ report-writer
+│     ├─ report-writer
+│     └─ git-commit-manager [normal_report、保存をコミットする場合]
 ├─ review-enforcer [wrapper]
 │  ├─ work-context-manager
 │  ├─ markdown-word-checker
@@ -169,14 +171,16 @@ development-orchestrator [親]
 │  │  └─ 対象・観点などが変わる場合: 親へ戻し、別の範囲を新規担当へ依頼
 │  ├─ report-output-manager [normal-review persistence]
 │  │  ├─ work-context-manager
-│  │  └─ report-writer
+│  │  ├─ report-writer
+│  │  └─ git-commit-manager [normal_report、保存をコミットする場合]
 │  ├─ report-output-manager [independent reservation-only]
 │  │  └─ work-context-manager
 │  ├─ sub-agent-task-manager [fresh independent final reviewer / deferred_attestation / reuse reservation]
 │  │  └─ review-worker
 │  └─ report-output-manager [passing attestation persistence]
 │     ├─ work-context-manager
-│     └─ report-writer
+│     ├─ report-writer
+│     └─ git-commit-manager [report_attestation、保存をコミットする場合]
 ├─ progress-sync-manager
 ├─ git-workflow-manager
 │  ├─ git-branch-starter
@@ -218,7 +222,7 @@ Codexでも独立最終レビューを必須とし、技術レビューの意味
 3. reviewerは`work-context-manager`でtargetとevidenceを解決する。
 4. initial reviewとして`review-worker`を実行する。
 5. finding、review criteria、reviewed HEAD、fix context、held、unexploredをreportへ保持する。
-6. required findingがある場合はimplementation flowへ戻す。
+6. 指摘を受けた親は、後述の標準作業手順13に従って証拠と設計・固定タスク一覧を照合し、分類に応じた作業へ戻す。
 7. 修正後は全モデルで `sub-agent-task-manager` の範囲条件を確認する。同じ成果物・同じ観点の小修正を再確認する場合のみ既存担当に依頼し、文脈を引き継ぐ理由を依頼文に記す。Astra の継続は追加で `authorization_only` による承認確認を通す。対象・観点などが変わる場合は親へ戻し、別のレビューとして新規担当に依頼する。
 8. `review-worker`の修正確認では、元の指摘に対応する修正差分、直接の影響、同種の欠陥が起きる箇所を確認する。無関係な変更は別の範囲として親に返す。
 9. closure依頼前に、findingごとの全required action、production実装、actual composition fixture、focused evidenceをcompleteness matrixで確認する。不足があればreviewerへ渡さない。
@@ -265,7 +269,7 @@ fresh reviewerは次を満たす。
 
 `sub-agent-task-manager`はindependent-final dispatch時に予約を作成しない。`review-enforcer`から渡されたpre-freeze reservation identityを検証・継承し、欠落・曖昧・post-freeze reservationであればdispatchをblockする。
 
-独立最終レビューはtask lifecycleで一度だけの全coverage passである。required findingまたは新しいrepository write obligationが出た場合はterminal stateを無効化し、implementationとnormal reviewerのfix verificationへ戻る。HEAD更新後は最初の独立reviewerが、同じreservation identityを保持したまま、completeness matrixを満たしたfinding／CI-deltaだけをbounded closureとして確認し、新しい観点や再度の全coverage passを行わない。passing verdict前にreserved report fileを作らない。
+独立最終レビューはtask lifecycleで一度だけの全coverage passである。required findingまたは新しいrepository write obligationが出た場合はterminal stateを無効化する。親は標準作業手順20の裁定を経て、修正対象をnormal reviewerのfix verificationへ戻す。HEAD更新後は最初の独立reviewerが、同じreservation identityを保持したまま、completeness matrixを満たしたfinding／CI-deltaだけをbounded closureとして確認し、新しい観点や再度の全coverage passを行わない。passing verdict前にreserved report fileを作らない。
 
 normal reviewだけ、同じreviewerによる再reviewだけ、親agent自身のreviewだけでは完了条件を満たさない。
 
@@ -499,17 +503,17 @@ Release時の共通file複製とrepository相対link書換は行わない。
 8. `implementation-executor`から`implementation-worker`を呼び出して実装する。
 9. focused validationと必要なfull validationを実行する。
 10. `report-output-manager`から`report-writer`を呼び出してimplementation／verification reportを保存する。reportとtrackingは自己を含む将来のcommit SHAを要求せず、pre-commit stateは`commit_pending`としてtechnical HEADとadministrative parentを区別する。
-11. `progress-sync-manager`でreportとtrackingを同期し、全非final変更をcommitする。
+11. `progress-sync-manager` で報告と追跡を同期する。非final変更の各コミット直前に、`git-commit-manager` の「Pre-commit checks」に従う。
 12. `review-enforcer`から`review-worker`を呼び出して通常review cycleを完了する。review前commitは必須であり、closure依頼前にrequired-action completeness matrixを完了する。
-13. fixがあれば実装、routeに応じたvalidation、report、tracking、commit、normal fix verificationを繰り返す。local routeではCI完了を待たず、CI-triggering push前に該当local validationをGreenにする。
+13. 通常レビューで差し戻されたら、親は `sub-agent-task-manager` の「Minimum evidence contents」に従って報告を実際の証拠と照合する。矛盾した報告を完了・採番の根拠にせず、採番・実装再開・追跡更新の前に `task-consistency-manager` の「Required actions」で設計と固定タスク一覧に照らして指摘を分類する。修正が必要と判定された場合に限り、実装、routeに応じたvalidation、report、tracking、commit、normal fix verificationを繰り返す。local routeではCI完了を待たず、CI-triggering push前に該当local validationをGreenにする。
 14. normal cycle収束後、end-of-Issue Skill-gap decisionを行う。
 15. current scopeで必要な`skill-authoring-wrapper`処理を実行し、feedback classification、feedback ledger、normal handoffを保存する。
 16. steps 14から15でrepositoryが変わった場合、validation、report、tracking、commit、verification routeに従うpush、normal fix verificationを再実施する。
 17. 全pre-freeze変更を含むnormal cycleが収束したことを確認し、`review-enforcer`が`report-output-manager` reservation-only phaseを一度だけ実行してindependent-final-review report pathとstable reservation identityをmetadata予約する。report fileは作らない。
 18. current HEADをreviewed implementation HEADとしてfreezeする。
 19. `sub-agent-task-manager`へpre-reserved path／reservation identityを渡し、再予約せず、別fresh reviewerによる独立最終reviewを`deferred_attestation`で実施する。reviewerはrepository report fileを編集せずstructured evidenceをparentへ返す。
-20. repository changeが必要になった場合はterminal stateを無効化し、normal cycleと同一independent reviewerのbounded finding／CI-delta closureへ戻る。同じreservation identityを保持し、passing verdict前にreportをpersistしない。
-21. passing reportを保存する場合だけ、`report-output-manager` attestation-persistence phaseで`report-writer`を呼び、予約済みreport pathへ初めてmaterializeする。予約pathだけを変更する1回のreport-attestation commitを作成し、allowlist diffを検証する。
+20. 独立レビューが変更を求めたらterminal stateを無効化し、親は手順13と同じ証拠照合と設計・固定タスク一覧による分類を行う。その判定に従ってnormal cycleと同一independent reviewerのbounded finding／CI-delta closureへ戻る。同じreservation identityを保持し、passing verdict前にreportをpersistしない。
+21. passing reportを保存する場合だけ、`report-output-manager` attestation-persistence phaseで`report-writer`を呼び、予約済みreport pathへ初めてmaterializeする。予約pathだけを変更する1回のreport-attestation commitを作成する。その直前にも `git-commit-manager` の「Pre-commit checks」を適用し、作成後にallowlist diffを検証する。
 22. report-attestation commitをfinal pushする。
 23. authorized PRを作成または更新する。
 24. publication後にexact-head `pull_request` required CIをmerge gateとして一度待つ。`remote_ci_only`ではroute内のmatching current-HEAD CIも正式verification evidenceとして扱う。
