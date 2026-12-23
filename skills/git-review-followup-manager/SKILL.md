@@ -51,7 +51,7 @@ This skill is complete only when the finding has been routed, fixed or tracked, 
 
 ## Large-scope delegation
 
-If review follow-up is large enough that implementing the fixes inline would be noisy, the parent may rely on `codex-delegation-executor` to switch the fix work to a `sub-agent`.
+Use these size guidelines only when `codex-delegation-executor` leaves ownership of the fix open. If a worker is required, even a single review fix goes to that worker through the normal assignment process.
 
 Use these provisional thresholds as the default trigger:
 

@@ -17,6 +17,7 @@ Run this skill as: `parent`
 
 - This skill makes contract and documentation decisions that should stay with the parent.
 - Design-document editing inside this skill is implementation work and should use `design-executor`.
+- Apply the project executor boundary in `codex-delegation-executor` to detailed design and investigation before using the optional thresholds below.
 - For large or unclear design surface, the parent may request a design-impact scan from a `sub-agent`, but final design judgment remains parent work.
 
 ## Inputs

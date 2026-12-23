@@ -32,6 +32,7 @@ Run this Skill as: `parent`.
 
 - This Skill owns task selection, lifecycle routing, pre-freeze readiness, and final workflow decisions. Apply the [delegated-result gate](#delegated-result-gate) at every dependent transition, including after resume.
 - `review-enforcer` exclusively owns independent-final report reservation, reviewed-HEAD freeze, independent reviewer lifecycle, report attestation, final publication, and exact-head merge-gate CI.
+- For IbisDuck or an explicit manager-only assignment, apply the manager-only executor boundary in `codex-delegation-executor` before detailed work, including design or investigation before step 12. Keep acceptance, integration, and PR reporting in the parent.
 - End-of-Issue Skill-gap reflection is parent work, not sub-agent work.
 - This Skill owns the start-of-workflow check that repository-local Skills are current enough to trust.
 - Restart and handover flows re-enter through this Skill.

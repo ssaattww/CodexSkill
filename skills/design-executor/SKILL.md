@@ -13,7 +13,7 @@ Turn an already-decided design change into concrete document updates without re-
 
 ## Execution owner
 
-Run this skill as: `parent`
+Run this skill as the executor assigned by `codex-delegation-executor`.
 
 - This skill describes the execution work for design-document editing.
 - `codex-delegation-executor` may assign that editing work to the parent or a `sub-agent`.
@@ -52,13 +52,7 @@ Before running this skill, make sure the parent has already decided:
 - Keep edits concrete enough that implementation work can proceed without guessing.
 - Do not add detailed vocabulary rules for workers here; `markdown-word-checker` owns Markdown wording and lint-routing details.
 
-For executor choice, follow the switchable implementation thresholds defined in `codex-delegation-executor`.
-
-Common provisional triggers for assigning this work to a `sub-agent` are:
-
-- target design files are 3 or more
-- one file would require 4 or more separate edit blocks
-- the parent would otherwise need to compare 4 or more related design files before editing
+Use the assigned executor. If no executor has been assigned, have `codex-delegation-executor` make the selection before editing.
 
 ## Outputs
 

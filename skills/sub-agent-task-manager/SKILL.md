@@ -157,7 +157,7 @@ For investigation, do not use Luna for open-ended or root-cause work. A determin
 Every new sub-agent request must include:
 
 - task purpose
-- exact scope
+- one bounded work unit: name its assigned responsibility, exact scope, and deliverable so the parent can accept it separately
 - explicit non-goals
 - explicit instruction not to run `codex exec`, nested Codex, or equivalent agent-spawning inside the sub-agent task
 - explicit instruction not to re-enter `development-orchestrator` or any other parent-owned workflow unless the parent explicitly named that workflow as part of the delegated task
