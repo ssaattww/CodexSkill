@@ -6,17 +6,69 @@
 
 ## In Progress
 
-- T-028: #28 のコミット前確認を #32 と同じ親候補で検証する
+- T-028: #28 のコミット直前確認を既存の各経路に適用する
   - Phase: Phase 32
-  - Status: 個別の通常必須指摘2件は解消。親の独立指摘 IF-C3228-01 に対し、修正版 `03c7b70d` の通常再確認で必須0。親の同一独立担当による限定再確認待ち
-  - Exit Criteria: コミットの各経路から同じ正本を参照し、#32 の裁定手順と個別証跡が維持される
-  - Evidence: [統合報告](../reports/issues-32-28-integration-normal-20261222.md)
+  - Status: 現mainとの統合候補。公開前の確認中
+  - Exit Criteria: 関連スキルとコミット文を各コミット前に確認し、既存履歴は本人が明示しブランチ方針が認める場合に限り書き換える。
 
-- T-032: #32 のレビュー残件の分類（#22）と委任結果の裁定（#23）を既存スキルにまとめる
+- T-032: #32（#22・#23）のレビュー残件と委任結果を裁定する
   - Phase: Phase 32
-  - Status: ローカル候補。初回独立判定 HOLD の IF-C32-01 を技術版 `bfe150cb` で修正。指摘限定の通常確認は必須0件、既存検証4件成功。同じ独立担当が指摘を閉じ、個別証明 `4e3b5485` を保存。#28 との親候補は別判定
-  - Exit Criteria: 既存の追跡・委任の責任分担を保ち、両方の裁定条件を1候補で確認する。公開・マージは別判断
-  - Evidence: [通常報告](../reports/issue-32-normal-consolidated-20261222.md)
+  - Status: 現mainとの統合候補。公開前の確認中
+  - Exit Criteria: 親が実際の証拠を照合し、設計・固定済みの残作業を確認してから修正先を決める。
+
+- T-016: 日本語を求める報告の受理条件を明確にする（Issue #29 / Phase 20）
+  - Status: [通常再レビュー](../reports/issue-29-japanese-report-normal-review-20261222.md)で必須0件。#27の候補を基点に実装差分を別コミットで取り込み済み。親の独立初回確認で見つかった IF-C2729-01 は[通常修正確認](../reports/issues-27-29-if01-normal-fix-verification-20261222.md)に合格。[旧版の独立再確認](../reports/issues-27-29-skill-output-contracts-independent-final-review-20261222.md)で必須0件。#153への追加候補はT-045で確認する。
+  - Estimate: S
+  - Depends on: 既存の報告作成・保存・委任スキル。#27との実装依存なし。
+  - Exit Criteria: 委任から保存と報告参照まで同じ言語規則を適用し、元の証跡と判定を維持する。親の固定版で両Issueの確認を終える。
+
+- T-027: 設計書の結合語と固有語を語名付き脚注で説明する（Issue #27 / Phase 27）
+  - Status: [通常レビュー](../reports/issue-27-term-footnotes-normal-review-20261222.md)は修正確認済み・必須0件。独立指摘 IF-C27-01 の通常修正確認も合格。ローカル検証4件合格。[単体の独立再確認](../reports/issue-27-term-footnotes-independent-final-review-20261222.md)で必須0件。旧版の統合判定は Phase 20、新候補は T-045 で追跡する。
+
+- T-045: 委任手順、設計書の脚注、報告言語、レビューの収束規約を一つの親にまとめる（Issue #24・#25・#26・#27・#29・#45・#61）
+  - Status: 公開済み #153 の旧版では [#61 の独立最終確認](../reports/pr-153-issue-61-independent-final-20261222.md) の3指摘を閉鎖、必須0件。現行main `e30c6ef1` との統合では #148 の Phase 19 / T-015 と #27 の番号衝突だけを解消し、#27 を Phase 27 / T-027 に移動した。旧判定・旧報告は保持。新しい固定版の通常確認、同一独立担当の限定確認、公開CIは未実施。
+  - Phase: Phase 45
+  - Issue: #24、#25、#26、#27、#29、#45、#61（#26 と関係する通常レビューの修正確認）
+  - PR: #153（7件の既存Draft、現mainとの統合候補は未公開）
+  - Estimate: S
+  - Depends on: T-025（#24・#25）、T-026（#26）、#45 の依頼例、T-027（#27）、T-016（#29）
+  - Scope: 実装担当を指定する依頼例、既存担当への再依頼条件、採用前の委任結果と依存工程の扱い、設計書の脚注、報告本文の言語確認
+  - Exit Criteria: 旧証明・通常報告を保持し、統合版の既存4検査、設計2写本・リンク、独立最終レビューを確認する
+  - Output: [6件の通常統合報告](../reports/issues-24-25-26-27-29-45-normal-consolidated-20261222.md)
+
+- T-026: Issue #26 担当再利用の範囲を限定する
+  - Status: 個別の独立最終レビューGO（必須0件）。統合版はT-045で確認する
+  - Phase: Phase 26
+  - Issue: #26
+  - PR: 親 #153
+  - Estimate: S
+  - Depends on: 担当管理、開発統括、レビュー管理、階層設計の契約
+  - Scope: 同じ成果物・観点の小修正と新規担当の境界、Astra追加承認の維持
+  - Exit Criteria: 両写本の整合と既存4検査、通常・独立レビュー、公開CIを確認し、mainへの統合は利用者判断
+  - Output: [通常報告](../reports/issue-26-normal-consolidated-20261222.md)、[個別独立証明](../reports/issue-26-independent-final-20261222.md)
+
+- T-025: Issue #25・#24の委任結果と依存工程を管理する
+  - Status: 個別の独立最終レビューGO（必須0件）。統合版はT-045で確認する
+  - Phase: Phase 25
+  - Issue: #25、#24
+  - PR: 親 #153
+  - Estimate: S
+  - Depends on: 現行の開発統括・担当管理・受理時の証拠確認・既存の承認ルール
+  - Scope: 結果待ちの範囲を依存工程に限り、証拠受け入れ後に再開する
+  - Exit Criteria: 依存・非依存・受け入れ後の規定を既存経路と照合し、4検査と通常・独立レビューを確認する
+  - Output: [通常報告](../reports/issues-25-24-normal-consolidated-20261222.md)、[個別独立証明](../reports/issues-25-24-independent-final-20261222.md)
+
+- T-015: Issue #148 変更した公開C#宣言のXML検査を任意試行する
+  - Status: 完了。既定OFFの隔離試行。統合版の独立最終レビュー必須0件、PR #149 は main e30c6ef1 に取り込み済み。Issue #148 はクローズ、1.1.33-pre 公開成功。
+  - Phase: Phase 19
+  - Issue: #148（親 #42）
+  - Estimate: S
+  - Depends on: .NET 10 SDK、V6のXML契約判定、利用側のGit差分
+  - Scope: 変更した非テスト公開宣言の確定不足と解決保留を区別。既存CI、配布、親 #42 全件は対象外
+  - Exit Criteria: 既定OFF、未変更・テストの対象外、固定実プロジェクトの確定不足・解決保留を確認し、独立レビューを通す
+  - Output: [試行の使い方](../scripts/csharp-xml-contract-pilot/README.md)
+  - PR: [#149 (Merged)](https://github.com/ssaattww/CodexSkill/pull/149)
+  - Reports: [実装](../reports/issue-148-pr149-implementation-20261221.md)、[検証](../reports/issue-148-pr149-verification-20261221.md)、[通常レビュー](../reports/issue-148-pr149-normal-review-20261221.md)、[従来候補の独立レビュー](../reports/issue-148-pr149-independent-final-review-20261221.md)
 
 - T-014: 他のリポジトリへ Markdown 用語検査を導入する
   - Status: Linux の専用作業場所への導入と診断を確認。先行版の独立最終レビューは不合格。修正差分の必須指摘は解消。Windows 実機、既存の利用先への反映、利用先の CI は未確認
@@ -501,6 +553,17 @@
 なし
 
 ## Done
+
+- T-030: Issue #30 利用者の動作差と内部実装選択を区別する
+  - Status: 完了。[PR #152](https://github.com/ssaattww/CodexSkill/pull/152) は main `7a6e2d57` に取り込み済み。Issue #30 はクローズ済み。 [main の自動公開ワークフロー](https://github.com/ssaattww/CodexSkill/actions/runs/51058263910) は成功。
+  - Phase: Phase 30
+  - Issue: #30
+  - PR: #152
+  - Estimate: S
+  - Depends on: 判断境界、開発統括、設計保守の既存契約
+  - Scope: 未確定の利用者向け動作差は本人確認、同じ動作の内部選択は設計に記録
+  - Exit Criteria: 通常・独立レビュー、4検査と公開CI、本人のmain判断
+  - Output: `reports/issue-30-normal-consolidated-20261222.md`
 
 - T-001: `spawn_agent` model override 呼び出し契約を Skill 化する
   - Status: 完了

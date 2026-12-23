@@ -50,6 +50,14 @@ For an independent-final-review report, require:
 - Do not claim that a report-attestation commit was reviewed as implementation.
 - Do not include a report-attestation SHA inside the report body when that SHA cannot exist until the report is committed. The caller records that SHA in PR metadata, a PR comment, or another external reference after persistence.
 
+## Report language
+
+Use the language the user requested. Otherwise, follow the target repository's report language. For IbisDuck and its Tracker, default to Japanese.
+
+Apply the report language to explanatory prose in the report and in user-facing PR or commit text that references it. Preserve fixed template labels, keys, identifiers, commands, and verbatim evidence. Judge the explanatory prose, not the language of those preserved items.
+
+Do not accept a report if its explanatory prose is mainly in another language, even if its headings are in the required language. Keep the original as evidence. Ask the original author for a corrected report, or prepare a report in the required language from the original evidence. Preserve finding identities, severity, required actions, coverage, verdict, reviewed HEAD, and unresolved risks. If you cannot preserve that evidence, leave the report incomplete.
+
 ## Required structure
 
 A detailed report should include, as applicable:
@@ -70,6 +78,8 @@ A detailed report should include, as applicable:
 - next action,
 - persistence mode and reserved path,
 - merge boundary.
+
+For a failed independent review, carry each unresolved finding ID, reviewer identity, target HEAD and verdict into the report, summary and handoff. The next action is to fix and validate those findings, complete normal fix verification and return to the same independent reviewer for finding/CI-delta closure on the updated HEAD. A fresh full review or new reviewer is not a valid next action. If supplied evidence requests either, keep the original unchanged, flag the discrepancy and return it to the parent for correction before issuing a handoff. Do not produce an attestation while findings remain unresolved.
 
 ## Independent-final-review attestation content
 

@@ -58,6 +58,8 @@ Decide whether to:
 - update a breaking-changes document
 - leave design unchanged because the work is internal-only
 
+When the parent chooses among behavior-equivalent approaches through `feedback-autonomy-boundary-manager`, record the choice, reason, and alternatives not chosen in the design document, even when the external contract is unchanged.
+
 Prefer updating existing design documents over creating new ones unless the topic is truly separate.
 
 For a new design document or a substantial revision, use the copyable [design document template](references/design-document-template.md) as the starting point. For a minor addition, preserve the existing document structure and update only the necessary sections. Keep a shared-library design focused on its responsibility boundary, integration points, and inputs/outputs; put product-specific startup paths and operating instructions in a separate document when they need design coverage. Treat README as a short entry point and do not prescribe README placement in the design document. For concise root and project README content and examples, see the [README writing guide](references/readme-writing-guide.md). Do not migrate unrelated existing design documents as part of this work.
@@ -71,6 +73,12 @@ For a new design document or a substantial revision, use the copyable [design do
 - Compare dependency candidates that serve the same role. State the decision and reason for a selection and the deciding conditions for open choices. Separate a settled dependency from candidates for another role, and distinguish exploratory trials from the selection decision.
 - Keep the authoritative design on the current specification. Track approval and progress separately from the design. Give limitations their own section. Keep historical comparisons and measured results in separate documents; link them when relevant. Keep the README entry short, state what readers can do, and give the shortest usage example.
 - Keep authoring instructions in English and worked examples in Japanese. Link from the short template to themed examples instead of copying a complete example into the template. See the [Tracker.Core shared overview example](references/examples/tracker-core-shared-overview.md) for navigation across multiple detailed designs.
+
+### Term footnotes
+
+- At the first use of an English compound term, UI label, or project-specific term, add a Markdown footnote reference next to the term. Keep the actual spelling of UI labels such as `aggregate` so readers can find them on screen.
+- Start the footnote with the term itself. Explain in the reader’s language what the whole term refers to in this design, not just what its individual words mean. Put the full explanation in one footnote per term; merge existing glossary definitions into those notes rather than repeating them in a glossary or in parentheses.
+- [ ] Review the text starting at the first use of each term covered above. Flag any term without a footnote reference there. Check that the reference leads to one note that names the term and explains the whole concept in context, with no duplicate definition elsewhere in the document.
 
 ## Trace processing blocks to implementation
 

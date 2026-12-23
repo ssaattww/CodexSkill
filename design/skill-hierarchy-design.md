@@ -81,8 +81,10 @@ Astra対応は既存のCodex dispatch体系を拡張し、新しいSkill、core 
 - 通常defaultはLuna／Terra／Solを維持する。Astraは自動floorやavailability fallbackではなく、適格性確認後のproposalとする。
 - 既定の承認は`single_turn`。明示的に選択された`task_until_completion`だけが同一task/scopeの継続を許可する。
 - `codex-delegation-executor`はtask-local evidenceとgrant履歴をtask managerへ渡し、分割された別task/agentへ承認を継承しない。承認待ちやspawn拒否を親のAstra実行／`codex exec`で迂回しない。
-- `review-enforcer`は既存Astra reviewerへの追加依頼、retry、work-starting resume、bounded closureの前にtask managerの`authorization_only`を呼ぶ。同じagentの再利用でも承認gateは省略しない。
-- `authorization_only`はprofile再選定、spawn、reviewer交換、report予約を行わず、operation固有の承認結果を返す。reviewer identity／continuityと独立reviewの終端規則は`review-enforcer`が維持する。
+- `review-enforcer`は既存Astra reviewerへの追加依頼、retry、work-starting resume、bounded closureの前にtask managerの`authorization_only`[^authorization-only]を呼ぶ。同じagentの再利用でも承認gateは省略しない。
+- 担当者の同一性・継続性と独立レビューの終了条件は `review-enforcer` が管理する。
+
+[^authorization-only]: `authorization_only` は、既存のAstra担当に依頼する操作だけについて承認結果を返す手順。実行設定の選び直し、起動、担当交代、報告の予約は行わない。
 - 親は承認確認・single-turn grant消費・要求送信を直列化し、結果不明の送信や失敗後に同じgrantを再利用しない。poll、wait、結果取得は新規実行に含めない。
 - `development-orchestrator`はapproval／capability stopを尊重し、継続・handoff・次taskへの移行でgrantを拡大しない。
 - `report-output-manager`のparent-owned `Dispatch profile`へ`astra_authorization.schema_version: 1`を保存する。判定責務はtask managerに残し、deferred attestation中は親側evidenceとして保持する。
@@ -137,6 +139,7 @@ development-orchestrator [親]
 ├─ work-context-manager
 ├─ manual-reproduction-investigator [過去の成功と現在の失敗を比較する調査時のみ、選定済みの担当が使用]
 ├─ task-consistency-manager
+├─ feedback-autonomy-boundary-manager [実装前の未確定仕様判定]
 ├─ design-doc-maintainer
 │  ├─ codex-delegation-executor
 │  │  └─ design-executor
@@ -163,7 +166,9 @@ development-orchestrator [親]
 │  ├─ markdown-word-checker
 │  ├─ sub-agent-task-manager [normal reviewer / normal_persistence]
 │  │  └─ review-worker
-│  ├─ sub-agent-task-manager [authorization_only / existing Astra reviewer continuation]
+│  ├─ 既存レビュワーへの再依頼 [全モデル: sub-agent-task-manager の範囲条件を確認]
+│  │  ├─ 範囲内で Astra を継続: sub-agent-task-manager [authorization_only]
+│  │  └─ 対象・観点などが変わる場合: 親へ戻し、別の範囲を新規担当へ依頼
 │  ├─ report-output-manager [normal-review persistence]
 │  │  ├─ work-context-manager
 │  │  ├─ report-writer
@@ -186,6 +191,12 @@ development-orchestrator [親]
 │  └─ feedback-points-sanitizer
 └─ skill-authoring-wrapper
 ```
+
+## 委任結果を待つ条件
+
+親の `development-orchestrator` は、新規依頼や作業を伴う差し戻しの前に、結果が必要な工程と理由を記録する。調査結果で設計・対象範囲・期待する挙動が変わる工程は、証拠を確認するまで設計更新・テスト先行・実装を始めない。並走できる調査の理由は計画または報告に残す。
+
+結果が必要なレビューの終了・コミット・PR更新・完了報告も待つ。依存しない作業は続け、短い間隔の進捗問い合わせは繰り返さない。親は報告・差分・検証証拠を照合し、受け入れたら追加承認が不要な次の工程へ進む。返信や通知だけでは完了としない。既存の承認と独立レビューの責務は維持する。
 
 ## TDD適用境界
 
@@ -212,13 +223,13 @@ Codexでも独立最終レビューを必須とし、技術レビューの意味
 4. initial reviewとして`review-worker`を実行する。
 5. finding、review criteria、reviewed HEAD、fix context、held、unexploredをreportへ保持する。
 6. 指摘を受けた親は、後述の標準作業手順13に従って証拠と設計・固定タスク一覧を照合し、分類に応じた作業へ戻す。
-7. fix後は原則として同じnormal reviewerを継続利用する。
-8. `review-worker`のfix verificationでfinding解消、fix diff、直接影響、同一欠陥class、新規変更領域を確認する。
+7. 修正後は全モデルで `sub-agent-task-manager` の範囲条件を確認する。同じ成果物・同じ観点の小修正を再確認する場合のみ既存担当に依頼し、文脈を引き継ぐ理由を依頼文に記す。Astra の継続は追加で `authorization_only` による承認確認を通す。対象・観点などが変わる場合は親へ戻し、別のレビューとして新規担当に依頼する。
+8. `review-worker`の修正確認では、元の指摘に対応する修正差分、直接の影響、同種の欠陥が起きる箇所を確認する。無関係な変更は別の範囲として親に返す。
 9. closure依頼前に、findingごとの全required action、production実装、actual composition fixture、focused evidenceをcompleteness matrixで確認する。不足があればreviewerへ渡さない。
 10. normal review／fix verification report、implementation report、verification report、tracking、designを保存してcommitする。pushとCI waitはverification routeに従う別状態であり、local routeのreview/fix loopに含めない。
 11. required findingが解消または明示的にdispositionされるまで、bounded normal cycleを継続する。
 
-元のnormal reviewerを継続できない場合は、replacement identityと理由を記録し、finding identity、criteria、reviewed HEAD、fix context、held、unexploredを完全に引き継ぐ。
+元のnormal reviewerが必要な修正確認を継続できない場合は、reviewer・findingのidentity、対象HEAD、根拠を保持し、同一担当が再開するまで当該判定だけを未完とする。
 
 finding identityとsource severityはcontinuity-bearing evidenceとして維持する。severityを変更する場合は、source severity、new severity、evidence-based reason、approving authorityを明示する。downstream reportの転記誤りはhistorical reportを黙って書き換えず、current erratumとして記録する。
 
@@ -487,7 +498,7 @@ Release時の共通file複製とrepository相対link書換は行わない。
 3. `work-context-manager`でauthority、scope、target identity、development policy、validation target、write boundaryを解決する。
 4. `development-orchestrator`がtaskを選択する。
 5. `task-consistency-manager`でtrackingを同期する。
-6. 設計影響があれば`design-doc-maintainer`を実行する。
+6. 未確定の候補があれば`feedback-autonomy-boundary-manager`で、振る舞いの差がある未確定仕様は本人確認、同じ振る舞いなら親が判断する。調査・実装の委譲にも判断境界を渡す。設計への判断記録または設計影響があれば`design-doc-maintainer`を実行する。
 7. 対象repositoryがTDDを要求する場合は`tdd-executor`を実行する。
 8. `implementation-executor`から`implementation-worker`を呼び出して実装する。
 9. focused validationと必要なfull validationを実行する。
