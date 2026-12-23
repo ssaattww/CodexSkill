@@ -29,7 +29,7 @@ The target repository owns its development method and testing order. This orches
 
 Run this Skill as: `parent`.
 
-- This Skill owns task selection, lifecycle routing, pre-freeze readiness, and final workflow decisions.
+- This Skill owns task selection, lifecycle routing, pre-freeze readiness, and final workflow decisions. Apply the [delegated-result gate](#delegated-result-gate) at every dependent transition, including after resume.
 - `review-enforcer` exclusively owns independent-final report reservation, reviewed-HEAD freeze, independent reviewer lifecycle, report attestation, final publication, and exact-head merge-gate CI.
 - End-of-Issue Skill-gap reflection is parent work, not sub-agent work.
 - This Skill owns the start-of-workflow check that repository-local Skills are current enough to trust.
@@ -72,7 +72,7 @@ When no explicit dispatch override exists, do not ask the user to choose an impl
 16. After normal cycle converges, make parent-owned end-of-Issue Skill-gap decision: `no skill action needed`, `update an existing skill`, or `propose a new skill`.
 17. When chosen Skill action should execute in current scope, call `skill-authoring-wrapper`. Otherwise record follow-up before final-review freeze.
 18. Call `feedback-points-manager` for reusable process feedback, Skillization state, or follow-up Issue. Persist any repository-backed normal handoff, feedback ledger, report, or tracking change now.
-19. If steps 16 through 18 changed repository files, run route-appropriate validation, update reports/tracking, commit, and return to normal review/fix-verification cycle. Repeat until normal cycle converges with all end-of-Issue/feedback changes included.
+19. If steps 16 through 18 changed repository files, run route-appropriate validation, update reports/tracking, commit, and verify the changed records against their sources. Apply review-enforcer step 11: only the issuing normal reviewer verifies a finding-related delta. Route unrelated work separately; do not repeat the initial full review.
 20. Ensure every non-final repository change is committed. After normal convergence, run the repository-defined full local equivalence gate exactly once for the final publication candidate HEAD; record exact-HEAD identity, retain invalidated prior runs, and rerun only if a content delta changes the candidate. **Do not reserve an independent-final report path and do not freeze the reviewed implementation HEAD here.** Mark the lifecycle as `pre_freeze_ready` and pass the completed pre-freeze evidence to `review-enforcer`.
 21. Continue the same `review-enforcer` lifecycle for independent final review. `review-enforcer` alone performs the exactly-once reservation-only phase, records `reservation_owner: review-enforcer` and the stable reservation identity, freezes `reviewed_implementation_head`, selects/dispatches the fresh independent reviewer, retains structured evidence, handles same-reviewer bounded closure, persists at most one report-attestation commit, validates the attestation diff, performs the final authorized push/PR publication, and waits once for exact-head required `pull_request` CI. If profile/role planning proposes Sol `xhigh`/`max` or eligible Astra high, surface the proposal and stop before dispatch until the applicable user approval. If role-profile safety is unresolved, stop with capability gap. Astra continuity stays subject to the task manager's authorization gate without changing terminal ownership.
 22. If `review-enforcer` returns a required repository-change disposition, invalidate terminal readiness and execute only the requested implementation, validation, reporting, tracking, feedback, or Skill-action work. Commit the changes, complete normal fix verification, then return to the **same** `review-enforcer` independent lifecycle so it can reuse its reviewer/reservation evidence as defined by that Skill. Do not create a second reservation or a new terminal owner.
@@ -82,6 +82,13 @@ When no explicit dispatch override exists, do not ask the user to choose an impl
 26. Return to task confirmation. Starting another task begins a new lifecycle and must not append commits to the completed attestation pair. A prior Astra grant does not authorize that next task.
 
 When a previously working behavior fails and the task is to establish which changes restore it, the executor selected in step 12 uses `manual-reproduction-investigator` before proposing automation. Resume the normal validation and reporting flow with the observed results and unknowns; other tasks do not require this Skill.
+
+### Delegated-result gate
+
+- Before dispatch or a work-starting follow-up, record the delegated task, the steps that require its result (or none), and why. Classify an investigation as blocking for a step if its result can change that step's design, scope, or expected behavior. Otherwise classify it as non-blocking for that step and record the reason in the task plan or report.
+- Until the parent checks and accepts the result, do not start dependent design changes, test-first work, or implementation. Do not close a dependent review, commit dependent changes, or update their PR. Do not give a final response that claims completion while required evidence is pending. Continue authorized work that does not depend on the result.
+- Use the completion notification or a wait with enough time for the work. Do not repeatedly request progress at short intervals. A timeout, status update, or child completion notice alone does not satisfy the gate.
+- Read the returned report, diff, and validation evidence as applicable. Resolve discrepancies before accepting the result. On acceptance, continue to the next eligible step without routine user confirmation. If the result is still unavailable or an actual specification or approval blocker remains, record the unresolved step and its resume condition. Preserve all existing approval and review ownership rules.
 
 ### User review handoff
 
@@ -128,6 +135,8 @@ Sol `xhigh` and Sol `max` are a user-confirmation boundary for cost optimization
 
 Astra high is an escalation-only sub-agent profile. Pass the same-task failed/blocked attempt, continuation-insufficiency judgment, task/scope identity, cost notice, and grant history to `sub-agent-task-manager`. It owns the complete eligibility and `single_turn` / explicitly selected `task_until_completion` rules. Honor its approval or capability stop for spawn, inheritance, reuse, resume, and retry; do not route around that stop through the main agent or parent `codex exec`. Retain grant/usage evidence and preserve current-chat authority on handoff. General instructions to implement or continue do not silently broaden the grant.
 
+Before delegating follow-up work to an existing sub-agent, apply `sub-agent-task-manager`'s existing-agent scope gate and put the context-retention reason in an allowed follow-up request. Route a scope change through fresh dispatch, not the previous agent. `review-enforcer` applies the same gate to its reviewer continuations.
+
 A dispatch classification must be recomputed when investigation/implementation changes task kind, uncertainty, change radius, criticality, or known role-adjusted runtime plan. Failed deterministic verification becomes investigation. Independently separable work returns to `codex-delegation-executor` only when decomposition policy permits; identity-sensitive review may preserve `decomposability: independent_workstreams` while suppressing decomposition by policy. Full-history/role constraints remain explicit runtime planning evidence. If user rejects an expensive-profile proposal, recompute under the rejected profile's exclusion rules; rejection must not automatically authorize another gated profile.
 
 ## Report-attestation terminal rule
@@ -158,7 +167,7 @@ After terminal completion, only operations that do not change Git HEAD are permi
 - Do not trust workflow entry until `AGENTS.md` contains required Skill-first constraints or user has been explicitly notified.
 - Do not skip parent-owned end-of-Issue Skill-gap reflection.
 - Complete Skill action decisions, feedback classification/ledger synchronization, normal handoff persistence, reports, and tracking before independent-final terminal lifecycle begins.
-- If any of those actions changes repository, require validation and normal review before entering terminal lifecycle again.
+- If any of those actions changes repository, validate the changes and apply the bounded verification in step 19 before entering the terminal lifecycle.
 - Do not leave substantial local Skill changes without explicit caller.
 - Do not choose parent versus sub-agent implementation outside `codex-delegation-executor`.
 - Do not hardcode or routinely confirm implementation sub-agent model when no explicit override exists, except mandatory Sol `xhigh`/`max` and Astra approval gates.
@@ -203,6 +212,7 @@ A task cycle is complete only when:
 - TDD was applied only when required and otherwise recorded not applicable,
 - normal review and independent final review are complete,
 - delegated work records requested/role-plan evidence and either exact applied profile or an explicit unverified/inherited/fallback/capability state,
+- every completed step that depends on a delegated result satisfies the delegated-result gate,
 - any initial/role-adjusted Sol `xhigh`/`max` dispatch has explicit current-task approval evidence,
 - every Astra work-starting operation has task/scope-bound eligibility, approval, and grant-usage evidence,
 - required non-final reports/tracking/Skill decisions/feedback/normal handoffs were committed before independent-final terminal lifecycle,

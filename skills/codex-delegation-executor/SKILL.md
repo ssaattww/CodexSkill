@@ -22,6 +22,8 @@ Run this skill as: `parent`
 
 ## Inputs
 
+To capture the user's implementation executor preference, use the [implementation request template](references/implementation-request-template.md).
+
 Before running this skill, identify:
 
 - the concrete work item to delegate or execute

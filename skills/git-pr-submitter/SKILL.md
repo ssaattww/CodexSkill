@@ -38,6 +38,7 @@ Before submitting a PR, gather:
 - Use the [Issue body template](references/issue-body-template.md) when drafting or editing an Issue. Start with the intended outcome, then state the problem, scope, and observable completion conditions. Keep a suspected cause separate from a confirmed one.
 - Use the [PR body template](references/pull-request-body-template.md) when drafting or editing a PR. Put the review decision and its effect first; distinguish changes, scope exclusions, verified evidence, and remaining work. Link directly to the relevant file lines, review, or CI result.
 - Use a short example, a table, or a diagram when it explains a rule better than a long paragraph. Do not copy placeholder instructions or invent evidence.
+- When a PR body references a report, apply the report language rule in `report-writer` to the accompanying explanation in both modes.
 
 ## Required PR contents
 

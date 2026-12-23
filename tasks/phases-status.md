@@ -221,21 +221,73 @@
   - Linux の実属性で8資産、診断3件、外部参照なし、元の状態不変を確認。Windows の現行版と利用先の CI は未確認。
   - 既存の用語検査は再利用する。CodexSkill 自身への導入、既存の利用先への移行、公開は含まない。
 
-## Phase 20: Issue #141 Draw.io 無人出力の撮影完了確認
+## Phase 19: 変更した公開C#宣言のXMLコメント検査を任意試行
+
+- Status: 完了。[PR #149](https://github.com/ssaattww/CodexSkill/pull/149) は main `e30c6ef1` に取り込み済み。Issue #148 はクローズ済み。[統合版の独立最終レビュー](../reports/issue-148-pr149-integration-independent-final-review-20261222.md) 合格、必須0件。
+- Task: T-015 / Issue #148（親 #42）
+- Notes:
+  - 変更した非テスト公開宣言だけを対象に、確定不足と解決保留を区別する。
+  - [通常レビュー](../reports/issue-148-pr149-normal-review-20261221.md)で単一対象の報告欠落と実際の診断0件を区別できることを確認。main の自動公開ワークフローは成功（1.1.33-pre）。利用先での実運用は未確認。
+  - 既存設定、CI、配布、非公開API、親 #42 の全件対応は対象外。
+
+## Phase 20: 報告言語と設計書の脚注対応を親候補にまとめる
+
+- Task: T-027 / Issue #27、T-016 / Issue #29
+- Status: 進行中。単体の証跡を保持して統合済み。親の通常確認後、独立初回確認で指摘 IF-C2729-01 を記録。[通常修正確認](../reports/issues-27-29-if01-normal-fix-verification-20261222.md)は合格。[同じ独立担当の再確認](../reports/issues-27-29-skill-output-contracts-independent-final-review-20261222.md)でこの旧版の必須指摘は解消。#153への追加候補はPhase 45で別途確認する。
+- Exit Criteria: 両Issueの条件と配布内容を親の固定版で確認する。親の独立最終報告は単体の報告と別の対象・予約で管理する。
+- Scope: 小変更を別コミットで保持する。旧報告の書き換え、外部の利用先の更新、公開・マージは含まない。
+
+## Phase 25: 委任結果の確認と後続工程の再開
+
+- Status: In Progress（個別独立レビューGO、統合版はT-045）
+- Task: T-025 / Issue #25・#24
+- Notes:
+  - 技術版 `45719f21b7dc47b33ea629b29f28bde0d3a46796` で、依存工程の待機・非依存作業の継続・証拠受け入れ後の再開を確認した。
+  - 既存検証4件成功。根拠は [通常報告](../reports/issues-25-24-normal-consolidated-20261222.md) と [個別独立証明](../reports/issues-25-24-independent-final-20261222.md)。
+  - 公開CI、実運用、統合版の独立レビューは未確認。
+
+## Phase 26: Issue #26 担当再利用の範囲
+
+- Status: In Progress（個別独立レビューGO、統合版はT-045）
+- Task: T-026 / Issue #26
+- Notes:
+  - 技術版 `52af71d7a2df1b317a7860da275ab1d5b0f4c836` のスキルと設計2写本を照合した。
+  - 既存検証4件成功。根拠は [通常報告](../reports/issue-26-normal-consolidated-20261222.md) と [個別独立証明](../reports/issue-26-independent-final-20261222.md)。
+  - 公開CI、実運用、統合版の独立レビューは未確認。
+
+## Phase 27: 設計書の用語を脚注に統合
+
+- Task: T-027 / Issue #27（旧報告では T-015）
+- Status: 進行中。[通常レビュー](../reports/issue-27-term-footnotes-normal-review-20261222.md)の必須指摘を解消。独立指摘 IF-C27-01 の修正は通常確認済み。[単体の独立再確認](../reports/issue-27-term-footnotes-independent-final-review-20261222.md)で必須0件。親候補の確認は Phase 20 で追跡する。
+
+## Phase 141: Issue #141 Draw.io 無人出力の撮影完了確認
 
 - Status: In Progress
-- Task: T-016 / Issue #141
+- Task: T-141 / Issue #141
 - PR: #142 (Draft)
 - Notes:
   - 既存のセットアップと編集用SVGの読み戻しを使い、元図と読み戻しの撮影を別々に検証する。
   - 以前の単発監視事象、未対応の入力形式、配布は対象外とする。
-  - Linux統合候補で同梱図とDuck設計図を描画した。2図とも編集用SVGから別プロセスで再描画したPNGが元のPNGと一致した。
+  - 公開版 0e297ad5 では、Linux・Windows ともに同梱図と Duck 設計図を描画し、それぞれの編集用 SVG から再描画した PNG が元の PNG とバイト単位で一致した。Linux では上書きを拒否した後も既存の12成果物が変化しなかった。
+  - 現 main との隔離統合候補では実描画を再実行していない。
 
 ## Phase 30: Issue #30 仕様判断の境界
 
-- Status: In Progress（通常レビューGO、独立最終レビュー前）
+- Status: 完了。[PR #152](https://github.com/ssaattww/CodexSkill/pull/152) は main `7a6e2d57` に取り込み済み。Issue #30 はクローズ済み。
 - Task: T-030 / Issue #30
 - Notes:
   - 未確定動作差は本人確認。同一動作の内部方式は採用理由と不採用案を設計に記録し、委任でも維持する。
   - 既存検査4件成功、通常レビュー必須0。詳細は[通常統合報告](../reports/issue-30-normal-consolidated-20261222.md)。
-  - 公開CI・実運用は未確認。mainへの取り込みは本人判断。
+  - [main の自動公開ワークフロー](https://github.com/ssaattww/CodexSkill/actions/runs/51058263910) は成功。 利用先での実運用は未確認。
+
+## Phase 45: 委任手順・設計書の脚注・報告言語の統合親
+
+- Status: 公開済み #153 の旧版では [#61 の独立最終確認](../reports/pr-153-issue-61-independent-final-20261222.md) の3指摘を閉鎖、必須0件。現行main `e30c6ef1` との統合では #148 の Phase 19 / T-015 と #27 の番号衝突だけを解消し、#27 を Phase 27 / T-027 に移動した。旧判定・旧報告は保持。新しい固定版の通常確認、同一独立担当の限定確認、公開CIは未実施。
+- Task: T-045、T-025、T-026、T-027、T-016 / Issue #24・#25・#26・#27・#29・#45・#61
+- Notes:
+  - 実装担当の依頼例、既存担当への再依頼条件、委任結果が必要な工程の順に確認する。既存の承認・分割可否・レビュー担当は変更しない。
+  - 現在の #153 の対象は #61 を含む7件。旧通常統合報告の対象は #24・#25・#26・#27・#29・#45 の6件。設計書の用語脚注と報告本文の言語確認を含む必須指摘・修正状況は[6件の通常統合報告](../reports/issues-24-25-26-27-29-45-normal-consolidated-20261222.md)で追う。
+  - [従来の親の独立判定](../reports/issues-24-25-26-45-independent-final-20261222.md)と[#27・#29の独立判定](../reports/issues-27-29-skill-output-contracts-independent-final-review-20261222.md)はそれぞれの旧版だけを対象にする。両方を集めた新候補の通常・独立判定には転用しない。
+  - 公開CI、実運用、mainへの取り込みは別工程。
+  - #61 の引継ぎ：更新候補を通常確認した後、元の独立担当へ関連差分とCI差分の限定確認を返す。mainマージと配布は未実施。
+  - スキル改善：今回の要望は既存のレビュー・担当選定・引き継ぎ規約に反映した。新しいスキルは不要。通常側の証拠は上の3報告。
