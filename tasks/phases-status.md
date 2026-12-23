@@ -267,6 +267,18 @@
 - Task: T-027 / Issue #27（旧報告では T-015）
 - Status: 進行中。[通常レビュー](../reports/issue-27-term-footnotes-normal-review-20261222.md)の必須指摘を解消。独立指摘 IF-C27-01 の修正は通常確認済み。[単体の独立再確認](../reports/issue-27-term-footnotes-independent-final-review-20261222.md)で必須0件。親候補の確認は Phase 20 で追跡する。
 
+## Phase 141: Issue #141 Draw.io 無人出力の撮影完了確認
+
+- Status: In Progress
+- Task: T-141 / Issue #141
+- PR: [#142](https://github.com/ssaattww/CodexSkill/pull/142)
+- Notes:
+  - 既存のセットアップと編集用SVGの読み戻しを使い、元図と読み戻しの撮影を別々に検証する。
+  - 以前の単発監視事象、未対応の入力形式、配布は対象外とする。
+  - 公開版 0e297ad5 では、Linux・Windows ともに同梱図と Duck 設計図を描画し、それぞれの編集用 SVG から再描画した PNG が元の PNG とバイト単位で一致した。Linux では上書きを拒否した後も既存の12成果物が変化しなかった。
+  - 公開版 85923829 でも Linux・FA780 の2図で読み戻しを確認した。[検証記録](https://github.com/ssaattww/CodexSkill/pull/142#issuecomment-7976194800)。
+  - 現 main との隔離統合候補では実描画を再実行していない。
+
 ## Phase 30: Issue #30 仕様判断の境界
 
 - Status: 完了。[PR #152](https://github.com/ssaattww/CodexSkill/pull/152) は main `7a6e2d57` に取り込み済み。Issue #30 はクローズ済み。

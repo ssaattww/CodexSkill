@@ -25,6 +25,16 @@
 - T-027: 設計書の結合語と固有語を語名付き脚注で説明する（Issue #27 / Phase 27）
   - Status: [通常レビュー](../reports/issue-27-term-footnotes-normal-review-20261222.md)は修正確認済み・必須0件。独立指摘 IF-C27-01 の通常修正確認も合格。ローカル検証4件合格。[単体の独立再確認](../reports/issue-27-term-footnotes-independent-final-review-20261222.md)で必須0件。旧版の統合判定は Phase 20、新候補は T-045 で追跡する。
 
+- T-141: Issue #141 Draw.io 無人出力の撮影完了を確認する
+  - Status: 公開版 0e297ad5 の Linux・Windows で実図2件の PNG 読み戻し一致を確認。Linux では上書き拒否後も既存の12成果物が不変。公開版 85923829 でも Linux・FA780 の2図で読み戻しを確認。現 main との隔離統合候補の実描画は再実行していない
+  - Phase: Phase 141
+  - Issue: #141
+  - PR: [#142](https://github.com/ssaattww/CodexSkill/pull/142)
+  - Estimate: S
+  - Depends on: 既存の .NET 描画入口、承認済み Draw.io と Chromium、撮影に続く編集用SVGの読み戻し
+  - Scope: 元図と読み戻しの両方で、PNGと同じ撮影プロセスから完了を確認する。未完了時に成果物を残さない。入力形式や出力契約、配布は変更しない
+  - Exit Criteria: 両撮影の未完了を個別に拒否し、意図して白い図を受理する。正常な実図のPNG・編集用SVG・結果JSONの一致を確認し、公開候補版のCIと必要なレビューを記録する
+
 - T-045: 委任手順、設計書の脚注、報告言語、レビューの収束規約を一つの親にまとめる（Issue #24・#25・#26・#27・#29・#45・#61）
   - Status: 公開済み #153 の旧版では [#61 の独立最終確認](../reports/pr-153-issue-61-independent-final-20261222.md) の3指摘を閉鎖、必須0件。現行main `e30c6ef1` との統合では #148 の Phase 19 / T-015 と #27 の番号衝突だけを解消し、#27 を Phase 27 / T-027 に移動した。旧判定・旧報告は保持。新しい固定版の通常確認、同一独立担当の限定確認、公開CIは未実施。
   - Phase: Phase 45
