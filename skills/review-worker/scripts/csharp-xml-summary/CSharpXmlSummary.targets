@@ -1,0 +1,28 @@
+<Project TreatAsLocalProperty="WarningsAsErrors">
+  <Target Name="VerifyCodexSkillXmlSummaryIsEnabled" BeforeTargets="CoreCompile"
+          Condition="'$(Language)' == 'C#' and '$(DesignTimeBuild)' != 'true' and '$(IsTestProject)' != 'true'">
+    <Error Condition="!Exists('$(CodexSkillXmlSummaryAnalyzer)')"
+           Text="CodexSkill: set CodexSkillXmlSummaryAnalyzer to the full path of the built XML summary analyzer." />
+    <Error Condition="'$(RunAnalyzers)' == 'false' or ('$(RunAnalyzers)' != 'true' and '$(RunAnalyzersDuringBuild)' == 'false') or '$(SkipCompilerExecution)' == 'true'"
+           Text="CodexSkill: C# XML summary validation requires compiler and analyzer execution." />
+    <GetAssemblyIdentity AssemblyFiles="$(CodexSkillXmlSummaryAnalyzer)">
+      <Output TaskParameter="Assemblies" ItemName="_CodexSkillSummaryAnalyzerIdentity" />
+    </GetAssemblyIdentity>
+    <Error Condition="'@(_CodexSkillSummaryAnalyzerIdentity->'%(Name)')' != 'CodexSkill.CSharpXmlSummary'"
+           Text="CodexSkill: CodexSkillXmlSummaryAnalyzer must identify the built CodexSkill.CSharpXmlSummary assembly." />
+    <PropertyGroup>
+      <_CodexSkillAnalyzerFailureCodes>8032;8033;8034;8040;8850;9057;AD0001;AD0002</_CodexSkillAnalyzerFailureCodes>
+      <_CodexSkillAnalyzerFailurePattern>(?i)(?:^|[;,\s])(?:CS)?0*(?:$(_CodexSkillAnalyzerFailureCodes.Replace(';', '|')))(?=$|[;,\s])</_CodexSkillAnalyzerFailurePattern>
+    </PropertyGroup>
+    <Error Condition="'$(WarningLevel)' != '' and '$(WarningLevel)' &lt; '1'"
+           Text="CodexSkill: C# XML summary validation requires WarningLevel at least 1 so analyzer failures cannot be hidden." />
+    <Error Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(NoWarn);$(WarningsNotAsErrors)', '$(_CodexSkillAnalyzerFailurePattern)'))"
+           Text="CodexSkill: remove analyzer failure diagnostics from NoWarn and WarningsNotAsErrors for C# XML summary validation." />
+    <PropertyGroup>
+      <WarningsAsErrors>$(WarningsAsErrors);$(_CodexSkillAnalyzerFailureCodes)</WarningsAsErrors>
+    </PropertyGroup>
+    <ItemGroup>
+      <Analyzer Include="$(CodexSkillXmlSummaryAnalyzer)" />
+    </ItemGroup>
+  </Target>
+</Project>

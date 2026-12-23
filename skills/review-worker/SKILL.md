@@ -56,6 +56,17 @@ the closure matrix is absent or scope expands. If you discover a necessary revie
 
 ## Required coverage
 
+### Check C# source documentation
+
+For normal review and fix verification, open the
+[source documentation policy](references/source-documentation-policy.md)
+whenever the reviewed diff touches a C# file. Apply its review procedure
+even when accessibility and signatures are unchanged. Record required
+findings before deciding the verdict; do not substitute a successful
+package or repository-structure check for source review.
+
+### Coverage criteria
+
 At minimum evaluate:
 
 - requirement and design conformance,

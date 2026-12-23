@@ -237,6 +237,13 @@
 - Exit Criteria: 両Issueの条件と配布内容を親の固定版で確認する。親の独立最終報告は単体の報告と別の対象・予約で管理する。
 - Scope: 小変更を別コミットで保持する。旧報告の書き換え、外部の利用先の更新、公開・マージは含まない。
 
+## Phase 21: Issue #42 C# XML 要約の検査とレビュー規定
+
+- Status: 進行中。旧版の[独立最終レビュー](../reports/issue-42-recovery-independent-final-20261222.md)で必須3件を閉鎖。main `a79db5fa` との統合版はレビュー待ち。
+- Task: T-017 / Issue #42
+- PR: [#154 (Draft)](https://github.com/ssaattww/CodexSkill/pull/154)。子 Issue #148／PR #149 とは別
+- Notes: 技術版 `3031254` の[通常修正確認原本](../reports/issue-42-normal-ifr-fix-verification-20261221194258.md)を参照。旧固定版の独立最終報告は未回収。
+
 ## Phase 25: 委任結果の確認と後続工程の再開
 
 - Status: In Progress（個別独立レビューGO、統合版はT-045）
