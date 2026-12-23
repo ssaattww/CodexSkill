@@ -70,6 +70,15 @@
   - PR: [#149 (Merged)](https://github.com/ssaattww/CodexSkill/pull/149)
   - Reports: [実装](../reports/issue-148-pr149-implementation-20261221.md)、[検証](../reports/issue-148-pr149-verification-20261221.md)、[通常レビュー](../reports/issue-148-pr149-normal-review-20261221.md)、[従来候補の独立レビュー](../reports/issue-148-pr149-independent-final-review-20261221.md)
 
+- T-017: Issue #42 の C# XML 要約を非公開宣言も含めて検査する
+  - Status: 進行中。独立初回は必須P2が3件。技術版 `df66d7f9` の[通常修正確認](../reports/issue-42-recovery-ifr-normal-verification-20261222.md)は合格。[旧版の独立限定確認](../reports/issue-42-recovery-independent-final-20261222.md)で3件を閉鎖。main `a79db5fa` との統合版はレビュー待ち
+  - Phase: Phase 21
+  - Issue: #42
+  - PR: [#154 (Draft)](https://github.com/ssaattww/CodexSkill/pull/154)。子 Issue #148／PR #149 の公開宣言検査とは別
+  - Scope: 製品のクラス・メソッド・プロパティの XML 要約を検査し、日本語の文意はレビューで確認する
+  - Verification: 技術版 `3031254` の[通常修正確認原本](../reports/issue-42-normal-ifr-fix-verification-20261221194258.md)を復元。旧最終候補 `c2ed0cab` の正式な独立報告原本は未回収で、この候補の承認には用いない
+  - Exit Criteria: 報告・台帳を含む固定版で独立最終レビューを受ける。Windows、既存利用先、実 ChatGPT／Codex セッション、公開 CI は未確認
+
 - T-014: 他のリポジトリへ Markdown 用語検査を導入する
   - Status: Linux の専用作業場所への導入と診断を確認。先行版の独立最終レビューは不合格。修正差分の必須指摘は解消。Windows 実機、既存の利用先への反映、利用先の CI は未確認
   - Phase: Phase 18

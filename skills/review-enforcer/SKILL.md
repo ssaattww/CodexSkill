@@ -111,7 +111,7 @@ If independent-final-review profile or role planning proposes Sol `xhigh`, Sol `
 ## Required flow
 
 1. Invoke `work-context-manager` for the current committed HEAD and matching evidence.
-2. Run applicable Markdown and repository gates. If this run requests user review, prepare the [visual evidence](#visual-evidence-before-user-review) before sending the request, including requests made while a PR is still a draft.
+2. Run applicable Markdown and repository gates. For a C# diff, run the [coding standards precheck](../feedback-coding-standards-enforcer/SKILL.md) and pass its evidence to `review-worker`. If this run requests user review, prepare the [visual evidence](#visual-evidence-before-user-review) before sending the request, including requests made while a PR is still a draft.
 3. Classify the normal-review task truthfully, including observed `decomposability`; set `decomposition_policy: forbidden`, `parallelism_mode: single_agent`, and when relevant `decomposition_disposition: prohibited_by_review_lifecycle`.
 4. Ask `sub-agent-task-manager` to select/plan/dispatch one new normal reviewer using `report_persistence_mode: normal_persistence`. If expensive-profile approval, Astra eligibility/authorization, or role-profile safety is unresolved, stop before spawn.
 5. Invoke `report-writer` and persist normal-review evidence through `report-output-manager`.
