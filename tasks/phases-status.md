@@ -237,6 +237,13 @@
 - Exit Criteria: 両Issueの条件と配布内容を親の固定版で確認する。親の独立最終報告は単体の報告と別の対象・予約で管理する。
 - Scope: 小変更を別コミットで保持する。旧報告の書き換え、外部の利用先の更新、公開・マージは含まない。
 
+## Phase 21: Issue #42 C# XML 要約の検査とレビュー規定
+
+- Status: 進行中。旧版の[独立最終レビュー](../reports/issue-42-recovery-independent-final-20261222.md)で必須3件を閉鎖。main `a79db5fa` との統合版はレビュー待ち。
+- Task: T-017 / Issue #42
+- PR: [#154 (Draft)](https://github.com/ssaattww/CodexSkill/pull/154)。子 Issue #148／PR #149 とは別
+- Notes: 技術版 `3031254` の[通常修正確認原本](../reports/issue-42-normal-ifr-fix-verification-20261221194258.md)を参照。旧固定版の独立最終報告は未回収。
+
 ## Phase 25: 委任結果の確認と後続工程の再開
 
 - Status: In Progress（個別独立レビューGO、統合版はT-045）
@@ -281,7 +288,14 @@
   - #61 の引継ぎ：更新候補を通常確認した後、元の独立担当へ関連差分とCI差分の限定確認を返す。mainマージと配布は未実施。
   - スキル改善：今回の要望は既存のレビュー・担当選定・引き継ぎ規約に反映した。新しいスキルは不要。通常側の証拠は上の3報告。
 
+## Phase 32: レビュー残件と委任結果の裁定、コミット前確認
+
+- Task: T-032 / Issue #32（#22・#23）、T-028 / Issue #28
+- Status: 現mainを基点にした合同候補。旧版の判定はこの候補に引き継がない。
+- Notes: [以前の合同候補の報告](../reports/issues-32-28-integration-normal-20261222.md)と[その独立確認](../reports/issues-32-28-independent-final-20261222.md)は当時の固定版の記録として保持する。
+
 ## Phase 86: 出典を明示した直接引用と通常の Markdown 検査
 
-- Status: 進行中（T-086／Issue #86／Draft #107）。[旧固定版の独立最終確認](../reports/issue-86-pr107-connected-independent-final-20261222.md)は必須0件。現行 main `a79db5fa` との統合後は製品差分を維持し、実入口21ケース・旧回帰3本・遅着1件の成功を確認。現候補の限定レビューと公開 CI は未実施。
+- Status: 進行中（T-086／Issue #86／Draft #107）。[旧固定版の独立最終確認](../reports/issue-86-pr107-connected-independent-final-20261222.md)は必須0件。旧基点 `a79db5fa` との統合時には実入口21ケース・旧回帰3本・遅着1件が成功。
+- 今回: 統合対象は main `76a4495f` と PR #107 `80379aa4`。技術差分は PR 版を維持し、統合候補で標準4検査（リポジトリ、ZIP 生成、ZIP 整合性、ZIP 内容）に合格。この候補の独立確認・公開 CI は未実施。
 - Notes: [旧通常レビュー](../reports/normal-final-9ed0bb98.md)と旧独立指摘の閉鎖記録を保存。実運用への展開・Issue 完了とは区別する。

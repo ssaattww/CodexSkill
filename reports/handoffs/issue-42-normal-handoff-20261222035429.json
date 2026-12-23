@@ -1,0 +1,829 @@
+{
+  "schema_version": 3,
+  "producer": {
+    "skill": "chat-handoff-manager",
+    "mode": "normal_fix_verification_handoff",
+    "generated_at": "2026-12-22T03:54:29+09:00"
+  },
+  "repository": "ssaattww/CodexSkill",
+  "issue_or_pr": "Issue #42",
+  "task_id": "T-017",
+  "branch": "unknown",
+  "base_ref": "0db7ff30b709c5f7e13efd24b47acf7129069b3b",
+  "target": {
+    "current_head": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+    "reviewed_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+    "commit_range": "0db7ff30b709c5f7e13efd24b47acf7129069b3b..25549536a8bf1564d1c7c64eca40b5963cc4b519"
+  },
+  "execution_environment": {
+    "kind": "runtime_local",
+    "tool": "isolated Linux shell",
+    "machine_id": null,
+    "connection": "not_applicable",
+    "os": "Linux",
+    "shell": "bash",
+    "working_directory": null,
+    "repository": "ssaattww/CodexSkill",
+    "branch": "unknown",
+    "head_sha": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+    "source_state": "clean",
+    "source_fingerprint": "efc2da427abca91b6a1897040478f9177e7cced1",
+    "ownership": "current_task",
+    "writable_paths": [
+      "tasks/tasks-status.md",
+      "tasks/phases-status.md",
+      "reports/handoffs/issue-42-normal-handoff-20261222035429.json"
+    ],
+    "dependencies": [
+      {
+        "name": "Git",
+        "status": "available",
+        "evidence": "exact Library bundle restore"
+      },
+      {
+        "name": ".NET SDK 10.0.401 / 10.0.404",
+        "status": "available",
+        "evidence": "prior isolated compiler runs; resolve current executable again"
+      },
+      {
+        "name": "existing repository validation runner",
+        "status": "available",
+        "evidence": "prior PASS4, rerun after this administrative commit"
+      }
+    ],
+    "evidence": [
+      "CodexSkill-42-prefreeze-evidence.tar.gz (SHA-256 027dae3931e9895477f285a6b2414ac550664fc8e9210dbfa13d8b0dff915e02)",
+      "Restore head/tree from input bundle; independent freeze not started."
+    ]
+  },
+  "verification": {
+    "capability": "local_execution_available",
+    "capability_evidence": [
+      "CodexSkill-42-prefreeze-evidence.tar.gz (SHA-256 027dae3931e9895477f285a6b2414ac550664fc8e9210dbfa13d8b0dff915e02)",
+      "CodexSkill-42-b471c235-verification.tar.gz (SHA-256 db9ce091959090b571755873dc18496a228c1d644c69ba792c4da9ece735b58f)"
+    ],
+    "technical_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+    "administrative_parent": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+    "commit": {
+      "state": "commit_pending",
+      "review_target_sha": "b471c235c4ac71e3f1f236cb30de0062db6ec613"
+    },
+    "push": {
+      "state": "unauthorized",
+      "head_sha": "unknown"
+    },
+    "ci_wait": {
+      "state": "not_required",
+      "required_for": "not_required"
+    },
+    "final_publication": {
+      "sequence": "final_push_then_authorized_pr_create_or_update_then_exact_head_pull_request_ci_wait",
+      "pr_action": "unauthorized"
+    }
+  },
+  "authoritative_requirements": [
+    {
+      "source": "issue",
+      "reference": "https://github.com/ssaattww/CodexSkill/issues/42",
+      "summary": "Lint requires XML for class, method and property including private; Skill requires Japanese wording."
+    },
+    {
+      "source": "repository_instruction",
+      "reference": "AGENTS.md; skills/review-enforcer/SKILL.md",
+      "summary": "Non-TDD; complete normal evidence, tracking/hand-off review and validations before independent reservation or freeze."
+    },
+    {
+      "source": "report",
+      "reference": "reports/issue-42-normal-review-finding-closure-20261221184322.md",
+      "summary": "Same normal reviewer: both findings resolved, no new required findings; technical review only."
+    },
+    {
+      "source": "other",
+      "reference": "https://github.com/ssaattww/CodexSkill/pull/149",
+      "summary": "T-015 / Phase 19 belongs to child Issue #148; public API contract pilot is untouched."
+    }
+  ],
+  "development_policy": {
+    "method": "non-TDD",
+    "testing_order": "repository validation, package structure and actual C# compiler fixtures",
+    "governing_source": "AGENTS.md"
+  },
+  "validation_plan": {
+    "commands": [
+      "git diff --check <report-only-head> HEAD",
+      "python3 scripts/run_validation.py --output-dir <new-dir>",
+      "Compare report/technical blobs, validate packet and restore the bundle against the exact base"
+    ],
+    "required_failure_diagnostics": [
+      "Keep each command's exit code, stdout/stderr, results.json and source identity; do not retry without explaining a changed condition."
+    ]
+  },
+  "blocked": [],
+  "authorized_actions": [
+    "read_repository",
+    "edit_documentation",
+    "write_handoff",
+    "commit"
+  ],
+  "write_boundary": {
+    "allowed": [
+      {
+        "path_or_operation": "tasks/tasks-status.md",
+        "reason": "T-017: scope, completion, open items and local evidence."
+      },
+      {
+        "path_or_operation": "tasks/phases-status.md",
+        "reason": "Phase 21: current milestone and remaining gates."
+      },
+      {
+        "path_or_operation": "reports/handoffs/issue-42-normal-handoff-20261222035429.json",
+        "reason": "Repository-hosted normal schema v3 handoff, no independent reservation."
+      }
+    ],
+    "forbidden": [
+      {
+        "path_or_operation": "All other repository paths and external writes",
+        "reason": "This turn is #42 pre-freeze tracking only. No tech, normal report, FP, #61/#149, CI, push, PR, merge, independent file or reservation changes."
+      }
+    ]
+  },
+  "scope": [
+    "Transfer complete available #42 normal evidence and track the still-open pre-freeze work."
+  ],
+  "non_goals": [
+    "Change source, policy or review verdict; restart exhaustive normal review; start independent review; publish or merge."
+  ],
+  "files": {
+    "changed": [
+      {
+        "path": "tasks/tasks-status.md",
+        "purpose": "T-017: scope, completion, open items and local evidence."
+      },
+      {
+        "path": "tasks/phases-status.md",
+        "purpose": "Phase 21: current milestone and remaining gates."
+      },
+      {
+        "path": "reports/handoffs/issue-42-normal-handoff-20261222035429.json",
+        "purpose": "Repository-hosted normal schema v3 handoff, no independent reservation."
+      }
+    ],
+    "inspected": [
+      {
+        "path": "reports/issue-42-normal-review-finding-closure-20261221184322.md",
+        "purpose": "Authoritative P1/P2 decision and continuity"
+      },
+      {
+        "path": "skills/review-enforcer/SKILL.md",
+        "purpose": "Pre-freeze ordering and parent-owned gates"
+      },
+      {
+        "path": "skills/chat-handoff-manager/SKILL.md",
+        "purpose": "Schema v3 source payload rules"
+      }
+    ],
+    "intentionally_untouched": [
+      {
+        "path_or_area": "All b471c235 technical files and the normal report",
+        "reason": "Old findings/verdict and code conserved"
+      },
+      {
+        "path_or_area": "FP and child #148 / PR #149; #61",
+        "reason": "Separate scope; no new cross-cutting feedback per parent"
+      }
+    ]
+  },
+  "commands": [
+    {
+      "command": "python3 scripts/run_validation.py --output-dir <new-dir>",
+      "purpose": "Prior report-head strict-identity repository, bundle and ZIP checks",
+      "exit_code": 0,
+      "result": "passed",
+      "head_sha": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+      "evidence": "CodexSkill-42-prefreeze-evidence.tar.gz (SHA-256 027dae3931e9895477f285a6b2414ac550664fc8e9210dbfa13d8b0dff915e02)",
+      "execution_environment": {
+        "kind": "runtime_local",
+        "tool": "isolated Linux shell",
+        "machine_id": null,
+        "connection": "not_applicable",
+        "os": "Linux",
+        "shell": "bash",
+        "working_directory": null,
+        "repository": "ssaattww/CodexSkill",
+        "branch": "unknown",
+        "head_sha": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+        "source_state": "clean",
+        "source_fingerprint": "efc2da427abca91b6a1897040478f9177e7cced1",
+        "ownership": "current_task",
+        "writable_paths": [
+          "tasks/tasks-status.md",
+          "tasks/phases-status.md",
+          "reports/handoffs/issue-42-normal-handoff-20261222035429.json"
+        ],
+        "dependencies": [
+          {
+            "name": "Git",
+            "status": "available",
+            "evidence": "exact Library bundle restore"
+          },
+          {
+            "name": ".NET SDK 10.0.401 / 10.0.404",
+            "status": "available",
+            "evidence": "prior isolated compiler runs; resolve current executable again"
+          },
+          {
+            "name": "existing repository validation runner",
+            "status": "available",
+            "evidence": "prior PASS4, rerun after this administrative commit"
+          }
+        ],
+        "evidence": [
+          "CodexSkill-42-prefreeze-evidence.tar.gz (SHA-256 027dae3931e9895477f285a6b2414ac550664fc8e9210dbfa13d8b0dff915e02)",
+          "Restore head/tree from input bundle; independent freeze not started."
+        ]
+      },
+      "source_fingerprint": "efc2da427abca91b6a1897040478f9177e7cced1"
+    },
+    {
+      "command": "verify-composition.sh <checkout> <new-dir>",
+      "purpose": "Packaged lint and review wiring regression checks",
+      "exit_code": 0,
+      "result": "passed",
+      "head_sha": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+      "evidence": "CodexSkill-42-b471c235-verification.tar.gz (SHA-256 db9ce091959090b571755873dc18496a228c1d644c69ba792c4da9ece735b58f)",
+      "execution_environment": null,
+      "source_fingerprint": "f88b471bff2f97fcd38af46e3457d917a9d86ec8"
+    }
+  ],
+  "tests": [
+    {
+      "name": "Real C# compiler and package wiring: 10 integration cases + 3 package/structure",
+      "phase": "verification",
+      "result": "passed",
+      "head_sha": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+      "evidence": "CodexSkill-42-b471c235-verification.tar.gz (SHA-256 db9ce091959090b571755873dc18496a228c1d644c69ba792c4da9ece735b58f)"
+    },
+    {
+      "name": "Report-head repository gate (4/4)",
+      "phase": "verification",
+      "result": "passed",
+      "head_sha": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+      "evidence": "CodexSkill-42-prefreeze-evidence.tar.gz (SHA-256 027dae3931e9895477f285a6b2414ac550664fc8e9210dbfa13d8b0dff915e02)"
+    }
+  ],
+  "ci": {
+    "required": false,
+    "workflow": null,
+    "run_id": null,
+    "head_sha": "unknown",
+    "conclusion": "not_applicable",
+    "artifacts": []
+  },
+  "implementation": {
+    "outcome": "completed",
+    "final_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+    "commits": [
+      {
+        "sha": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+        "purpose": "Japanese XML comment policy"
+      },
+      {
+        "sha": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+        "purpose": "Roslyn lint and single policy wiring"
+      }
+    ],
+    "addressed_findings": [
+      {
+        "id": "CSK42-NR-01",
+        "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+        "disposition": "addressed",
+        "evidence": "KCS0043 on 6 explicit/implicit declarations; reviewer 8 with empty/nested; same sources pass without the import; documented control passes; added regular-build and invalid-config checks."
+      },
+      {
+        "id": "CSK42-NR-02",
+        "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+        "disposition": "addressed",
+        "evidence": "Both routes resolve the same policy; private additions and XML-only removals each trigger 3 diagnostics; reviewer reproduces one XML-only removal without changing the declaration."
+      }
+    ],
+    "failure_diagnostics": [
+      {
+        "type": "artifact",
+        "location": "CodexSkill-42-b471c235-verification.tar.gz (SHA-256 db9ce091959090b571755873dc18496a228c1d644c69ba792c4da9ece735b58f)",
+        "summary": "Full exit codes, actual diagnostic names, scope patches, initial failed prototype and corrected check."
+      }
+    ],
+    "blocked_items": [],
+    "summary": [
+      "Passing compiler checks do not establish Japanese wording or extra project contract tags."
+    ]
+  },
+  "review": {
+    "mode": "fix_verification",
+    "reviewed_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+    "reviewer": {
+      "identity": "Same normal-review author of reports/issue-42-normal-review-finding-closure-20261221184322.md",
+      "role": "normal_reviewer",
+      "continuity": {
+        "previous_reviewer_identity": "Issuer of CSK42-NR-01 and CSK42-NR-02",
+        "changed": false,
+        "reason": null
+      },
+      "independence": {
+        "implemented_change": false,
+        "implemented_review_fix": false,
+        "served_as_normal_reviewer": true,
+        "inherited_conversation": "unknown",
+        "evidence": [
+          "reports/issue-42-normal-review-finding-closure-20261221184322.md"
+        ]
+      }
+    },
+    "verdict": "pass_with_held",
+    "required_coverage": [
+      {
+        "criterion": "NR-01 real build, missing docs and controls",
+        "disposition": "checked_finding",
+        "evidence": "Prior finding resolved at b471c235c4ac71e3f1f236cb30de0062db6ec613"
+      },
+      {
+        "criterion": "NR-02 normal/precheck routes, private-only and XML-only diffs",
+        "disposition": "checked_finding",
+        "evidence": "Prior finding resolved at b471c235c4ac71e3f1f236cb30de0062db6ec613"
+      },
+      {
+        "criterion": "Windows and consuming projects",
+        "disposition": "held",
+        "evidence": "reports/issue-42-normal-review-finding-closure-20261221184322.md"
+      }
+    ],
+    "independent_closure": {
+      "initial_independent_reviewed_head": null,
+      "closure_reviewed_heads": [],
+      "reviewer_continuity": null,
+      "closure_scope": [],
+      "completeness_matrix": []
+    },
+    "validation_assessment": [
+      {
+        "item": "Normal review closure",
+        "result": "supported",
+        "evidence": "reports/issue-42-normal-review-finding-closure-20261221184322.md"
+      },
+      {
+        "item": "Exact tracking commit local validation",
+        "result": "unavailable",
+        "evidence": "To be captured out of tree after commit; no self-reference."
+      }
+    ],
+    "reserved_report_paths": [],
+    "report_attestation": {
+      "allowed": "not_applicable",
+      "reviewed_implementation_head": null,
+      "allowed_paths": [],
+      "required_first_parent": null,
+      "maximum_commits_after_reviewed_head": null,
+      "forbidden_path_classes": [],
+      "no_later_commits_required": "not_applicable",
+      "validation_status": "not_applicable",
+      "validation_evidence": []
+    },
+    "summary": [
+      "Original severity stays P1 / P2; both historical findings are closed.",
+      "No normal review verdict has been issued on this new tracking delta."
+    ]
+  },
+  "report": {
+    "report_type": "review_report",
+    "outcome": "created",
+    "persistence_mode": "repository_file",
+    "paths": [
+      "reports/issue-42-normal-review-finding-closure-20261221184322.md"
+    ],
+    "reviewed_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+    "attestation_head": null,
+    "pr_comments": [],
+    "summary": [
+      "Prior report commit 25549536a8bf1564d1c7c64eca40b5963cc4b519; preserved byte-for-byte."
+    ]
+  },
+  "findings": [],
+  "held": [
+    {
+      "item": "Windows, installation in existing consumer projects and live ChatGPT/Codex wrapper execution",
+      "reason": "Isolated Linux only; source reference/real compiler coverage does not prove those routes.",
+      "owner": "parent",
+      "remaining_risk": "Runtime differences and existing configuration.",
+      "verdict_impact": "Held in normal technical closure; no independent verdict."
+    }
+  ],
+  "unexplored": [],
+  "unknown": [
+    {
+      "field_or_fact": "Independent reviewer and reservation",
+      "reason": "Not selected/reserved."
+    },
+    {
+      "field_or_fact": "Effective reviewer runtime profile and absolute execution directory",
+      "reason": "Normal report provides only requested Sol high; receiver must resolve its own environment."
+    },
+    {
+      "field_or_fact": "Standalone raw core-output objects",
+      "reason": "No separate versioned core payload was supplied; full persisted report is embedded and available implementation/verification evidence is separately referenced."
+    }
+  ],
+  "not_applicable": [
+    {
+      "field_or_area": "Open normal findings",
+      "reason": "Both original findings are closed. Original severities and details are preserved in source payload and extensions, not normalized."
+    }
+  ],
+  "remaining_risks": [
+    "No independent review or exact-head published CI; normal verdict remains attached to the technical head."
+  ],
+  "source_payloads": [
+    {
+      "source_skill": "work-context-manager",
+      "output_contract_version": "unknown",
+      "content_type": "application/json",
+      "payload": {
+        "repository": "ssaattww/CodexSkill",
+        "issue_or_pr": "Issue #42",
+        "task_id": "T-017",
+        "base_ref": "0db7ff30b709c5f7e13efd24b47acf7129069b3b",
+        "current_head": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+        "reviewed_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+        "execution_environment": {
+          "kind": "runtime_local",
+          "tool": "isolated Linux shell",
+          "machine_id": null,
+          "connection": "not_applicable",
+          "os": "Linux",
+          "shell": "bash",
+          "working_directory": null,
+          "repository": "ssaattww/CodexSkill",
+          "branch": "unknown",
+          "head_sha": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+          "source_state": "clean",
+          "source_fingerprint": "efc2da427abca91b6a1897040478f9177e7cced1",
+          "ownership": "current_task",
+          "writable_paths": [
+            "tasks/tasks-status.md",
+            "tasks/phases-status.md",
+            "reports/handoffs/issue-42-normal-handoff-20261222035429.json"
+          ],
+          "dependencies": [
+            {
+              "name": "Git",
+              "status": "available",
+              "evidence": "exact Library bundle restore"
+            },
+            {
+              "name": ".NET SDK 10.0.401 / 10.0.404",
+              "status": "available",
+              "evidence": "prior isolated compiler runs; resolve current executable again"
+            },
+            {
+              "name": "existing repository validation runner",
+              "status": "available",
+              "evidence": "prior PASS4, rerun after this administrative commit"
+            }
+          ],
+          "evidence": [
+            "CodexSkill-42-prefreeze-evidence.tar.gz (SHA-256 027dae3931e9895477f285a6b2414ac550664fc8e9210dbfa13d8b0dff915e02)",
+            "Restore head/tree from input bundle; independent freeze not started."
+          ]
+        },
+        "verification_capability": "local_execution_available",
+        "development_policy": {
+          "method": "non-TDD",
+          "testing_order": "repository validation, package structure and actual C# compiler fixtures",
+          "governing_source": "AGENTS.md"
+        },
+        "scope": "Formal tracking and handoff only; exact candidate",
+        "write_boundary": [
+          "tasks/tasks-status.md",
+          "tasks/phases-status.md",
+          "reports/handoffs/issue-42-normal-handoff-20261222035429.json"
+        ]
+      }
+    },
+    {
+      "source_skill": "implementation-worker",
+      "output_contract_version": "unknown",
+      "content_type": "application/json",
+      "payload": {
+        "available_output": "implementation evidence retained, reconstructed projection",
+        "final_technical_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+        "tree": "f88b471bff2f97fcd38af46e3457d917a9d86ec8",
+        "source_artifact": "CodexSkill-42-b471c235-verification.tar.gz (SHA-256 db9ce091959090b571755873dc18496a228c1d644c69ba792c4da9ece735b58f)",
+        "tests": "10 real compiler integration cases and 3 package/structure checks",
+        "findings": [
+          {
+            "id": "CSK42-NR-01",
+            "source_severity": "P1",
+            "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+            "disposition": "addressed",
+            "location": "scripts/run_validation.py:113–122",
+            "description": "Markdown policy alone did not enforce XML",
+            "impact": "Explicit/implicit private class, method and property without documentation passed unnoticed",
+            "required_action": "Real project compile must reject missing summaries with documented controls passing",
+            "evidence": "In an isolated reviewer copy, an untracked probe at skills/review-worker/references/XmlPrivateMissingProbe.cs omitted summaries for one implicitly private nested class, one method, and one property. Both source.json and the worker ZIP included the probe; all four existing validation steps exited 0. The probe was not a tracked file at the initial reviewed HEAD.",
+            "initial_source": {
+              "kind": "initial_normal_review_finding",
+              "finding_id": "CSK42-NR-01",
+              "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+              "reviewed_tree": "9517351fcc888206e79575771b39c5c43889de72",
+              "base": "0db7ff30b709c5f7e13efd24b47acf7129069b3b",
+              "source": "Initial normal-review result returned to the parent and reconfirmed by its author. No separate repository report was created for this initial result.",
+              "locations": [
+                "scripts/run_validation.py:113–122",
+                "Issue #42 (requirement)"
+              ]
+            },
+            "closure": {
+              "reviewed_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+              "report_commit": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+              "report_path": "reports/issue-42-normal-review-finding-closure-20261221184322.md",
+              "report_line": 39,
+              "locations": [
+                "skills/review-worker/scripts/csharp-xml-summary/XmlSummaryAnalyzer.cs",
+                "skills/review-worker/scripts/csharp-xml-summary/CSharpXmlSummary.targets",
+                "skills/review-worker/scripts/csharp-xml-summary/README.md"
+              ],
+              "evidence": "KCS0043 on 6 explicit/implicit declarations; reviewer 8 with empty/nested; same sources pass without the import; documented control passes; added regular-build and invalid-config checks."
+            }
+          },
+          {
+            "id": "CSK42-NR-02",
+            "source_severity": "P2",
+            "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+            "disposition": "addressed",
+            "location": "skills/review-enforcer/references/session-review-shape-policy.md:28–35,49–53",
+            "description": "Normal entry and precheck did not load the one policy",
+            "impact": "Private-only and XML-only changes could be missed",
+            "required_action": "Both production review entries must read the one policy and retain required findings on private additions and documentation-only removals",
+            "evidence": "git grep and static inspection of the Codex and ChatGPT normal-review entry paths showed no mandatory path to the policy. The standalone coding standards Skill already expressed the check but was not connected to the mandatory flow. This was not a live run in a separate reviewer session.",
+            "initial_source": {
+              "kind": "initial_normal_review_finding",
+              "finding_id": "CSK42-NR-02",
+              "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+              "reviewed_tree": "9517351fcc888206e79575771b39c5c43889de72",
+              "base": "0db7ff30b709c5f7e13efd24b47acf7129069b3b",
+              "source": "Initial normal-review result returned to the parent and reconfirmed by its author. No separate repository report was created for this initial result.",
+              "locations": [
+                "skills/review-enforcer/references/session-review-shape-policy.md:28–35,49–53",
+                "skills/review-enforcer/SKILL.md:108–117",
+                "skills/chat-review-worker/SKILL.md:74–78",
+                "skills/feedback-coding-standards-enforcer/SKILL.md:30–50"
+              ]
+            },
+            "closure": {
+              "reviewed_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+              "report_commit": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+              "report_path": "reports/issue-42-normal-review-finding-closure-20261221184322.md",
+              "report_line": 40,
+              "locations": [
+                "skills/chat-review-worker/SKILL.md:78 → skills/review-worker/SKILL.md:60–65",
+                "skills/review-enforcer/SKILL.md:110 → skills/feedback-coding-standards-enforcer/SKILL.md:47–54",
+                "skills/review-worker/references/source-documentation-policy.md:55–73"
+              ],
+              "evidence": "Both routes resolve the same policy; private additions and XML-only removals each trigger 3 diagnostics; reviewer reproduces one XML-only removal without changing the declaration."
+            }
+          }
+        ],
+        "non_goals": [
+          "#149 public API rule unchanged",
+          "No publish or merge"
+        ]
+      }
+    },
+    {
+      "source_skill": "review-worker",
+      "output_contract_version": "unknown",
+      "content_type": "application/json",
+      "payload": {
+        "source": "reports/issue-42-normal-review-finding-closure-20261221184322.md",
+        "review_mode": "fix_verification",
+        "reviewed_implementation_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+        "initial_normal_reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+        "verdict": "pass_with_held",
+        "required_remaining": 0,
+        "findings": [
+          {
+            "id": "CSK42-NR-01",
+            "source_severity": "P1",
+            "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+            "disposition": "addressed",
+            "location": "scripts/run_validation.py:113–122",
+            "description": "Markdown policy alone did not enforce XML",
+            "impact": "Explicit/implicit private class, method and property without documentation passed unnoticed",
+            "required_action": "Real project compile must reject missing summaries with documented controls passing",
+            "evidence": "In an isolated reviewer copy, an untracked probe at skills/review-worker/references/XmlPrivateMissingProbe.cs omitted summaries for one implicitly private nested class, one method, and one property. Both source.json and the worker ZIP included the probe; all four existing validation steps exited 0. The probe was not a tracked file at the initial reviewed HEAD.",
+            "initial_source": {
+              "kind": "initial_normal_review_finding",
+              "finding_id": "CSK42-NR-01",
+              "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+              "reviewed_tree": "9517351fcc888206e79575771b39c5c43889de72",
+              "base": "0db7ff30b709c5f7e13efd24b47acf7129069b3b",
+              "source": "Initial normal-review result returned to the parent and reconfirmed by its author. No separate repository report was created for this initial result.",
+              "locations": [
+                "scripts/run_validation.py:113–122",
+                "Issue #42 (requirement)"
+              ]
+            },
+            "closure": {
+              "reviewed_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+              "report_commit": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+              "report_path": "reports/issue-42-normal-review-finding-closure-20261221184322.md",
+              "report_line": 39,
+              "locations": [
+                "skills/review-worker/scripts/csharp-xml-summary/XmlSummaryAnalyzer.cs",
+                "skills/review-worker/scripts/csharp-xml-summary/CSharpXmlSummary.targets",
+                "skills/review-worker/scripts/csharp-xml-summary/README.md"
+              ],
+              "evidence": "KCS0043 on 6 explicit/implicit declarations; reviewer 8 with empty/nested; same sources pass without the import; documented control passes; added regular-build and invalid-config checks."
+            }
+          },
+          {
+            "id": "CSK42-NR-02",
+            "source_severity": "P2",
+            "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+            "disposition": "addressed",
+            "location": "skills/review-enforcer/references/session-review-shape-policy.md:28–35,49–53",
+            "description": "Normal entry and precheck did not load the one policy",
+            "impact": "Private-only and XML-only changes could be missed",
+            "required_action": "Both production review entries must read the one policy and retain required findings on private additions and documentation-only removals",
+            "evidence": "git grep and static inspection of the Codex and ChatGPT normal-review entry paths showed no mandatory path to the policy. The standalone coding standards Skill already expressed the check but was not connected to the mandatory flow. This was not a live run in a separate reviewer session.",
+            "initial_source": {
+              "kind": "initial_normal_review_finding",
+              "finding_id": "CSK42-NR-02",
+              "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+              "reviewed_tree": "9517351fcc888206e79575771b39c5c43889de72",
+              "base": "0db7ff30b709c5f7e13efd24b47acf7129069b3b",
+              "source": "Initial normal-review result returned to the parent and reconfirmed by its author. No separate repository report was created for this initial result.",
+              "locations": [
+                "skills/review-enforcer/references/session-review-shape-policy.md:28–35,49–53",
+                "skills/review-enforcer/SKILL.md:108–117",
+                "skills/chat-review-worker/SKILL.md:74–78",
+                "skills/feedback-coding-standards-enforcer/SKILL.md:30–50"
+              ]
+            },
+            "closure": {
+              "reviewed_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+              "report_commit": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+              "report_path": "reports/issue-42-normal-review-finding-closure-20261221184322.md",
+              "report_line": 40,
+              "locations": [
+                "skills/chat-review-worker/SKILL.md:78 → skills/review-worker/SKILL.md:60–65",
+                "skills/review-enforcer/SKILL.md:110 → skills/feedback-coding-standards-enforcer/SKILL.md:47–54",
+                "skills/review-worker/references/source-documentation-policy.md:55–73"
+              ],
+              "evidence": "Both routes resolve the same policy; private additions and XML-only removals each trigger 3 diagnostics; reviewer reproduces one XML-only removal without changing the declaration."
+            }
+          }
+        ],
+        "held": [
+          "live ChatGPT/Codex execution",
+          "Windows",
+          "consumer adoption"
+        ],
+        "standalone_raw_output_supplied": false
+      }
+    },
+    {
+      "source_skill": "report-writer",
+      "output_contract_version": "unknown",
+      "content_type": "application/json",
+      "payload": {
+        "report_mode": "normal_review_fix_verification",
+        "report_path": "reports/issue-42-normal-review-finding-closure-20261221184322.md",
+        "reviewed_implementation_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+        "report_commit": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+        "severity_records": [
+          {
+            "finding_id": "CSK42-NR-01",
+            "source_severity": "P1",
+            "reclassification": false
+          },
+          {
+            "finding_id": "CSK42-NR-02",
+            "source_severity": "P2",
+            "reclassification": false
+          }
+        ],
+        "complete_body": "# Sub-agent実行レポート\n\n## タスク\n\n- 目的: [CodexSkill Issue #42](https://github.com/ssaattww/CodexSkill/issues/42) の初回通常レビュー指摘2件について、限定修正確認の結果を固定する。\n- タスク種別: 通常レビューの指摘別再確認（normal fix verification）。\n\n## sub-agentを使う理由\n\n- 理由: 初回通常レビューと同じ担当が指摘の識別子・重要度・解消条件を維持し、実装担当とは別に限定確認するため。\n\n## 対象範囲\n\n- 対象: `ssaattww/CodexSkill` の未公開候補。公開基点 `0db7ff30b709c5f7e13efd24b47acf7129069b3b`、初回レビュー `f3a6ba054e2e251d3f35820f9aad827d7ca25ec5`、修正確認 `b471c235c4ac71e3f1f236cb30de0062db6ec613`、修正確認対象のツリー `f88b471bff2f97fcd38af46e3457d917a9d86ec8`。\n- 根拠: Issue はクラス・メソッド・プロパティの XML コメントを private も含めて lint で強制し、日本語で記述するよう Skill を変更することを求める。日本語の文意とプロジェクト固有の追加タグはレビューで確認する。\n\n## 対象外\n\n- 対象外: 独立最終レビュー・予約・アテステーション、PR 操作・CI・公開・マージ、#149／#61、既存報告・技術差分の変更。\n\n## Dispatch profile\n\n<!-- This section is parent-owned. The child must not infer or rewrite hidden runtime state or authorization evidence. -->\n\n- 親の作業指示: 同じ通常レビュー担当を継続。指定は Sol high。実際の適用値・内部の認可状態はこの報告では扱わない。\n\n## 実行コマンド\n\n- 実行コマンド: `git bundle verify`、`git fetch`（公開基点の読み取りとローカル bundle の取り込み）、`git rev-parse`、`git diff --check`、既存の `python3 scripts/run_validation.py`。再確認では報告追加前の候補と同一ツリーを隔離 Linux で再現し、リポジトリ・配布 ZIP 生成・ZIP 完全性・ZIP 内容の4項目が成功した。\n- 実測: ZIP 展開物だけで `dotnet build`（SDK 10.0.401）を実行し、MSBuild インポートとコンパイラー診断を確認した。実装側の別環境（SDK 10.0.404）は、保存済み検証資料の入力差分・診断・終了コードを照合した。資料の SHA-256 は `db9ce091959090b571755873dc18496a228c1d644c69ba792c4da9ece735b58f`。\n- 実行場所: クラウドの隔離 Linux。検証区分は `local_execution_available`。公開・CI待ちは実施せず、初回候補に一致する公開 PR／push の CI は各0件だった。報告追加後の固定 HEAD と全ローカル相当ゲートは、この報告に自己参照させず実行証拠に記録する。\n\n## 対象ファイル\n\n- 変更または確認したファイル: この通常報告のみを追加。確認対象は `skills/review-worker/SKILL.md:59–65`、`skills/review-worker/references/source-documentation-policy.md:12–20,55–73`、同 Skill の `scripts/csharp-xml-summary/` 一式、`skills/chat-review-worker/SKILL.md:78`、`skills/review-enforcer/SKILL.md:110`、`skills/feedback-coding-standards-enforcer/SKILL.md:47–54`、`scripts/run_validation.py:113–122`。\n\n## 指摘事項\n\n- `CSK42-NR-01`（P1、初回の必須指摘）: 初回候補では Markdown 規定だけで、未記載の3種が検証を通過した。修正候補では配布 ZIP 内の Roslyn アナライザーと `CSharpXmlSummary.targets` を取り込んだコンパイルで、明示・暗黙の private 3種×2と空・入れ子要約が `KCS0043` 計8件で終了1。要約付き対照例と生成ソースの対照は終了0、アナライザー無効化では MSBuild が終了1。別環境で同じ未記載ソースを lint なしでは通過、lint ありでは6件検出したことを資料で確認。通常ビルドへの組み込み後、XML だけを削除した `ExplicitProperty` を検出。**解消**。\n- `CSK42-NR-02`（P2、初回の必須指摘）: 初回候補では通常レビューの入口と方針の接続が明示されていなかった。修正候補では ChatGPT の通常レビューは `review-worker`、Codex の事前チェックは `feedback-coding-standards-enforcer` を通り、同じ正本を読む。実装側の実差分と診断で、private 宣言だけの追加と XML コメントだけの削除がそれぞれ3件で終了1。レビュー側でも宣言を変えずに XML コメントを1件削除すると `KCS0043` 1件で終了1を再現。**解消**。\n- 必須指摘の追加、重要度の付け替え、初回レビュー結果の上書きはない。\n\n## 結果\n\n- 結果: `pass_with_held`。対象 `b471c235c4ac71e3f1f236cb30de0062db6ec613` の指摘別再確認は必須残件0件。通常報告の保存方法は `repository_file`。この報告の追加は独立最終レビューの証明ではなく、報告追加後のコミットを技術変更としてレビューしたとは扱わない。\n\n## リスク\n\n- 未解決のリスクまたは後続対応: 別の ChatGPT/Codex セッションでの実行、Windows、既存利用先への導入は未確認。利用先で通常ビルドに組み込むには `CSharpXmlSummary.targets` のインポートが必要。日本語や追加タグの可否を機械 lint の成功で代用しない。親は固定後の検証証拠とともに、独立最終レビュー前の残件を判断する。公開・マージは行わない。\n"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "namespace": "codexskill.issue42",
+      "payload": {
+        "historical_findings": [
+          {
+            "id": "CSK42-NR-01",
+            "source_severity": "P1",
+            "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+            "disposition": "addressed",
+            "location": "scripts/run_validation.py:113–122",
+            "description": "Markdown policy alone did not enforce XML",
+            "impact": "Explicit/implicit private class, method and property without documentation passed unnoticed",
+            "required_action": "Real project compile must reject missing summaries with documented controls passing",
+            "evidence": "In an isolated reviewer copy, an untracked probe at skills/review-worker/references/XmlPrivateMissingProbe.cs omitted summaries for one implicitly private nested class, one method, and one property. Both source.json and the worker ZIP included the probe; all four existing validation steps exited 0. The probe was not a tracked file at the initial reviewed HEAD.",
+            "initial_source": {
+              "kind": "initial_normal_review_finding",
+              "finding_id": "CSK42-NR-01",
+              "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+              "reviewed_tree": "9517351fcc888206e79575771b39c5c43889de72",
+              "base": "0db7ff30b709c5f7e13efd24b47acf7129069b3b",
+              "source": "Initial normal-review result returned to the parent and reconfirmed by its author. No separate repository report was created for this initial result.",
+              "locations": [
+                "scripts/run_validation.py:113–122",
+                "Issue #42 (requirement)"
+              ]
+            },
+            "closure": {
+              "reviewed_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+              "report_commit": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+              "report_path": "reports/issue-42-normal-review-finding-closure-20261221184322.md",
+              "report_line": 39,
+              "locations": [
+                "skills/review-worker/scripts/csharp-xml-summary/XmlSummaryAnalyzer.cs",
+                "skills/review-worker/scripts/csharp-xml-summary/CSharpXmlSummary.targets",
+                "skills/review-worker/scripts/csharp-xml-summary/README.md"
+              ],
+              "evidence": "KCS0043 on 6 explicit/implicit declarations; reviewer 8 with empty/nested; same sources pass without the import; documented control passes; added regular-build and invalid-config checks."
+            }
+          },
+          {
+            "id": "CSK42-NR-02",
+            "source_severity": "P2",
+            "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+            "disposition": "addressed",
+            "location": "skills/review-enforcer/references/session-review-shape-policy.md:28–35,49–53",
+            "description": "Normal entry and precheck did not load the one policy",
+            "impact": "Private-only and XML-only changes could be missed",
+            "required_action": "Both production review entries must read the one policy and retain required findings on private additions and documentation-only removals",
+            "evidence": "git grep and static inspection of the Codex and ChatGPT normal-review entry paths showed no mandatory path to the policy. The standalone coding standards Skill already expressed the check but was not connected to the mandatory flow. This was not a live run in a separate reviewer session.",
+            "initial_source": {
+              "kind": "initial_normal_review_finding",
+              "finding_id": "CSK42-NR-02",
+              "reviewed_head": "f3a6ba054e2e251d3f35820f9aad827d7ca25ec5",
+              "reviewed_tree": "9517351fcc888206e79575771b39c5c43889de72",
+              "base": "0db7ff30b709c5f7e13efd24b47acf7129069b3b",
+              "source": "Initial normal-review result returned to the parent and reconfirmed by its author. No separate repository report was created for this initial result.",
+              "locations": [
+                "skills/review-enforcer/references/session-review-shape-policy.md:28–35,49–53",
+                "skills/review-enforcer/SKILL.md:108–117",
+                "skills/chat-review-worker/SKILL.md:74–78",
+                "skills/feedback-coding-standards-enforcer/SKILL.md:30–50"
+              ]
+            },
+            "closure": {
+              "reviewed_head": "b471c235c4ac71e3f1f236cb30de0062db6ec613",
+              "report_commit": "25549536a8bf1564d1c7c64eca40b5963cc4b519",
+              "report_path": "reports/issue-42-normal-review-finding-closure-20261221184322.md",
+              "report_line": 40,
+              "locations": [
+                "skills/chat-review-worker/SKILL.md:78 → skills/review-worker/SKILL.md:60–65",
+                "skills/review-enforcer/SKILL.md:110 → skills/feedback-coding-standards-enforcer/SKILL.md:47–54",
+                "skills/review-worker/references/source-documentation-policy.md:55–73"
+              ],
+              "evidence": "Both routes resolve the same policy; private additions and XML-only removals each trigger 3 diagnostics; reviewer reproduces one XML-only removal without changing the declaration."
+            }
+          }
+        ],
+        "feedback": "Parent classified no new cross-cutting feedback; existing FP unchanged.",
+        "reserved": false,
+        "review_scope": "Administrative delta only after this commit, no task-level restart."
+      }
+    }
+  ],
+  "next_action": {
+    "type": "review",
+    "target_skill": "review-enforcer",
+    "mode": "normal_pre_freeze_delta",
+    "summary": "Parent verifies tracking/handoff-only delta, obtains the required normal delta verification and exact-head evidence. Only parent may reserve/freeze afterward.",
+    "instructions": [
+      "Do not consider normal review of b471c235 an independent review or a verdict on the new administrative delta.",
+      "Do not reserve or dispatch until the authorized parent confirms the normal pre-freeze gate.",
+      "Check the current target, runtime and permissions independently; no push/PR/CI/merge authority transfers."
+    ],
+    "required_attachments_or_references": [
+      "reports/issue-42-normal-review-finding-closure-20261221184322.md",
+      "reports/handoffs/issue-42-normal-handoff-20261222035429.json",
+      "CodexSkill-42-prefreeze-evidence.tar.gz (SHA-256 027dae3931e9895477f285a6b2414ac550664fc8e9210dbfa13d8b0dff915e02)",
+      "CodexSkill-42-b471c235-verification.tar.gz (SHA-256 db9ce091959090b571755873dc18496a228c1d644c69ba792c4da9ece735b58f)"
+    ],
+    "requested_authorized_actions": [
+      "read_repository"
+    ]
+  },
+  "transport": {
+    "method": "repository_file",
+    "packet_path": "reports/handoffs/issue-42-normal-handoff-20261222035429.json",
+    "packet_url": null,
+    "transport_note": "Unpublished normal handoff; exact resulting commit is recorded in external evidence, not self-referenced."
+  }
+}

@@ -6,8 +6,19 @@
 
 ## In Progress
 
+- T-028: #28 のコミット直前確認を既存の各経路に適用する
+  - Phase: Phase 32
+  - Status: 現mainとの統合候補。公開前の確認中
+  - Exit Criteria: 関連スキルとコミット文を各コミット前に確認し、既存履歴は本人が明示しブランチ方針が認める場合に限り書き換える。
+
+- T-032: #32（#22・#23）のレビュー残件と委任結果を裁定する
+  - Phase: Phase 32
+  - Status: 現mainとの統合候補。公開前の確認中
+  - Exit Criteria: 親が実際の証拠を照合し、設計・固定済みの残作業を確認してから修正先を決める。
+
 - T-086: Issue #86 出典が確かめられる直接引用を通常の Markdown 検査で扱う（Phase 86、Draft PR #107）。
-  - Status: [旧固定版の独立最終確認](../reports/issue-86-pr107-connected-independent-final-20261222.md)は必須0件。現行 main `a79db5fa` との統合では対象実装を維持し、旧判定とは区別して実入口21ケース・標準4検査・旧回帰3本・遅着1件の成功を確認。現候補の限定レビューと公開 CI は未実施。利用先の権限、Duck 実資料の宛先、Windows・実 IDE は未確認。
+  - Status: [旧固定版の独立最終確認](../reports/issue-86-pr107-connected-independent-final-20261222.md)は必須0件。旧基点 `a79db5fa` との統合時には実入口21ケース・標準4検査・旧回帰3本・遅着1件が成功。
+  - 今回: 統合対象は main `76a4495f` と PR #107 `80379aa4`。技術差分は PR 版を維持し、統合候補で標準4検査（リポジトリ、ZIP 生成、ZIP 整合性、ZIP 内容）に合格。この候補の独立確認・公開 CI は未実施。利用先の権限、Duck 実資料の宛先、Windows・実 IDE は未確認。
   - [旧通常レビューの最終確認](../reports/normal-final-9ed0bb98.md)・[旧独立レビューへの引継ぎ](../reports/handoffs/issue-86-pr107-connected-20261222.md)
 
 - T-016: 日本語を求める報告の受理条件を明確にする（Issue #29 / Phase 20）
@@ -63,6 +74,15 @@
   - Output: [試行の使い方](../scripts/csharp-xml-contract-pilot/README.md)
   - PR: [#149 (Merged)](https://github.com/ssaattww/CodexSkill/pull/149)
   - Reports: [実装](../reports/issue-148-pr149-implementation-20261221.md)、[検証](../reports/issue-148-pr149-verification-20261221.md)、[通常レビュー](../reports/issue-148-pr149-normal-review-20261221.md)、[従来候補の独立レビュー](../reports/issue-148-pr149-independent-final-review-20261221.md)
+
+- T-017: Issue #42 の C# XML 要約を非公開宣言も含めて検査する
+  - Status: 進行中。独立初回は必須P2が3件。技術版 `df66d7f9` の[通常修正確認](../reports/issue-42-recovery-ifr-normal-verification-20261222.md)は合格。[旧版の独立限定確認](../reports/issue-42-recovery-independent-final-20261222.md)で3件を閉鎖。main `a79db5fa` との統合版はレビュー待ち
+  - Phase: Phase 21
+  - Issue: #42
+  - PR: [#154 (Draft)](https://github.com/ssaattww/CodexSkill/pull/154)。子 Issue #148／PR #149 の公開宣言検査とは別
+  - Scope: 製品のクラス・メソッド・プロパティの XML 要約を検査し、日本語の文意はレビューで確認する
+  - Verification: 技術版 `3031254` の[通常修正確認原本](../reports/issue-42-normal-ifr-fix-verification-20261221194258.md)を復元。旧最終候補 `c2ed0cab` の正式な独立報告原本は未回収で、この候補の承認には用いない
+  - Exit Criteria: 報告・台帳を含む固定版で独立最終レビューを受ける。Windows、既存利用先、実 ChatGPT／Codex セッション、公開 CI は未確認
 
 - T-014: 他のリポジトリへ Markdown 用語検査を導入する
   - Status: Linux の専用作業場所への導入と診断を確認。先行版の独立最終レビューは不合格。修正差分の必須指摘は解消。Windows 実機、既存の利用先への反映、利用先の CI は未確認

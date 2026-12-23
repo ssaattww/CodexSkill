@@ -60,7 +60,7 @@ For implementation, verification, normal review, fix verification, and consolida
 - use target-repository report rules,
 - invoke the normal-persistence required Skills,
 - reserve and create the report path as required by the caller's normal workflow,
-- persist and commit the report before the independent-final-review implementation HEAD is frozen,
+- before freezing the independent-final-review implementation HEAD, persist the report and, if stored in the repository, commit it through [git-commit-manager](../git-commit-manager/SKILL.md#pre-commit-checks) with purpose `normal_report`,
 - synchronize task and phase tracking before that freeze,
 - preserve legacy names unless renaming is explicitly requested.
 
@@ -86,7 +86,7 @@ Before the independent review starts:
 - do not invoke `report-writer`,
 - do not create, pre-populate, stage, or edit those repository files,
 - do not synthesize a report body or placeholder verdict,
-- commit all other implementation, design, workflow, configuration, tracking, handoff, and normal-report changes,
+- confirm that all other implementation, design, workflow, configuration, tracking, handoff, and normal-report changes are already committed,
 - for `local_execution_available`, freeze the validated local committed HEAD without pre-review push; for `remote_ci_only`, record authorized pre-review push and matching current-HEAD CI,
 - freeze that HEAD as `reviewed_implementation_head`.
 
@@ -101,7 +101,7 @@ Only now enter the attestation-persistence phase and invoke `report-writer`.
 1. Re-resolve authoritative context with `work-context-manager` for the reviewed implementation identity and retained evidence.
 2. Invoke `report-writer` with persistence mode `report_attestation_commit`, the complete retained independent-review evidence, and the pre-reserved path or paths.
 3. Persist the generated report for the first time without modifying any other path.
-4. Create at most one commit whose first parent is `reviewed_implementation_head`.
+4. Use [git-commit-manager](../git-commit-manager/SKILL.md#pre-commit-checks) with purpose `report_attestation` to create at most one commit whose first parent is `reviewed_implementation_head`.
 5. Validate that the commit diff contains only the reserved independent-final-review report path or paths.
 6. Validate that the report names `reviewed_implementation_head`, describes itself as administrative attestation, and does not claim its own commit SHA was reviewed implementation.
 7. Record the resulting `report_attestation_head` externally in the PR body, PR comment, or handoff returned outside the branch.

@@ -20,6 +20,7 @@ Use independent Skills rather than repository-external shared files:
 - `implementation-executor` is the Codex wrapper that invokes `implementation-worker`.
 - `report-output-manager` owns normal report phases used before the terminal independent-review lifecycle. Independent-final reservation and attestation are invoked only by `review-enforcer`.
 - `review-enforcer` is the Codex wrapper that invokes `review-worker` and owns the independent-final terminal lifecycle from report reservation through final exact-head CI.
+- [git-commit-manager](../git-commit-manager/SKILL.md#pre-commit-checks) is required for every commit this Skill creates, including initial review targets, fix and end-of-Issue commits, and changes requested by the independent reviewer.
 
 If a required Skill is unavailable, stop with a missing dependency. Do not reproduce its rules locally and do not fall back to `shared/` files.
 
@@ -52,6 +53,8 @@ Before running this Skill, establish:
 When no explicit dispatch override exists, do not ask the user to choose an implementation sub-agent model routinely. `codex-delegation-executor` and `sub-agent-task-manager` derive a profile from the bounded task. The exceptions are approval-gated Sol `xhigh` / Sol `max` proposals and eligible Astra high escalation, including role/default-role or inheritance paths. Astra additionally requires same-task prior-attempt evidence and scoped authorization before each work-starting operation, as owned by `sub-agent-task-manager`.
 
 ## Required flow
+
+For both normal-review fixes (step 15) and independent-review returns (step 22), the parent must first [check the reported claims against the task evidence](../sub-agent-task-manager/SKILL.md#minimum-evidence-contents). Resolve contradictions before accepting completion or creating a task. Before resuming implementation, assigning a new task ID, or updating tracking, [classify the finding against the approved design and fixed task list](../task-consistency-manager/SKILL.md#required-actions). Continue only on the route that classification permits.
 
 1. Check whether `/home/ibis/AI/CodexSkill` is current enough for this run.
 2. Check `AGENTS.md` before trusting the workflow entry. If either required Skill-first instruction is missing, notify the user explicitly before selecting a task.
