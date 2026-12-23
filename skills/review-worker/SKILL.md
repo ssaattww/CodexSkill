@@ -34,7 +34,7 @@ Inspect the accepted scope, requirements, design, entire diff, every changed fil
 
 ### Fix verification
 
-Verify each applicable finding by identity and reviewed HEAD. Inspect the fix diff, direct impact, affected contract, and sibling cases of the same defect class. Also inspect newly changed areas for additional defects.
+Verify each source finding by identity against the current reviewed HEAD. Check its fix diff, direct impact on affected contracts, and sibling cases of the same defect class. If the diff also contains an unrelated change, return it to the parent as separate scope. Do not review it or imply it passed as part of this finding's closure.
 
 Preserve each source finding's severity. A severity may change only through an explicit reclassification record containing the source severity, new severity, evidence-based reason, and approving authority. A transcription correction is an erratum, not an implicit reclassification, and must not silently rewrite historical review evidence.
 
@@ -52,13 +52,28 @@ Use this mode only with the same reviewer that completed the single exhaustive
 independent review. Review the updated immutable HEAD against the carried
 finding identities and CI delta only. Record the initial and closure reviewed
 HEADs, preserve terminal-attestation conditions, and return `incomplete` if
-the closure matrix is absent or scope expands.
+the closure matrix is absent or scope expands. If you discover a necessary review criterion missing from the governing Skill, send the criterion and evidence to the parent as a separate Skill-improvement follow-up even on first occurrence. Do not add it to closure or modify the frozen target. This is not an exception to reporting every applicable requirement and finding in the initial exhaustive review.
 
 ## Required coverage
+
+### Check C# source documentation
+
+For normal review and fix verification, open the
+[source documentation policy](references/source-documentation-policy.md)
+whenever the reviewed diff touches a C# file. Apply its review procedure
+even when accessibility and signatures are unchanged. Record required
+findings before deciding the verdict; do not substitute a successful
+package or repository-structure check for source review.
+
+### Coverage criteria
 
 At minimum evaluate:
 
 - requirement and design conformance,
+- for design documents, check term footnotes:
+  - At the first use of each English compound term, UI label, or project-specific term, flag a missing Markdown footnote reference. Keep UI labels spelled exactly as they appear on screen.
+  - Follow the reference. Flag a missing definition or one that does not start with the term itself and explain the whole term in context in the reader’s language.
+  - Flag duplicate definitions of the same term, including those repeated in a glossary or parentheses.
 - correctness and edge cases,
 - scope discipline and unrelated changes,
 - changed files and direct dependency impact,

@@ -22,6 +22,7 @@ ChatGPT wrapperは別workerまたはsub-agentを起動しない。Codex向けwra
 ```text
 親非依存core Skill
 ├─ work-context-manager
+├─ manual-reproduction-investigator
 ├─ implementation-worker
 ├─ review-worker
 └─ report-writer
@@ -53,6 +54,8 @@ consumer repository には CodexSkill checkout 自身またはその配下を指
 - `work-context-manager`
   - authority、scope、target identity、development policy、validation target、current-HEAD CI evidence、write boundaryを解決する
   - 実tool capabilityから`verification_capability`を`local_execution_available`または`remote_ci_only`として解決する
+- `manual-reproduction-investigator`
+  - 以前できた動作が現在できないとき、手動で成功を再現し、その成功に必要だった変更を比較試行で絞る。担当選定・実装・レポート保存は既存の担当に残す。
 - `implementation-worker`
   - initial implementationとreview follow-upを実行する
   - routeに共通のvalidation evidenceを返し、runtime別のCI待機規則を保持しない
@@ -78,8 +81,10 @@ Astra対応は既存のCodex dispatch体系を拡張し、新しいSkill、core 
 - 通常defaultはLuna／Terra／Solを維持する。Astraは自動floorやavailability fallbackではなく、適格性確認後のproposalとする。
 - 既定の承認は`single_turn`。明示的に選択された`task_until_completion`だけが同一task/scopeの継続を許可する。
 - `codex-delegation-executor`はtask-local evidenceとgrant履歴をtask managerへ渡し、分割された別task/agentへ承認を継承しない。承認待ちやspawn拒否を親のAstra実行／`codex exec`で迂回しない。
-- `review-enforcer`は既存Astra reviewerへの追加依頼、retry、work-starting resume、bounded closureの前にtask managerの`authorization_only`を呼ぶ。同じagentの再利用でも承認gateは省略しない。
-- `authorization_only`はprofile再選定、spawn、reviewer交換、report予約を行わず、operation固有の承認結果を返す。reviewer identity／continuityと独立reviewの終端規則は`review-enforcer`が維持する。
+- `review-enforcer`は既存Astra reviewerへの追加依頼、retry、work-starting resume、bounded closureの前にtask managerの`authorization_only`[^authorization-only]を呼ぶ。同じagentの再利用でも承認gateは省略しない。
+- 担当者の同一性・継続性と独立レビューの終了条件は `review-enforcer` が管理する。
+
+[^authorization-only]: `authorization_only` は、既存のAstra担当に依頼する操作だけについて承認結果を返す手順。実行設定の選び直し、起動、担当交代、報告の予約は行わない。
 - 親は承認確認・single-turn grant消費・要求送信を直列化し、結果不明の送信や失敗後に同じgrantを再利用しない。poll、wait、結果取得は新規実行に含めない。
 - `development-orchestrator`はapproval／capability stopを尊重し、継続・handoff・次taskへの移行でgrantを拡大しない。
 - `report-output-manager`のparent-owned `Dispatch profile`へ`astra_authorization.schema_version: 1`を保存する。判定責務はtask managerに残し、deferred attestation中は親側evidenceとして保持する。
@@ -129,9 +134,12 @@ CIを発火するpush前には該当local validationをGreenにする。inner lo
 
 ```text
 development-orchestrator [親]
+├─ git-commit-manager [この親がコミットする直前]
 ├─ restart-handover-manager
 ├─ work-context-manager
+├─ manual-reproduction-investigator [過去の成功と現在の失敗を比較する調査時のみ、選定済みの担当が使用]
 ├─ task-consistency-manager
+├─ feedback-autonomy-boundary-manager [実装前の未確定仕様判定]
 ├─ design-doc-maintainer
 │  ├─ codex-delegation-executor
 │  │  └─ design-executor
@@ -151,23 +159,28 @@ development-orchestrator [親]
 │  ├─ sub-agent-task-manager [verification]
 │  └─ report-output-manager [normal persistence]
 │     ├─ work-context-manager
-│     └─ report-writer
+│     ├─ report-writer
+│     └─ git-commit-manager [normal_report、保存をコミットする場合]
 ├─ review-enforcer [wrapper]
 │  ├─ work-context-manager
 │  ├─ markdown-word-checker
 │  ├─ sub-agent-task-manager [normal reviewer / normal_persistence]
 │  │  └─ review-worker
-│  ├─ sub-agent-task-manager [authorization_only / existing Astra reviewer continuation]
+│  ├─ 既存レビュワーへの再依頼 [全モデル: sub-agent-task-manager の範囲条件を確認]
+│  │  ├─ 範囲内で Astra を継続: sub-agent-task-manager [authorization_only]
+│  │  └─ 対象・観点などが変わる場合: 親へ戻し、別の範囲を新規担当へ依頼
 │  ├─ report-output-manager [normal-review persistence]
 │  │  ├─ work-context-manager
-│  │  └─ report-writer
+│  │  ├─ report-writer
+│  │  └─ git-commit-manager [normal_report、保存をコミットする場合]
 │  ├─ report-output-manager [independent reservation-only]
 │  │  └─ work-context-manager
 │  ├─ sub-agent-task-manager [fresh independent final reviewer / deferred_attestation / reuse reservation]
 │  │  └─ review-worker
 │  └─ report-output-manager [passing attestation persistence]
 │     ├─ work-context-manager
-│     └─ report-writer
+│     ├─ report-writer
+│     └─ git-commit-manager [report_attestation、保存をコミットする場合]
 ├─ progress-sync-manager
 ├─ git-workflow-manager
 │  ├─ git-branch-starter
@@ -178,6 +191,12 @@ development-orchestrator [親]
 │  └─ feedback-points-sanitizer
 └─ skill-authoring-wrapper
 ```
+
+## 委任結果を待つ条件
+
+親の `development-orchestrator` は、新規依頼や作業を伴う差し戻しの前に、結果が必要な工程と理由を記録する。調査結果で設計・対象範囲・期待する挙動が変わる工程は、証拠を確認するまで設計更新・テスト先行・実装を始めない。並走できる調査の理由は計画または報告に残す。
+
+結果が必要なレビューの終了・コミット・PR更新・完了報告も待つ。依存しない作業は続け、短い間隔の進捗問い合わせは繰り返さない。親は報告・差分・検証証拠を照合し、受け入れたら追加承認が不要な次の工程へ進む。返信や通知だけでは完了としない。既存の承認と独立レビューの責務は維持する。
 
 ## TDD適用境界
 
@@ -203,14 +222,14 @@ Codexでも独立最終レビューを必須とし、技術レビューの意味
 3. reviewerは`work-context-manager`でtargetとevidenceを解決する。
 4. initial reviewとして`review-worker`を実行する。
 5. finding、review criteria、reviewed HEAD、fix context、held、unexploredをreportへ保持する。
-6. required findingがある場合はimplementation flowへ戻す。
-7. fix後は原則として同じnormal reviewerを継続利用する。
-8. `review-worker`のfix verificationでfinding解消、fix diff、直接影響、同一欠陥class、新規変更領域を確認する。
+6. 指摘を受けた親は、後述の標準作業手順13に従って証拠と設計・固定タスク一覧を照合し、分類に応じた作業へ戻す。
+7. 修正後は全モデルで `sub-agent-task-manager` の範囲条件を確認する。同じ成果物・同じ観点の小修正を再確認する場合のみ既存担当に依頼し、文脈を引き継ぐ理由を依頼文に記す。Astra の継続は追加で `authorization_only` による承認確認を通す。対象・観点などが変わる場合は親へ戻し、別のレビューとして新規担当に依頼する。
+8. `review-worker`の修正確認では、元の指摘に対応する修正差分、直接の影響、同種の欠陥が起きる箇所を確認する。無関係な変更は別の範囲として親に返す。
 9. closure依頼前に、findingごとの全required action、production実装、actual composition fixture、focused evidenceをcompleteness matrixで確認する。不足があればreviewerへ渡さない。
 10. normal review／fix verification report、implementation report、verification report、tracking、designを保存してcommitする。pushとCI waitはverification routeに従う別状態であり、local routeのreview/fix loopに含めない。
 11. required findingが解消または明示的にdispositionされるまで、bounded normal cycleを継続する。
 
-元のnormal reviewerを継続できない場合は、replacement identityと理由を記録し、finding identity、criteria、reviewed HEAD、fix context、held、unexploredを完全に引き継ぐ。
+元のnormal reviewerが必要な修正確認を継続できない場合は、reviewer・findingのidentity、対象HEAD、根拠を保持し、同一担当が再開するまで当該判定だけを未完とする。
 
 finding identityとsource severityはcontinuity-bearing evidenceとして維持する。severityを変更する場合は、source severity、new severity、evidence-based reason、approving authorityを明示する。downstream reportの転記誤りはhistorical reportを黙って書き換えず、current erratumとして記録する。
 
@@ -250,7 +269,7 @@ fresh reviewerは次を満たす。
 
 `sub-agent-task-manager`はindependent-final dispatch時に予約を作成しない。`review-enforcer`から渡されたpre-freeze reservation identityを検証・継承し、欠落・曖昧・post-freeze reservationであればdispatchをblockする。
 
-独立最終レビューはtask lifecycleで一度だけの全coverage passである。required findingまたは新しいrepository write obligationが出た場合はterminal stateを無効化し、implementationとnormal reviewerのfix verificationへ戻る。HEAD更新後は最初の独立reviewerが、同じreservation identityを保持したまま、completeness matrixを満たしたfinding／CI-deltaだけをbounded closureとして確認し、新しい観点や再度の全coverage passを行わない。passing verdict前にreserved report fileを作らない。
+独立最終レビューはtask lifecycleで一度だけの全coverage passである。required findingまたは新しいrepository write obligationが出た場合はterminal stateを無効化する。親は標準作業手順20の裁定を経て、修正対象をnormal reviewerのfix verificationへ戻す。HEAD更新後は最初の独立reviewerが、同じreservation identityを保持したまま、completeness matrixを満たしたfinding／CI-deltaだけをbounded closureとして確認し、新しい観点や再度の全coverage passを行わない。passing verdict前にreserved report fileを作らない。
 
 normal reviewだけ、同じreviewerによる再reviewだけ、親agent自身のreviewだけでは完了条件を満たさない。
 
@@ -482,22 +501,22 @@ Release時の共通file複製とrepository相対link書換は行わない。
 3. `work-context-manager`でauthority、scope、target identity、development policy、validation target、write boundaryを解決する。
 4. `development-orchestrator`がtaskを選択する。
 5. `task-consistency-manager`でtrackingを同期する。
-6. 設計影響があれば`design-doc-maintainer`を実行する。
+6. 未確定の候補があれば`feedback-autonomy-boundary-manager`で、振る舞いの差がある未確定仕様は本人確認、同じ振る舞いなら親が判断する。調査・実装の委譲にも判断境界を渡す。設計への判断記録または設計影響があれば`design-doc-maintainer`を実行する。
 7. 対象repositoryがTDDを要求する場合は`tdd-executor`を実行する。
 8. `implementation-executor`から`implementation-worker`を呼び出して実装する。
 9. focused validationと必要なfull validationを実行する。
 10. `report-output-manager`から`report-writer`を呼び出してimplementation／verification reportを保存する。reportとtrackingは自己を含む将来のcommit SHAを要求せず、pre-commit stateは`commit_pending`としてtechnical HEADとadministrative parentを区別する。
-11. `progress-sync-manager`でreportとtrackingを同期し、全非final変更をcommitする。
+11. `progress-sync-manager` で報告と追跡を同期する。非final変更の各コミット直前に、`git-commit-manager` の「Pre-commit checks」に従う。
 12. `review-enforcer`から`review-worker`を呼び出して通常review cycleを完了する。review前commitは必須であり、closure依頼前にrequired-action completeness matrixを完了する。
-13. fixがあれば実装、routeに応じたvalidation、report、tracking、commit、normal fix verificationを繰り返す。local routeではCI完了を待たず、CI-triggering push前に該当local validationをGreenにする。
+13. 通常レビューで差し戻されたら、親は `sub-agent-task-manager` の「Minimum evidence contents」に従って報告を実際の証拠と照合する。矛盾した報告を完了・採番の根拠にせず、採番・実装再開・追跡更新の前に `task-consistency-manager` の「Required actions」で設計と固定タスク一覧に照らして指摘を分類する。修正が必要と判定された場合に限り、実装、routeに応じたvalidation、report、tracking、commit、normal fix verificationを繰り返す。local routeではCI完了を待たず、CI-triggering push前に該当local validationをGreenにする。
 14. normal cycle収束後、end-of-Issue Skill-gap decisionを行う。
 15. current scopeで必要な`skill-authoring-wrapper`処理を実行し、feedback classification、feedback ledger、normal handoffを保存する。
 16. steps 14から15でrepositoryが変わった場合、validation、report、tracking、commit、verification routeに従うpush、normal fix verificationを再実施する。
 17. 全pre-freeze変更を含むnormal cycleが収束したことを確認し、`review-enforcer`が`report-output-manager` reservation-only phaseを一度だけ実行してindependent-final-review report pathとstable reservation identityをmetadata予約する。report fileは作らない。
 18. current HEADをreviewed implementation HEADとしてfreezeする。
 19. `sub-agent-task-manager`へpre-reserved path／reservation identityを渡し、再予約せず、別fresh reviewerによる独立最終reviewを`deferred_attestation`で実施する。reviewerはrepository report fileを編集せずstructured evidenceをparentへ返す。
-20. repository changeが必要になった場合はterminal stateを無効化し、normal cycleと同一independent reviewerのbounded finding／CI-delta closureへ戻る。同じreservation identityを保持し、passing verdict前にreportをpersistしない。
-21. passing reportを保存する場合だけ、`report-output-manager` attestation-persistence phaseで`report-writer`を呼び、予約済みreport pathへ初めてmaterializeする。予約pathだけを変更する1回のreport-attestation commitを作成し、allowlist diffを検証する。
+20. 独立レビューが変更を求めたらterminal stateを無効化し、親は手順13と同じ証拠照合と設計・固定タスク一覧による分類を行う。その判定に従ってnormal cycleと同一independent reviewerのbounded finding／CI-delta closureへ戻る。同じreservation identityを保持し、passing verdict前にreportをpersistしない。
+21. passing reportを保存する場合だけ、`report-output-manager` attestation-persistence phaseで`report-writer`を呼び、予約済みreport pathへ初めてmaterializeする。予約pathだけを変更する1回のreport-attestation commitを作成する。その直前にも `git-commit-manager` の「Pre-commit checks」を適用し、作成後にallowlist diffを検証する。
 22. report-attestation commitをfinal pushする。
 23. authorized PRを作成または更新する。
 24. publication後にexact-head `pull_request` required CIをmerge gateとして一度待つ。`remote_ci_only`ではroute内のmatching current-HEAD CIも正式verification evidenceとして扱う。
@@ -551,7 +570,7 @@ Release時の共通file複製とrepository相対link書換は行わない。
 | Skill | 役割 | 実行方式 |
 | --- | --- | --- |
 | `review-enforcer` | reviewer identity、通常review cycle、pre-freeze reservation、独立最終review、report-attestation gateを管理するCodex wrapper | 親が実行、reviewはsub-agent |
-| `markdown-word-checker` | Markdown lintと表記ルールを検証する | 親が実行 |
+| `markdown-word-checker` | Markdown lintと表記ルールを検証し、未導入リポジトリへ安全なrepo-local bootstrapを提供する | 親が実行 |
 | `feedback-coding-standards-enforcer` | coding standardを検証する | 親が実行 |
 | `feedback-issue-intake-fallback-manager` | Issue取得失敗時に要件を確保する | 親が実行 |
 

@@ -97,7 +97,7 @@ The `authorization_only` mode of `sub-agent-task-manager` evaluates this gate fo
 
 `review-enforcer` remains the owner of reviewer identity and continuity. Before starting fix verification or bounded closure on an Astra reviewer, it obtains a positive authorization result for that operation. Reusing the same identity is not exemption from per-turn approval. A valid explicit `task_until_completion` grant can cover the same bounded review task until its recorded completion conditions, but not a different review lifecycle or a replacement reviewer.
 
-Preserve the original rules for a known, already-approved Sol xhigh/max reviewer in the same lifecycle. Do not demand Astra-specific approval for that non-Astra continuation. Do not replace or reconfigure an existing reviewer merely to adopt Astra; use only already-permitted replacement procedures. If escalation conflicts with independent reviewer identity, single-reviewer policy, or one-exhaustive-pass semantics, return a lifecycle blocker rather than bypassing them.
+Preserve the original rules for a known, already-approved Sol xhigh/max reviewer in the same lifecycle. Do not demand Astra-specific approval for that non-Astra continuation. Do not replace or reconfigure an existing reviewer to adopt Astra. If escalation conflicts with independent reviewer identity, single-reviewer policy, or one-exhaustive-pass semantics, return a lifecycle blocker rather than bypassing them.
 
 ## Evidence extension
 
