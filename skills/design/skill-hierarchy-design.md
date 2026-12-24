@@ -560,9 +560,9 @@ Release時の共通file複製とrepository相対link書換は行わない。
 | Skill | 役割 | 実行方式 |
 | --- | --- | --- |
 | `design-doc-maintainer` | 設計影響と更新対象を判断し、配置未決定の新規文書には配置指針を示す | 親が実行 |
-| `design-executor` | 決定済み設計変更を編集する | 親が実行 |
+| `design-executor` | 決定済み設計変更を編集する | IbisDuckまたは管理専任指定時は子が実行。それ以外は `codex-delegation-executor` が選定した担当が実行 |
 | `tdd-executor` | 対象repositoryが要求するtest-first証拠をcore Skill経由で定義する | 親が実行 |
-| `implementation-executor` | executorを管理し、`implementation-worker`を呼び出すCodex wrapper | 親が実行 |
+| `implementation-executor` | executorを管理し、`implementation-worker`を呼び出すCodex wrapper | IbisDuckまたは管理専任指定時は子が実行。それ以外は `codex-delegation-executor` が選定した担当が実行 |
 
 ### レビューと品質
 
