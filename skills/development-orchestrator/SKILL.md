@@ -32,6 +32,7 @@ Run this Skill as: `parent`.
 
 - This Skill owns task selection, lifecycle routing, pre-freeze readiness, and final workflow decisions. Apply the [delegated-result gate](#delegated-result-gate) at every dependent transition, including after resume.
 - `review-enforcer` exclusively owns independent-final report reservation, reviewed-HEAD freeze, independent reviewer lifecycle, report attestation, final publication, and exact-head merge-gate CI.
+- For IbisDuck or an explicit manager-only assignment, apply the manager-only executor boundary in `codex-delegation-executor` before detailed work, including design or investigation before step 12. Keep acceptance, integration, and PR reporting in the parent.
 - End-of-Issue Skill-gap reflection is parent work, not sub-agent work.
 - This Skill owns the start-of-workflow check that repository-local Skills are current enough to trust.
 - Restart and handover flows re-enter through this Skill.
@@ -144,20 +145,9 @@ A dispatch classification must be recomputed when investigation/implementation c
 
 ## Report-attestation terminal rule
 
-`review-enforcer` owns application of this terminal rule. `development-orchestrator` consumes and checks the returned evidence but does not re-execute the rule.
+Check that the verdict returned by the installed `review-enforcer` identifies `reviewed_implementation_head`. For `report_attestation_head`, require either a pass at its [report-attestation gate](../review-enforcer/SKILL.md#report-attestation-gate) or explicit absence. Do not repeat attestation or publication.
 
-An independent-final-review verdict remains attached to its reviewed implementation HEAD. A later Git HEAD may be accepted only as a report-attestation head when all conditions below hold:
-
-- exactly one commit follows reviewed implementation HEAD,
-- its first parent is reviewed implementation HEAD,
-- only independent-final-review report path(s) reserved by the `review-enforcer` pre-freeze reservation identity are changed,
-- report identifies reviewed implementation HEAD and states commit is administrative attestation rather than reviewed implementation,
-- automated/explicit diff check confirms no executable, Skill, design, workflow, configuration, task-tracking, feedback, handoff, or product file changed,
-- no later repository commit exists.
-
-Completion identity is `reviewed implementation HEAD + validated report-attestation HEAD`. Any other post-review commit invalidates completion and requires normal fix verification followed by same independent reviewer's bounded finding/CI-delta closure under `review-enforcer`.
-
-After terminal completion, only operations that do not change Git HEAD are permitted: PR body/comment updates not already performed, review requests, external Issue operations, and branch-external/inline transport. Discovery of required repository write invalidates terminal state and returns workflow to normal cycle through `review-enforcer`.
+Keep Git HEAD unchanged after completion. A later commit or required repository write invalidates completion: run normal fix verification, then return to the same independent reviewer and reservation for bounded closure (steps 22–25).
 
 ## Core rules
 

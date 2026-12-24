@@ -16,7 +16,7 @@ Invoke:
 1. `work-context-manager`
 2. `implementation-worker`
 
-The parent may delegate execution through `codex-delegation-executor`, but the delegated executor must use the runtime-neutral Skills above. Do not replace them with `shared/` files.
+The executor selected by `codex-delegation-executor` runs this wrapper and the runtime-neutral Skills above. When a worker is assigned, the parent does not implement the change through this wrapper. Do not replace them with `shared/` files.
 
 ## Codex responsibilities
 

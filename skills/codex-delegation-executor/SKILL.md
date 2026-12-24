@@ -96,12 +96,18 @@ Estimate change radius by affected contracts and dependencies, not only by line 
 
 If evidence is insufficient, classify uncertainty upward rather than inventing certainty. A later discovery that changes the classification must trigger profile recomputation before another dispatch.
 
+## Manager-only executor boundary
+
+For IbisDuck (`ibis-ssl/Duck`), or when the user or target repository explicitly assigns the parent a manager-only role for the task, assign implementation (including one-file fixes), detailed design, and cause investigation to a sub-agent. Apply this rule before any size, urgency, or coupling threshold. Honor an explicit current-task executor assignment only where ownership was already switchable; review and verification keep their fixed owners and all approval gates still apply. If the required worker cannot run, report the blocker; do not substitute the parent or parent-owned `codex exec`.
+
+The parent scopes and assigns work, decides whether to accept the evidence, integrates accepted changes, and reports on the PR. If integration needs a new product fix or detailed design work, route it through the normal worker selection and scope checks.
+
 ## Executor selection
 
 Decide the executor inside this skill before running the work:
 
 - If the work matches a fixed sub-agent category, do not decide between parent and child; use a `sub-agent`.
-- For implementation work, decide `main agent` vs `sub-agent` here based on coupling, urgency, write-scope overlap, and whether isolation or parallelism helps.
+- For implementation work still eligible for either executor, decide `main agent` vs `sub-agent` here based on coupling, urgency, write-scope overlap, and whether isolation or parallelism helps.
 - Treat design-document edits, test authoring, and code authoring as implementation work for this decision.
 - When the work is design-document editing, make the executor read `design-executor`.
 - When the work is code or test authoring, make the executor read `implementation-executor`.
@@ -114,7 +120,7 @@ Use these provisional thresholds as the default trigger for switchable implement
 - expected edit chunks are 4 or more
 - the parent would otherwise need to read 5 or more implementation files before writing safely
 
-Use the main agent by default below those thresholds unless isolation, independence, or parallelism is clearly more valuable.
+For switchable work only, use the main agent by default below those thresholds unless isolation, independence, or parallelism is clearly more valuable.
 
 The thresholds decide executor ownership only. They do not imply Luna, Terra, Sol, or Astra; per-task model selection uses the qualitative assessment above. Astra remains an eligibility- and approval-gated escalation rather than an automatic tier.
 
@@ -175,7 +181,7 @@ For each delegated task:
 - Do not pre-decide implementation ownership outside this skill unless the user explicitly requires it.
 - Use the main agent for implementation only when the task is tightly coupled to current context, on the critical path, or risky to hand off.
 - Use a sub-agent for implementation when the task is bounded, parallelizable, or benefits from isolation.
-- Apply the same switchable implementation rule to design-document edits, test authoring, and code authoring.
+- Apply the same executor boundary to design-document edits, test authoring, and code authoring; use thresholds only if ownership remains switchable.
 - Do not use file count as the model selector. Pass qualitative task signals to `sub-agent-task-manager`.
 - Do not hardcode model or reasoning defaults in this Skill; `sub-agent-task-manager` owns the central selection table.
 - Do not require implementation model confirmation when no user or repository override exists, except the task manager's mandatory expensive-profile and Astra gates.

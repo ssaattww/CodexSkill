@@ -192,6 +192,8 @@ development-orchestrator [親]
 └─ skill-authoring-wrapper
 ```
 
+IbisDuck（`ibis-ssl/Duck`）を対象にする場合、または本人・対象リポジトリが親を管理専任に指定した場合、`codex-delegation-executor` が規模より先に担当を決める。実装・設計詳細・原因調査は子に任せ、親は範囲の決定、成果の受理、統合、PR報告を担う。既存の本人指定・承認と、実装から独立したレビューの担当は変えない。
+
 ## 委任結果を待つ条件
 
 親の `development-orchestrator` は、新規依頼や作業を伴う差し戻しの前に、結果が必要な工程と理由を記録する。調査結果で設計・対象範囲・期待する挙動が変わる工程は、証拠を確認するまで設計更新・テスト先行・実装を始めない。並走できる調査の理由は計画または報告に残す。
@@ -558,9 +560,9 @@ Release時の共通file複製とrepository相対link書換は行わない。
 | Skill | 役割 | 実行方式 |
 | --- | --- | --- |
 | `design-doc-maintainer` | 設計影響と更新対象を判断し、配置未決定の新規文書には配置指針を示す | 親が実行 |
-| `design-executor` | 決定済み設計変更を編集する | 親が実行 |
+| `design-executor` | 決定済み設計変更を編集する | IbisDuckまたは管理専任指定時は子が実行。それ以外は `codex-delegation-executor` が選定した担当が実行 |
 | `tdd-executor` | 対象repositoryが要求するtest-first証拠をcore Skill経由で定義する | 親が実行 |
-| `implementation-executor` | executorを管理し、`implementation-worker`を呼び出すCodex wrapper | 親が実行 |
+| `implementation-executor` | executorを管理し、`implementation-worker`を呼び出すCodex wrapper | IbisDuckまたは管理専任指定時は子が実行。それ以外は `codex-delegation-executor` が選定した担当が実行 |
 
 ### レビューと品質
 
