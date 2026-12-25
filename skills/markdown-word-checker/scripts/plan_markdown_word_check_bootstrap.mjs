@@ -20,6 +20,8 @@ const FILES = [
   ['tools/lint/scripts/run_markdown_word_check.py', 'tools/lint/scripts/run_markdown_word_check.py'],
   ['skills/review-enforcer/scripts/check-markdown-whitelist-sudachi.py', 'tools/lint/scripts/check-markdown-whitelist-sudachi.py'],
 ];
+const PROJECT_MARKERS = ['src', 'doc', 'report', 'tool'].map((dir) =>
+  ['skills/markdown-word-checker/templates/empty-directory-marker', `${dir}/.gitkeep`]);
 const CI_FILE = ['.github/workflows/markdown-word-check.yml', '.github/workflows/markdown-word-check.yml'];
 
 function fail(message, code = 2) {
@@ -28,17 +30,19 @@ function fail(message, code = 2) {
 }
 
 function parseArgs(argv) {
-  const parsed = { target: null, withCi: false, expectedHead: null };
+  const parsed = { target: null, withCi: false, projectLayout: false, expectedHead: null };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === '--target' && parsed.target === null && argv[index + 1]) {
       parsed.target = argv[++index];
+    } else if (arg === '--project-layout' && !parsed.projectLayout) {
+      parsed.projectLayout = true;
     } else if (arg === '--with-ci' && !parsed.withCi) {
       parsed.withCi = true;
     } else if (arg === '--expected-head' && parsed.expectedHead === null && argv[index + 1]) {
       parsed.expectedHead = argv[++index];
     } else if (arg === '--help' && argv.length === 1) {
-      process.stdout.write('Usage: node plan_markdown_word_check_bootstrap.mjs --target <git-worktree-root> [--with-ci] [--expected-head <40-hex-sha>]\n');
+      process.stdout.write('Usage: node plan_markdown_word_check_bootstrap.mjs --target <git-worktree-root> [--with-ci] [--project-layout] [--expected-head <40-hex-sha>]\n');
       process.exit(0);
     } else {
       fail(`Invalid or duplicate argument: ${arg}`);
@@ -60,7 +64,7 @@ function runGit(args) {
   return result.stdout.trim();
 }
 
-function targetIdentity(targetInput) {
+function targetIdentity(targetInput, projectLayout) {
   let target;
   try {
     target = realpathSync(targetInput);
@@ -69,6 +73,10 @@ function targetIdentity(targetInput) {
   }
   const root = path.resolve(runGit(['-C', target, 'rev-parse', '--show-toplevel']));
   if (path.relative(root, target) !== '') fail(`--target must be the Git worktree root; resolved root is ${root}.`);
+  if (projectLayout) {
+    const probe = runBootstrapGit(['-C', root, 'rev-parse', '--verify', '--quiet', 'HEAD^{commit}']);
+    if (probe.status === 1) fail('No resolvable HEAD commit. In a new Git repository, make your initial commit before project initialization. Nothing was written.', 4);
+  }
   const head = runGit(['-C', root, 'rev-parse', 'HEAD']);
   if (!/^[0-9a-f]{40}$/i.test(head)) fail('Git returned an invalid HEAD identity.', 4);
   return { root, head };
@@ -116,11 +124,13 @@ function sourceHash(sourceRelative) {
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
-  const { root, head } = targetIdentity(args.target);
+  const { root, head } = targetIdentity(args.target, args.projectLayout);
   if (args.expectedHead && args.expectedHead.toLowerCase() !== head.toLowerCase()) {
     fail(`HEAD mismatch: expected ${args.expectedHead.toLowerCase()}, checked out ${head.toLowerCase()}.`, 6);
   }
-  const manifest = args.withCi ? [...FILES, CI_FILE] : FILES;
+  const manifest = [...FILES];
+  if (args.withCi) manifest.push(CI_FILE);
+  if (args.projectLayout) manifest.push(...PROJECT_MARKERS);
   const planned = manifest.map(([source, destination]) => ({
     destination,
     ...sourceHash(source),
